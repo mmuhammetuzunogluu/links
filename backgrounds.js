@@ -315,27 +315,36 @@
     return prerender(R * 4 + 10, R * 2.4 + 10, ratio, (c, W, H) => {
       const cx = W / 2;
       const cy = H / 2;
-      const ring = (from, to) => {
+      // Halka tek parça, ayrı bir resim olarak çizilir. Önce bütünü gezegenin
+      // arkasına, gezegenden sonra aynı resmin yalnızca önde kalan alt yarısı
+      // basılır. Aynı resim üst üste geldiği için ek yeri hiç görünmez.
+      const ringImage = prerender(W, H, ratio, (rc) => {
+        rc.translate(cx, cy);
+        rc.rotate(tilt);
+        rc.beginPath();
+        rc.ellipse(0, 0, rx, ry, 0, 0, TAU);
+        rc.strokeStyle = OUTLINE;
+        rc.lineWidth = R * 0.2 + 5;
+        rc.stroke();
+        rc.strokeStyle = '#ffd36e';
+        rc.lineWidth = R * 0.2;
+        rc.stroke();
+      }).image;
+      const ring = (frontOnly) => {
         c.save();
-        c.translate(cx, cy);
-        c.rotate(tilt);
-        c.lineCap = 'round';
-        c.beginPath();
-        c.ellipse(0, 0, rx, ry, 0, from, to);
-        c.strokeStyle = OUTLINE;
-        c.lineWidth = R * 0.2 + 5;
-        c.stroke();
-        c.strokeStyle = '#ffd36e';
-        c.lineWidth = R * 0.2;
-        c.stroke();
-        c.beginPath();
-        c.ellipse(0, 0, rx * 0.97, ry * 0.9, 0, from, to);
-        c.strokeStyle = '#f3ac4a';
-        c.lineWidth = Math.max(1, R * 0.04);
-        c.stroke();
+        if (frontOnly) {
+          c.translate(cx, cy);
+          c.rotate(tilt);
+          c.beginPath();
+          c.rect(-rx * 2, 0, rx * 4, ry * 4);
+          c.rotate(-tilt);
+          c.translate(-cx, -cy);
+          c.clip();
+        }
+        c.drawImage(ringImage, 0, 0, W, H);
         c.restore();
       };
-      ring(Math.PI, TAU); // arka yarı
+      ring(false); // bütün halka, gezegenin arkasında
       planetBody(c, cx, cy, R, { base: '#ff9a68', shade: 'rgba(60, 10, 40, 0.26)', highlight: 'rgba(255, 255, 255, 0.45)' }, () => {
         c.save();
         c.translate(cx, cy);
@@ -347,7 +356,7 @@
         c.fillRect(-R * 1.2, -R * 0.1, R * 2.4, R * 0.08);
         c.restore();
       });
-      ring(0, Math.PI); // ön yarı
+      ring(true); // gezegenin önünden geçen kısım
     });
   }
 
