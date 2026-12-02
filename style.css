@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Personal Link Hub: styles
+   --------------------------------------------------------------------------
+   1. Design tokens   (EDIT colours, fonts, sizes and spacing here)
+   2. Base
+   3. Profile
+   4. Link sections and cards
+   5. Social icons
+   6. Interaction states (hover, focus, press)
+   7. Utilities
+   ========================================================================== */
+
+
+/* 1. Design tokens
+   ========================================================================== */
+
+:root {
+  /* Colours */
+  --color-bg: #1a1a1a;                          /* page background */
+  --color-surface: #2a2a2a;                     /* link cards */
+  --color-text: #ffffff;
+  --color-text-soft: rgb(255 255 255 / 0.9);    /* bio */
+  --color-text-muted: rgb(255 255 255 / 0.6);   /* section titles */
+  --color-border: rgb(255 255 255 / 0.1);       /* card borders, divider line */
+  --color-accent: #ffffff;                      /* photo ring, hover border, focus ring */
+
+  /* Effects */
+  --bg-texture: url("assets/images/texture.png");
+  --photo-glow: 0 0 20px rgb(255 255 255 / 0.3);
+  --hover-shadow: 0 5px 15px rgb(255 255 255 / 0.1);
+  --icon-glow: drop-shadow(0 0 6px rgb(255 255 255 / 0.45));
+
+  /* Typography */
+  --font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --name-size: 1.3rem;
+  --bio-size: 0.8rem;
+  --bio-line-height: 1.3;
+  --title-size: 0.75rem;
+  --link-size: 0.9rem;
+  --link-line-height: 1.39;
+
+  /* Layout and spacing */
+  --content-width: 680px;
+  --page-padding-top: 20px;
+  --page-padding-x: 20px;
+  --page-padding-bottom: 20px;
+  --photo-size: 80px;
+  --photo-gap: 1.35rem;        /* photo -> name */
+  --profile-gap: 1.5rem;       /* bio -> first section */
+  --section-gap: 1.2rem;       /* space above each section title */
+  --title-gap: 0.4rem;         /* section title -> its cards */
+  --link-gap: 0px;             /* space between cards: the reference stacks them flush (try 0.6rem) */
+  --link-padding-y: 0.6rem;
+  --link-padding-x: 0.8rem;
+  --icon-width: 20px;          /* fixed icon column, so every label lines up */
+  --icon-height: 1rem;
+  --icon-gap: 0.8rem;          /* icon -> label */
+  --social-icon-size: 1.5rem;
+  --social-gap: 1.2rem;
+  --social-margin: 1.5rem;
+  --social-padding: 1rem;
+
+  /* Shape and motion */
+  --radius: 8px;
+  --hover-lift: -2px;
+  --press-scale: 0.98;
+  --duration: 0.3s;
+  --easing: ease;
+}
+
+/* Phones: compact scale below 480px, as in the reference */
+@media (max-width: 480px) {
+  :root {
+    --name-size: 1.1rem;
+    --bio-size: 0.7rem;
+    --bio-line-height: 1.2;
+    --title-size: 0.65rem;
+    --link-size: 0.8rem;
+    --link-line-height: 1.33;
+    --page-padding-x: 12px;
+    --page-padding-bottom: 12px;
+    --photo-size: 60px;
+    --profile-gap: 1rem;
+    --section-gap: 0.8rem;
+    --title-gap: 0.2rem;
+    --link-padding-y: 0.4rem;
+    --link-padding-x: 0.6rem;
+    --icon-width: 16px;
+    --icon-height: 0.9rem;
+    --icon-gap: 0.5rem;
+    --social-icon-size: 1.1rem;
+    --social-gap: 0.8rem;
+    --social-margin: 0.8rem;
+    --social-padding: 0.8rem;
+  }
+}
+
+/* No movement for visitors who ask their system for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hover-lift: 0px;
+    --press-scale: 1;
+    --duration: 0s;
+  }
+}
+
+
+/* 2. Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  line-height: 1.4;
+  color: var(--color-text);
+  background: var(--color-bg) var(--bg-texture);
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.page {
+  max-width: calc(var(--content-width) + 2 * var(--page-padding-x));
+  margin-inline: auto;
+  padding: var(--page-padding-top) var(--page-padding-x) var(--page-padding-bottom);
+}
+
+
+/* 3. Profile
+   ========================================================================== */
+
+.profile {
+  margin-bottom: var(--profile-gap);
+  text-align: center;
+}
+
+.profile-photo {
+  box-sizing: content-box;               /* the ring sits outside the photo */
+  width: var(--photo-size);
+  height: var(--photo-size);
+  margin: 0 auto var(--photo-gap);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--photo-glow);
+}
+
+.profile-name {
+  margin: 0;
+  font-size: var(--name-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.profile-bio {
+  margin: 1em 0 0;
+  font-size: var(--bio-size);
+  line-height: var(--bio-line-height);
+  color: var(--color-text-soft);
+}
+
+
+/* 4. Link sections and cards
+   ========================================================================== */
+
+.section-title {
+  margin: var(--section-gap) 0 var(--title-gap);
+  font-size: var(--title-size);
+  font-weight: 700;
+  line-height: 1.3333;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.link-list {
+  display: grid;
+  gap: var(--link-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap);
+  padding: var(--link-padding-y) var(--link-padding-x);
+  font-size: var(--link-size);
+  line-height: var(--link-line-height);
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition:
+    transform var(--duration) var(--easing),
+    border-color var(--duration) var(--easing),
+    box-shadow var(--duration) var(--easing);
+}
+
+.link-icon {
+  flex: none;
+  width: var(--icon-width);
+  height: var(--icon-height);
+  object-fit: contain;
+}
+
+.link-label {
+  flex: 1;
+  min-width: 0;
+}
+
+
+/* 5. Social icons
+   ========================================================================== */
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--social-gap);
+  margin: var(--social-margin) 0;
+  padding: var(--social-padding) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.social-link {
+  /* The padding enlarges the tap area; the negative margin keeps the icon spacing */
+  padding: 4px;
+  margin-inline: -4px;
+  border-radius: 6px;
+  transition:
+    transform var(--duration) var(--easing),
+    filter var(--duration) var(--easing),
+    opacity var(--duration) var(--easing);
+}
+
+.social-icon {
+  width: auto;
+  height: var(--social-icon-size);
+}
+
+
+/* 6. Interaction states
+   ========================================================================== */
+
+/* Hover only on devices with a real pointer, so effects don't "stick" after a tap */
+@media (hover: hover) {
+  .link:hover {
+    transform: translateY(var(--hover-lift));
+    border-color: var(--color-accent);
+    box-shadow: var(--hover-shadow);
+  }
+
+  .social-link:hover {
+    transform: translateY(var(--hover-lift));
+    filter: var(--icon-glow);
+  }
+}
+
+/* Press feedback: the only feedback on touch screens */
+.link:active {
+  transform: scale(var(--press-scale));
+  border-color: var(--color-accent);
+}
+
+.social-link:active {
+  opacity: 0.7;
+}
+
+/* Keyboard focus */
+.link:focus-visible,
+.social-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+
+/* 7. Utilities
+   ========================================================================== */
+
+/* Hidden on screen but still read by screen readers (used by script.js) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
