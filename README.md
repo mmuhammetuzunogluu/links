@@ -12,8 +12,11 @@ script.js                    Küçük ekstralar: yeni sekme, açılış animasyo
 backgrounds.js               Hareketli arka planlar: uzay, arcade, doğa
 assets/
 ├── logos/                   Kanal logoları (.webp) ve sekme ikonları (-icon.png)
-├── icons/                   Beyaz SVG ikonlar (Font Awesome Free)
+├── pp/                      Kartlardaki yuvarlak profil fotoğrafları
+├── icons/                   İkonlar: renkli platform logoları (-color.svg) ve beyaz ikonlar
+├── fonts/                   Marka yazı tipi (Modestic Sans, web için küçültülmüş)
 └── favicon.svg              Ana menünün sekme ikonu
+fonts/                       Yazı tiplerinin orijinalleri (site bunları kullanmaz, GitHub'a yüklemen gerekmez)
 ```
 
 ## Bilgisayarında açmak
@@ -29,7 +32,7 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 
 | Ne | Nerede |
 |---|---|
-| Link eklemek, değiştirmek, silmek | Kanal sayfasında (`satisfying-merge.html` …) `LİNKLER` bölümü. Yeni link için bir `<li> … </li>` bloğunu kopyala. |
+| Link eklemek, değiştirmek, silmek | Kanal sayfasında (`satisfying-merge.html` …) `LİNKLER` bölümü. Yeni link için bir `<li> … </li>` bloğunu kopyala. Kartta 1. resim platformun renkli logosu (`assets/icons/…-color.svg`), 2. resim hesabın profil fotoğrafı (`assets/logos/` veya `assets/pp/`). |
 | Kanal adı ve logo | Kanal sayfasındaki `<header class="profile">` kısmı |
 | Ana menüdeki daireler | `index.html` → `ANA MENÜ` bölümü |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
@@ -73,4 +76,6 @@ Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 
 ## Krediler
 
-İkonlar: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Lisans notu her SVG dosyasının içinde.
+- İkonlar: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Lisans notu her SVG dosyasının içinde.
+  Platform logoları (Instagram, YouTube, TikTok, Facebook) ilgili şirketlerin markalarıdır.
+- Yazı tipi: Modestic Sans Bold ([Creative Fabrica](https://www.creativefabrica.com)).
