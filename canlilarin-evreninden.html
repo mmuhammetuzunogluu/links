@@ -16,16 +16,22 @@
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
   <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
 </head>
-<body class="theme-nature">
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
+<body class="theme-nature" data-music="assets/audio/canlilarin-evreninden.mp3">
   <!-- Hareketli doğa arka planı (backgrounds.js çizer) -->
   <canvas class="scene" data-scene="nature" aria-hidden="true"></canvas>
 
-  <div class="page">
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Ana Menü düğmesi -->
+  <div class="top-bar">
     <a class="back-link" href="index.html">
       <img src="assets/icons/arrow-left.svg" alt="">
       Ana Menü
     </a>
+  </div>
+
+  <div class="page">
 
     <!-- DÜZENLE: logo ve kanal adı -->
     <header class="profile">

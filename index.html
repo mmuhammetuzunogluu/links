@@ -16,10 +16,15 @@
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
   <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
 </head>
-<body class="theme-space">
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
+<body class="theme-space" data-music="assets/audio/ana-menu.mp3">
   <!-- Hareketli uzay arka planı (backgrounds.js çizer) -->
   <canvas class="scene" data-scene="space" aria-hidden="true"></canvas>
+
+  <!-- Sol üst köşe: müzik ayarı buraya eklenir (music.js) -->
+  <div class="top-bar"></div>
 
   <main class="hub">
     <h1 class="visually-hidden">Linkler</h1>

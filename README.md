@@ -10,13 +10,16 @@ canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
 script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
 backgrounds.js               Hareketli arka planlar: uzay, arcade, doğa
+music.js                     Arka plan müziği ve sol üstteki ses ayarı
 assets/
+├── audio/                   Sayfaların müzikleri (web için hazırlanmış kopyalar)
 ├── logos/                   Kanal logoları (.webp) ve sekme ikonları (-icon.png)
 ├── pp/                      Kartlardaki yuvarlak profil fotoğrafları
 ├── icons/                   İkonlar: renkli platform logoları (-color.svg) ve beyaz ikonlar
 ├── fonts/                   Marka yazı tipi (Modestic Sans, web için küçültülmüş)
 └── favicon.svg              Ana menünün sekme ikonu
-fonts/                       Yazı tiplerinin orijinalleri (site bunları kullanmaz, GitHub'a yüklemen gerekmez)
+fonts/                       Yazı tiplerinin orijinalleri (site bunları kullanmaz, GitHub'a yükleme)
+audios/                      Müziklerin orijinalleri (site bunları kullanmaz, GitHub'a yükleme)
 ```
 
 ## Bilgisayarında açmak
@@ -37,6 +40,15 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Ana menüdeki daireler | `index.html` → `ANA MENÜ` bölümü |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
 | Animasyonları kapatmak | `script.js` → `SETTINGS`; arka planın hızı `backgrounds.js` en üstte |
+
+### Müzik
+
+- Her sayfanın müziği `<body data-music="assets/audio/….mp3">` ile seçilir.
+- Müziği değiştirmek için yeni MP3'ü `assets/audio/` klasörüne aynı adla koy. Sesi diğerlerinden
+  çok yüksek ya da çok düşükse haber ver, ses seviyesini eşitleyeyim.
+- Varsayılan ses seviyesi ve geçiş süreleri `music.js` en üstündeki `SETTINGS` içinde.
+- Tarayıcılar, ziyaretçi sayfaya dokunmadan sesli müzik başlatmaya izin vermez. Bu yüzden ilk
+  girişte müzik, ziyaretçinin ilk dokunuşu ya da tıklamasıyla başlar.
 
 ### Logoyu değiştirmek
 
@@ -61,8 +73,10 @@ Yeni logoyu `assets/logos/` klasörüne aynı adla koy (`satisfying-merge.webp` 
 ## GitHub'da güncellemek
 
 1. github.com/mmuhammetuzunogluu/links → **Add file** → **Upload files**.
-2. Bu klasörün **içindekilerin hepsini** sürükleyip bırak. Aynı isimli dosyalar yenileriyle değişir.
+2. Bu klasörün **içindekilerin hepsini** seç, `fonts` ve `audios` klasörlerini seçimden çıkar
+   (Ctrl'ye basılı tutup tıkla), sonra sürükleyip bırak. Aynı isimli dosyalar yenileriyle değişir.
 3. **Commit changes**'e bas. Birkaç dakika sonra site güncellenir.
+4. Siteye bakarken **Ctrl+F5** ile yenile: tarayıcı sayfaları 10 dakika kadar hafızasında tutar.
 
 Bilgisayarında sildiğin dosyalar GitHub'dan kendiliğinden silinmez. Silmek için GitHub'da dosyayı aç → **…** → **Delete file**.
 
@@ -79,3 +93,5 @@ Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 - İkonlar: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Lisans notu her SVG dosyasının içinde.
   Platform logoları (Instagram, YouTube, TikTok, Facebook) ilgili şirketlerin markalarıdır.
 - Yazı tipi: Modestic Sans Bold ([Creative Fabrica](https://www.creativefabrica.com)).
+- Müzikler ([Pixabay Content License](https://pixabay.com/service/terms/)): "Space" (leberch),
+  "Retro Arcade Game Music" (mfcc), "Funny Cats Pets Animals Music" (andriih).
