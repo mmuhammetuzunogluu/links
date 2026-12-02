@@ -1,32 +1,34 @@
 /* ==========================================================================
-   Personal Link Hub: interactions
+   Link sayfaları: etkileşimler
    --------------------------------------------------------------------------
-   The page is plain HTML and works without JavaScript. This file only adds:
-     1. Links to other websites open in a new tab (and say so to screen readers).
-     2. A short staggered fade-in when the page loads.
-     3. Tap feedback on iPhone and iPad.
+   Sayfalar JavaScript olmadan da çalışır. Bu dosya yalnızca şunları ekler:
+     1. Başka sitelere giden linkler yeni sekmede açılır (ekran okuyuculara da söylenir).
+     2. Sayfa açılırken yazılar ve kartlar sırayla belirir.
+     3. iPhone ve iPad'de dokununca kart tepki verir.
+   Hareketli arka planlar backgrounds.js dosyasındadır.
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  /* EDIT: switch features on or off ---------------------------------------- */
+  /* DÜZENLE: özellikleri aç / kapat --------------------------------------- */
   const SETTINGS = {
     openExternalLinksInNewTab: true,
-    entranceAnimation: true, // always skipped when the visitor prefers reduced motion
+    entranceAnimation: true, // "hareketi azalt" açık olan ziyaretçilerde zaten çalışmaz
   };
 
-  const NEW_TAB_HINT = ' (opens in a new tab)';
-  const ANIMATED_ITEMS = '.profile, .section-title, .link-list > li, .social-links';
+  const NEW_TAB_HINT = ' (yeni sekmede açılır)';
+  // Logolar bilerek yok: sayfa geçişinde ana menüden kayarak gelirler.
+  const ANIMATED_ITEMS = '.back-link, .profile-name, .profile-bio, .section-title, .link-list > li, .brand-name';
 
-  /** Open links to other websites in a new tab; mailto: and same-site links are left alone. */
+  /** Başka sitelere giden linkler yeni sekmede açılır; site içi linkler aynı sekmede kalır. */
   function openExternalLinksInNewTab() {
     for (const link of document.querySelectorAll('a[href]')) {
       const isWebLink = link.protocol === 'http:' || link.protocol === 'https:';
       if (!isWebLink || link.host === window.location.host) continue;
 
       link.target = '_blank';
-      link.relList.add('noopener'); // keeps any existing rel values, e.g. rel="me"
+      link.relList.add('noopener'); // varsa diğer rel değerlerini korur
 
       const hint = document.createElement('span');
       hint.className = 'visually-hidden';
@@ -35,7 +37,7 @@
     }
   }
 
-  /** Fade the profile, titles, cards and social row in, one after another. */
+  /** Yazıları ve kartları sırayla, hafifçe yukarı kayarak gösterir. */
   function playEntranceAnimation() {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || typeof Element.prototype.animate !== 'function') return;
@@ -48,7 +50,7 @@
         ],
         {
           duration: 500,
-          delay: Math.min(index, 12) * 40, // capped so long pages don't wait
+          delay: Math.min(index, 12) * 40, // uzun sayfalarda fazla beklemesin
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           fill: 'backwards',
         },
@@ -60,7 +62,7 @@
     if (SETTINGS.openExternalLinksInNewTab) openExternalLinksInNewTab();
     if (SETTINGS.entranceAnimation) playEntranceAnimation();
 
-    // iOS Safari only applies :active styles (the tap feedback) when a touch listener exists.
+    // iOS Safari, dokunma tepkisini (:active) yalnızca bir dokunma dinleyicisi varsa gösterir.
     document.addEventListener('touchstart', () => {}, { passive: true });
   }
 

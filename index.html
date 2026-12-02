@@ -1,156 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- EDIT: browser-tab title and the description shown by search engines and link previews -->
-  <title>Your Name | Links</title>
-  <meta name="description" content="All of Your Name's links in one place: projects, community, videos and contact.">
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
+  <title>Linkler | Satisfying Merge & Canlıların Evreninden</title>
+  <meta name="description" content="Satisfying Merge ve Canlıların Evreninden kanallarının tüm sosyal medya hesapları tek yerde.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Your Name | Links">
-  <meta property="og:description" content="All of Your Name's links in one place: projects, community, videos and contact.">
+  <meta property="og:title" content="Linkler | Satisfying Merge & Canlıların Evreninden">
+  <meta property="og:description" content="Satisfying Merge ve Canlıların Evreninden kanallarının tüm sosyal medya hesapları tek yerde.">
 
-  <meta name="theme-color" content="#1a1a1a">
-  <link rel="icon" href="assets/profile/profile.jpg">
+  <meta name="theme-color" content="#04050b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="backgrounds.js" defer></script>
 </head>
-<body>
-  <div class="page">
+<body class="theme-space">
+  <!-- Hareketli uzay arka planı (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="space" aria-hidden="true"></canvas>
+
+  <main class="hub">
+    <h1 class="visually-hidden">Linkler</h1>
 
     <!-- ================================================================
-         PROFILE
-         EDIT: photo, name and bio.
-         Photo: overwrite assets/profile/profile.jpg with your own square
-         image (about 240x240 px). It is also used as the browser-tab icon.
+         ANA MENÜ
+         DÜZENLE: her daire bir kanalın sayfasını açar.
+         Yeni kanal eklemek için bir <a class="brand"> ... </a> bloğunu
+         kopyala (adımlar README.md dosyasında).
          ================================================================ -->
-    <header class="profile">
-      <img class="profile-photo" src="assets/profile/profile.jpg" alt="Profile photo of Your Name" width="80" height="80">
-      <h1 class="profile-name">Your Name</h1>
-      <p class="profile-bio">Game Developer | Software Engineer | Content Creator</p>
-    </header>
-
-    <!-- ================================================================
-         LINKS
-         EDIT: change, add or remove links and sections.
-           New link:    copy one <li> ... </li> block, then edit href, icon and text.
-           New section: copy a whole <section> ... </section> block.
-           Icons:       any file in assets/icons/. Keep alt="" on card icons,
-                        because the text beside the icon already names the link.
-         Links to other websites open in a new tab automatically (script.js).
-         ================================================================ -->
-    <main>
-      <section class="link-section">
-        <h2 class="section-title">Projects</h2>
-        <ul class="link-list">
-          <li>
-            <a class="link" href="https://store.steampowered.com/">
-              <img class="link-icon" src="assets/icons/steam.svg" alt="">
-              <span class="link-label">Wishlist My Game on Steam</span>
-            </a>
-          </li>
-          <li>
-            <a class="link" href="https://itch.io/">
-              <img class="link-icon" src="assets/icons/itch-io.svg" alt="">
-              <span class="link-label">Play My Games on itch.io</span>
-            </a>
-          </li>
-          <li>
-            <a class="link" href="https://github.com/">
-              <img class="link-icon" src="assets/icons/github.svg" alt="">
-              <span class="link-label">Browse My Code on GitHub</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="link-section">
-        <h2 class="section-title">Community</h2>
-        <ul class="link-list">
-          <li>
-            <a class="link" href="https://discord.com/">
-              <img class="link-icon" src="assets/icons/discord.svg" alt="">
-              <span class="link-label">Join Discord Community</span>
-            </a>
-          </li>
-          <li>
-            <a class="link" href="https://x.com/">
-              <img class="link-icon" src="assets/icons/x-twitter.svg" alt="">
-              <span class="link-label">Join X Community</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="link-section">
-        <h2 class="section-title">YouTube</h2>
-        <ul class="link-list">
-          <li>
-            <a class="link" href="https://www.youtube.com/">
-              <img class="link-icon" src="assets/icons/youtube.svg" alt="">
-              <span class="link-label">YouTube Channel</span>
-            </a>
-          </li>
-          <li>
-            <a class="link" href="https://www.youtube.com/">
-              <img class="link-icon" src="assets/icons/youtube.svg" alt="">
-              <span class="link-label">Become a Channel Member</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="link-section">
-        <h2 class="section-title">More Info</h2>
-        <ul class="link-list">
-          <li>
-            <a class="link" href="https://example.com/">
-              <img class="link-icon" src="assets/icons/globe.svg" alt="">
-              <span class="link-label">Website</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section class="link-section">
-        <h2 class="section-title">Contact</h2>
-        <ul class="link-list">
-          <li>
-            <a class="link" href="mailto:hello@example.com">
-              <img class="link-icon" src="assets/icons/envelope.svg" alt="">
-              <span class="link-label">Email Me</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    </main>
-
-    <!-- ================================================================
-         SOCIAL ICONS
-         EDIT: your profile URLs. Put the platform name in both alt
-         (read by screen readers) and title (the tooltip on hover).
-         ================================================================ -->
-    <footer>
-      <nav class="social-links" aria-label="Social media">
-        <a class="social-link" href="https://x.com/" title="X (Twitter)">
-          <img class="social-icon" src="assets/icons/x-twitter.svg" alt="X (Twitter)">
-        </a>
-        <a class="social-link" href="https://www.youtube.com/" title="YouTube">
-          <img class="social-icon" src="assets/icons/youtube.svg" alt="YouTube">
-        </a>
-        <a class="social-link" href="https://www.tiktok.com/" title="TikTok">
-          <img class="social-icon" src="assets/icons/tiktok.svg" alt="TikTok">
-        </a>
-        <a class="social-link" href="https://www.instagram.com/" title="Instagram">
-          <img class="social-icon" src="assets/icons/instagram.svg" alt="Instagram">
-        </a>
-        <a class="social-link" href="https://www.linkedin.com/" title="LinkedIn">
-          <img class="social-icon" src="assets/icons/linkedin.svg" alt="LinkedIn">
-        </a>
-      </nav>
-    </footer>
-
-  </div>
+    <nav class="brands" aria-label="Kanallar">
+      <a class="brand" href="satisfying-merge.html">
+        <img class="brand-logo logo-satisfying-merge" src="assets/logos/satisfying-merge.webp" alt="" width="168" height="168">
+        <span class="brand-name">Satisfying Merge</span>
+      </a>
+      <a class="brand" href="canlilarin-evreninden.html">
+        <img class="brand-logo logo-canlilarin-evreninden" src="assets/logos/canlilarin-evreninden.webp" alt="" width="168" height="168">
+        <span class="brand-name">Canlıların Evreninden</span>
+      </a>
+    </nav>
+  </main>
 </body>
 </html>

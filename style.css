@@ -1,36 +1,34 @@
 /* ==========================================================================
-   Personal Link Hub: styles
+   Link sayfaları: stiller
    --------------------------------------------------------------------------
-   1. Design tokens   (EDIT colours, fonts, sizes and spacing here)
-   2. Base
-   3. Profile
-   4. Link sections and cards
-   5. Social icons
-   6. Interaction states (hover, focus, press)
-   7. Utilities
+   1. Tasarım değişkenleri  (DÜZENLE: renkler, yazı tipi, boyutlar, boşluklar)
+   2. Temalar               (uzay / arcade / doğa; her sayfa <body class="theme-..."> ile seçer)
+   3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
+   4. Temel
+   5. Ana menü
+   6. Kanal sayfası: geri düğmesi, logo, linkler
+   7. Etkileşim: üzerine gelme, klavye odağı, basma
+   8. Sayfa geçişi
+   9. Yardımcılar
    ========================================================================== */
 
 
-/* 1. Design tokens
+/* 1. Tasarım değişkenleri
    ========================================================================== */
 
 :root {
-  /* Colours */
-  --color-bg: #1a1a1a;                          /* page background */
-  --color-surface: #2a2a2a;                     /* link cards */
+  /* Renkler (temalar bunların bir kısmını değiştirir) */
+  --page-background: #1a1a1a;                   /* hareketli arka plan yüklenmeden önce */
+  --color-surface: #2a2a2a;                     /* link kartları */
   --color-text: #ffffff;
-  --color-text-soft: rgb(255 255 255 / 0.9);    /* bio */
-  --color-text-muted: rgb(255 255 255 / 0.6);   /* section titles */
-  --color-border: rgb(255 255 255 / 0.1);       /* card borders, divider line */
-  --color-accent: #ffffff;                      /* photo ring, hover border, focus ring */
-
-  /* Effects */
-  --bg-texture: url("assets/images/texture.png");
-  --photo-glow: 0 0 20px rgb(255 255 255 / 0.3);
+  --color-text-soft: rgb(255 255 255 / 0.9);
+  --color-text-muted: rgb(255 255 255 / 0.6);   /* bölüm başlıkları */
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-accent: #ffffff;                      /* üzerine gelince kenarlık, odak çizgisi */
+  --logo-glow: rgb(255 255 255 / 0.3);
   --hover-shadow: 0 5px 15px rgb(255 255 255 / 0.1);
-  --icon-glow: drop-shadow(0 0 6px rgb(255 255 255 / 0.45));
 
-  /* Typography */
+  /* Yazı */
   --font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --name-size: 1.3rem;
@@ -40,36 +38,36 @@
   --link-size: 0.9rem;
   --link-line-height: 1.39;
 
-  /* Layout and spacing */
+  /* Yerleşim ve boşluklar */
   --content-width: 680px;
   --page-padding-top: 20px;
   --page-padding-x: 20px;
-  --page-padding-bottom: 20px;
-  --photo-size: 80px;
-  --photo-gap: 1.35rem;        /* photo -> name */
-  --profile-gap: 1.5rem;       /* bio -> first section */
-  --section-gap: 1.2rem;       /* space above each section title */
-  --title-gap: 0.4rem;         /* section title -> its cards */
-  --link-gap: 0px;             /* space between cards: the reference stacks them flush (try 0.6rem) */
+  --page-padding-bottom: 32px;
+  --logo-size: 112px;          /* kanal sayfasındaki logo */
+  --logo-gap: 1rem;            /* logo -> kanal adı */
+  --profile-gap: 1.5rem;       /* kanal adı -> ilk bölüm */
+  --section-gap: 1.2rem;       /* her bölüm başlığının üstü */
+  --title-gap: 0.4rem;         /* bölüm başlığı -> kartlar */
+  --link-gap: 0px;             /* kartlar arası (0 = bitişik; ör. 0.6rem dene) */
   --link-padding-y: 0.6rem;
   --link-padding-x: 0.8rem;
-  --icon-width: 20px;          /* fixed icon column, so every label lines up */
+  --icon-width: 20px;
   --icon-height: 1rem;
-  --icon-gap: 0.8rem;          /* icon -> label */
-  --social-icon-size: 1.5rem;
-  --social-gap: 1.2rem;
-  --social-margin: 1.5rem;
-  --social-padding: 1rem;
+  --icon-gap: 0.8rem;
+  --brand-size: 168px;         /* ana menüdeki daireler */
+  --brand-width: 200px;
+  --brand-gap: 72px;
 
-  /* Shape and motion */
+  /* Şekil ve hareket */
   --radius: 8px;
   --hover-lift: -2px;
+  --hover-scale: 1.07;
   --press-scale: 0.98;
   --duration: 0.3s;
   --easing: ease;
 }
 
-/* Phones: compact scale below 480px, as in the reference */
+/* Telefon */
 @media (max-width: 480px) {
   :root {
     --name-size: 1.1rem;
@@ -79,8 +77,7 @@
     --link-size: 0.8rem;
     --link-line-height: 1.33;
     --page-padding-x: 12px;
-    --page-padding-bottom: 12px;
-    --photo-size: 60px;
+    --logo-size: 88px;
     --profile-gap: 1rem;
     --section-gap: 0.8rem;
     --title-gap: 0.2rem;
@@ -89,24 +86,71 @@
     --icon-width: 16px;
     --icon-height: 0.9rem;
     --icon-gap: 0.5rem;
-    --social-icon-size: 1.1rem;
-    --social-gap: 0.8rem;
-    --social-margin: 0.8rem;
-    --social-padding: 0.8rem;
+    --brand-size: 120px;
+    --brand-width: 136px;
+    --brand-gap: 24px;
   }
 }
 
-/* No movement for visitors who ask their system for reduced motion */
+/* Sistemde "hareketi azalt" açıksa hiçbir şey kaymaz */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --hover-lift: 0px;
+    --hover-scale: 1;
     --press-scale: 1;
     --duration: 0s;
   }
 }
 
 
-/* 2. Base
+/* 2. Temalar
+   ========================================================================== */
+
+/* Uzay: ana menü */
+.theme-space {
+  --page-background: #04050b;
+}
+
+/* Arcade: Satisfying Merge */
+.theme-arcade {
+  --page-background: linear-gradient(#0b0e2e, #2a1150);
+  --color-surface: rgb(22 17 58 / 0.86);
+  --color-border: rgb(255 255 255 / 0.14);
+  --color-accent: #ff7ad1;
+  --color-text-muted: #c9bdff;
+  --hover-shadow: 0 6px 20px rgb(255 122 209 / 0.3);
+}
+
+/* Doğa: Canlıların Evreninden */
+.theme-nature {
+  --page-background: linear-gradient(#04110b, #0a2116);
+  --color-surface: rgb(12 38 25 / 0.86);
+  --color-border: rgb(255 255 255 / 0.12);
+  --color-accent: #9fdc6a;
+  --color-text-muted: #b3d99c;
+  --hover-shadow: 0 6px 20px rgb(159 220 106 / 0.25);
+}
+
+
+/* 3. Logolar
+   --------------------------------------------------------------------------
+   Her kanal için: logonun parlama rengi ve sayfa geçiş adı. Geçiş adı, ana
+   menüdeki daireyi kanal sayfasındaki logoya bağlar (tıklayınca daire yerine
+   kayar). Yeni kanal eklerken buraya bir blok ekle; ad her sayfada tek olmalı.
+   ========================================================================== */
+
+.logo-satisfying-merge {
+  --logo-glow: rgb(255 70 190 / 0.55);
+  view-transition-name: logo-satisfying-merge;
+}
+
+.logo-canlilarin-evreninden {
+  --logo-glow: rgb(140 220 70 / 0.5);
+  view-transition-name: logo-canlilarin-evreninden;
+}
+
+
+/* 4. Temel
    ========================================================================== */
 
 *,
@@ -126,7 +170,7 @@ body {
   font-family: var(--font-family);
   line-height: 1.4;
   color: var(--color-text);
-  background: var(--color-bg) var(--bg-texture);
+  background: var(--page-background) fixed;
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
@@ -136,15 +180,118 @@ img {
   max-width: 100%;
 }
 
+/* Hareketli arka plan: ekrana sabit, içeriğin arkasında */
+.scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;              /* telefonda adres çubuğu açılıp kapanınca zıplamasın */
+  pointer-events: none;
+}
+
+
+/* 5. Ana menü
+   ========================================================================== */
+
+.hub {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px 12px;
+}
+
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--brand-gap);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: var(--brand-width);
+  padding: 6px 0;
+  color: var(--color-text);
+  text-align: center;
+  text-decoration: none;
+  border-radius: 16px;
+}
+
+.brand-logo {
+  width: var(--brand-size);
+  height: var(--brand-size);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 32px var(--logo-glow);
+  animation: brand-float 6s ease-in-out infinite;
+  transition:
+    scale var(--duration) var(--easing),
+    box-shadow var(--duration) var(--easing);
+}
+
+/* Daireler sırayla, birbirinden farklı zamanda süzülsün */
+.brand:nth-child(even) .brand-logo {
+  animation-delay: -3s;
+}
+
+.brand-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.8);
+}
+
+@keyframes brand-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+
+/* 6. Kanal sayfası
+   ========================================================================== */
+
 .page {
+  position: relative;
   max-width: calc(var(--content-width) + 2 * var(--page-padding-x));
   margin-inline: auto;
   padding: var(--page-padding-top) var(--page-padding-x) var(--page-padding-bottom);
 }
 
+.back-link {
+  position: absolute;
+  top: var(--page-padding-top);
+  left: var(--page-padding-x);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: rgb(0 0 0 / 0.3);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  transition:
+    border-color var(--duration) var(--easing),
+    background-color var(--duration) var(--easing);
+}
 
-/* 3. Profile
-   ========================================================================== */
+.back-link img {
+  width: 0.85em;
+  height: 0.85em;
+}
 
 .profile {
   margin-bottom: var(--profile-gap);
@@ -152,14 +299,12 @@ img {
 }
 
 .profile-photo {
-  box-sizing: content-box;               /* the ring sits outside the photo */
-  width: var(--photo-size);
-  height: var(--photo-size);
-  margin: 0 auto var(--photo-gap);
-  border: 2px solid var(--color-accent);
+  width: var(--logo-size);
+  height: var(--logo-size);
+  margin: 0 auto var(--logo-gap);
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: var(--photo-glow);
+  box-shadow: 0 0 24px var(--logo-glow);
 }
 
 .profile-name {
@@ -167,6 +312,7 @@ img {
   font-size: var(--name-size);
   font-weight: 600;
   line-height: 1.3;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
 }
 
 .profile-bio {
@@ -175,10 +321,6 @@ img {
   line-height: var(--bio-line-height);
   color: var(--color-text-soft);
 }
-
-
-/* 4. Link sections and cards
-   ========================================================================== */
 
 .section-title {
   margin: var(--section-gap) 0 var(--title-gap);
@@ -229,40 +371,10 @@ img {
 }
 
 
-/* 5. Social icons
+/* 7. Etkileşim
    ========================================================================== */
 
-.social-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--social-gap);
-  margin: var(--social-margin) 0;
-  padding: var(--social-padding) 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.social-link {
-  /* The padding enlarges the tap area; the negative margin keeps the icon spacing */
-  padding: 4px;
-  margin-inline: -4px;
-  border-radius: 6px;
-  transition:
-    transform var(--duration) var(--easing),
-    filter var(--duration) var(--easing),
-    opacity var(--duration) var(--easing);
-}
-
-.social-icon {
-  width: auto;
-  height: var(--social-icon-size);
-}
-
-
-/* 6. Interaction states
-   ========================================================================== */
-
-/* Hover only on devices with a real pointer, so effects don't "stick" after a tap */
+/* Üzerine gelme yalnızca fare olan cihazlarda (telefonda dokununca takılı kalmasın) */
 @media (hover: hover) {
   .link:hover {
     transform: translateY(var(--hover-lift));
@@ -270,34 +382,64 @@ img {
     box-shadow: var(--hover-shadow);
   }
 
-  .social-link:hover {
-    transform: translateY(var(--hover-lift));
-    filter: var(--icon-glow);
+  .brand:hover .brand-logo {
+    scale: var(--hover-scale);
+    box-shadow: 0 0 52px var(--logo-glow);
+  }
+
+  .back-link:hover {
+    border-color: var(--color-accent);
+    background-color: rgb(0 0 0 / 0.45);
   }
 }
 
-/* Press feedback: the only feedback on touch screens */
+/* Basınca (dokunmatik ekranda tek geri bildirim) */
 .link:active {
   transform: scale(var(--press-scale));
   border-color: var(--color-accent);
 }
 
-.social-link:active {
-  opacity: 0.7;
+.brand:active .brand-logo {
+  scale: var(--press-scale);
 }
 
-/* Keyboard focus */
+/* Klavye odağı */
 .link:focus-visible,
-.social-link:focus-visible {
+.brand:focus-visible,
+.back-link:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo {
+    animation: none;
+  }
+}
 
-/* 7. Utilities
+
+/* 8. Sayfa geçişi
+   --------------------------------------------------------------------------
+   Sayfalar arasında yumuşak geçiş; tıklanan logo yeni sayfadaki yerine kayar.
+   Chrome, Edge ve Safari'de çalışır; diğer tarayıcılar sayfayı normal açar.
    ========================================================================== */
 
-/* Hidden on screen but still read by screen readers (used by script.js) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* 9. Yardımcılar
+   ========================================================================== */
+
+/* Ekranda görünmez, ekran okuyucular okur (script.js kullanır) */
 .visually-hidden {
   position: absolute;
   width: 1px;

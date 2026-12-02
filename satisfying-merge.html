@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
+  <title>Satisfying Merge | Sosyal Medya</title>
+  <meta name="description" content="Satisfying Merge'in Instagram, YouTube, TikTok ve Facebook hesapları.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Satisfying Merge | Sosyal Medya">
+  <meta property="og:description" content="Satisfying Merge'in Instagram, YouTube, TikTok ve Facebook hesapları.">
+
+  <meta name="theme-color" content="#0b0e2e">
+  <link rel="icon" href="assets/logos/satisfying-merge-icon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="backgrounds.js" defer></script>
+</head>
+<body class="theme-arcade">
+  <!-- Hareketli arcade arka planı (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="arcade" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <a class="back-link" href="index.html">
+      <img src="assets/icons/arrow-left.svg" alt="">
+      Ana Menü
+    </a>
+
+    <!-- DÜZENLE: logo ve kanal adı -->
+    <header class="profile">
+      <img class="profile-photo logo-satisfying-merge" src="assets/logos/satisfying-merge.webp" alt="Satisfying Merge logosu" width="112" height="112">
+      <h1 class="profile-name">Satisfying Merge</h1>
+    </header>
+
+    <!-- ================================================================
+         LİNKLER
+         DÜZENLE: link ekle, değiştir veya sil.
+           Yeni link:  bir <li> ... </li> bloğunu kopyala; href, ikon ve yazıyı değiştir.
+           Yeni bölüm: bütün bir <section> ... </section> bloğunu kopyala.
+           İkonlar:    assets/icons/ klasöründeki dosyalar.
+         ================================================================ -->
+    <main>
+      <section class="link-section">
+        <h2 class="section-title">Sosyal Medya Hesapları</h2>
+        <ul class="link-list">
+          <li>
+            <a class="link" href="https://www.instagram.com/satisfyingmerge/reels/">
+              <img class="link-icon" src="assets/icons/instagram.svg" alt="">
+              <span class="link-label">Instagram</span>
+            </a>
+          </li>
+          <li>
+            <a class="link" href="https://www.youtube.com/@satisfyingmerge/shorts">
+              <img class="link-icon" src="assets/icons/youtube.svg" alt="">
+              <span class="link-label">YouTube</span>
+            </a>
+          </li>
+          <li>
+            <a class="link" href="https://www.tiktok.com/@satisfyingmerge">
+              <img class="link-icon" src="assets/icons/tiktok.svg" alt="">
+              <span class="link-label">TikTok</span>
+            </a>
+          </li>
+          <li>
+            <a class="link" href="https://www.facebook.com/satisfyingmerge">
+              <img class="link-icon" src="assets/icons/facebook.svg" alt="">
+              <span class="link-label">Facebook</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

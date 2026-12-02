@@ -1,49 +1,76 @@
-# Personal Link Hub
+# Link Sayfaları
 
-A lightweight link-in-bio page in plain HTML, CSS and vanilla JavaScript.
-No frameworks, no build step, no external requests.
+Satisfying Merge ve Canlıların Evreninden için link sayfaları.
+Sade HTML, CSS ve JavaScript: kurulum yok, dışarıdan yüklenen hiçbir şey yok.
 
 ```
-index.html          content: profile, link sections, social icons
-style.css           design: all colours, sizes and spacing are variables at the top
-script.js           small enhancements (new-tab links, fade-in); the page works without it
+index.html                   Ana menü: uzay arka planı + kanal logoları
+satisfying-merge.html        Satisfying Merge sayfası (arcade arka planı)
+canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı)
+style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
+script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
+backgrounds.js               Hareketli arka planlar: uzay, arcade, doğa
 assets/
-├── profile/        profile.jpg (your photo, also the browser-tab icon)
-├── icons/          white SVG icons (Font Awesome Free)
-└── images/         texture.png (background speckle)
+├── logos/                   Kanal logoları (.webp) ve sekme ikonları (-icon.png)
+├── icons/                   Beyaz SVG ikonlar (Font Awesome Free)
+└── favicon.svg              Ana menünün sekme ikonu
 ```
 
-## Run it locally
+## Bilgisayarında açmak
 
-- **Quickest:** double-click `index.html`. It opens in your browser and everything works.
-- **With auto-reload while you edit (VS Code):** install the *Live Server* extension,
-  then right-click `index.html` and choose **Open with Live Server**.
-- **Any local server:** in this folder run `python -m http.server 8000`
-  and open <http://localhost:8000>.
+- `index.html` dosyasına çift tıkla, ya da
+- VS Code'da **Live Server** eklentisini kur, `index.html`'e sağ tıkla → **Open with Live Server**
+  (kaydettikçe sayfa kendiliğinden yenilenir).
 
-To publish, upload the whole folder to any static host (GitHub Pages, Netlify, Cloudflare Pages, …).
+Logonun ana menüden kanal sayfasına kayarak geçmesi Chrome, Edge ve Safari'de, site internetteyken
+veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılır, sadece bu geçiş olmaz.
 
-## Customize
+## Düzenleme
 
-| What | Where |
+| Ne | Nerede |
 |---|---|
-| Photo (and tab icon) | Overwrite `assets/profile/profile.jpg` with a square photo, about 240×240 px. Keep it small (under ~50 KB; [squoosh.app](https://squoosh.app) helps). |
-| Name, bio, tab title | `index.html`: the `PROFILE` block and the `EDIT` lines in `<head>` |
-| Links and sections | `index.html`: the `LINKS` block. Copy an `<li>` for a new link, a `<section>` for a new group. |
-| Social icons | `index.html`: the `SOCIAL ICONS` block |
-| Colours, fonts, sizes, spacing | `style.css`: the variables in `:root` (phone sizes are in the `@media (max-width: 480px)` block below it) |
-| Space between cards | `style.css`: `--link-gap` (the reference stacks cards flush; try `0.6rem`) |
-| New-tab links, fade-in | `script.js`: `SETTINGS` at the top |
+| Link eklemek, değiştirmek, silmek | Kanal sayfasında (`satisfying-merge.html` …) `LİNKLER` bölümü. Yeni link için bir `<li> … </li>` bloğunu kopyala. |
+| Kanal adı ve logo | Kanal sayfasındaki `<header class="profile">` kısmı |
+| Ana menüdeki daireler | `index.html` → `ANA MENÜ` bölümü |
+| Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
+| Animasyonları kapatmak | `script.js` → `SETTINGS`; arka planın hızı `backgrounds.js` en üstte |
 
-### Adding an icon
+### Logoyu değiştirmek
 
-1. Download an SVG, for example from [fontawesome.com/icons](https://fontawesome.com/search?ic=free) (Free) or [simpleicons.org](https://simpleicons.org).
-2. Open it in VS Code and add `fill="#fff"` to the `<svg …>` tag. Icons are shown as images,
-   so they can't pick up the text colour from CSS.
-3. Save it in `assets/icons/` and point a link's `<img src="assets/icons/your-icon.svg">` at it.
+Yeni logoyu `assets/logos/` klasörüne aynı adla koy (`satisfying-merge.webp` gibi). Kare olsun,
+400×400 piksel yeterli. Farklı bir dosya türü kullanırsan (`.png` gibi) sayfalardaki `src="…"` yolunu da değiştir.
 
-Spare icons already included: `twitch`, `graduation-cap`, `gamepad`, `gear`, `link`.
+### Yeni kanal eklemek
 
-## Credits
+1. Bir kanal sayfasını kopyala (ör. `satisfying-merge.html` → `yeni-kanal.html`). Adı, logoyu ve linkleri değiştir.
+   Arka plan için `<body class="theme-…">` ve `data-scene="…"` ikilisinden birini seç:
+   `theme-space` / `space`, `theme-arcade` / `arcade`, `theme-nature` / `nature`.
+2. Logoyu `assets/logos/yeni-kanal.webp` olarak ekle.
+3. `index.html` → `ANA MENÜ` içine bir `<a class="brand"> … </a>` bloğu ekle, `href="yeni-kanal.html"` yap.
+4. `style.css` → "3. Logolar" bölümüne bir blok ekle ve iki sayfadaki logo `<img>`'ine aynı sınıfı ver:
+   ```css
+   .logo-yeni-kanal {
+     --logo-glow: rgb(80 160 255 / 0.5);
+     view-transition-name: logo-yeni-kanal;
+   }
+   ```
 
-Icons: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). The licence notice is kept inside each SVG file.
+## GitHub'da güncellemek
+
+1. github.com/mmuhammetuzunogluu/links → **Add file** → **Upload files**.
+2. Bu klasörün **içindekilerin hepsini** sürükleyip bırak. Aynı isimli dosyalar yenileriyle değişir.
+3. **Commit changes**'e bas. Birkaç dakika sonra site güncellenir.
+
+Bilgisayarında sildiğin dosyalar GitHub'dan kendiliğinden silinmez. Silmek için GitHub'da dosyayı aç → **…** → **Delete file**.
+
+## Adresler (yayınlandıktan sonra)
+
+- Ana menü: https://mmuhammetuzunogluu.github.io/links/
+- Satisfying Merge: https://mmuhammetuzunogluu.github.io/links/satisfying-merge.html
+- Canlıların Evreninden: https://mmuhammetuzunogluu.github.io/links/canlilarin-evreninden.html
+
+Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
+
+## Krediler
+
+İkonlar: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Lisans notu her SVG dosyasının içinde.
