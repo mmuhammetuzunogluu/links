@@ -2,7 +2,7 @@
    Link sayfaları: stiller
    --------------------------------------------------------------------------
    1. Tasarım değişkenleri  (DÜZENLE: renkler, yazı tipi, boyutlar, boşluklar)
-   2. Temalar               (uzay / arcade / doğa; her sayfa <body class="theme-..."> ile seçer)
+   2. Temalar               (uzay / arcade / doğa / tarih; her sayfa <body class="theme-..."> ile seçer)
    3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
    4. Temel
    5. Ana menü
@@ -77,6 +77,15 @@
   --easing: ease;
 }
 
+/* Tablet: ana menüde ve kanal listesinde üç daire yan yana sığsın */
+@media (max-width: 800px) {
+  :root {
+    --brand-size: 132px;
+    --brand-width: 160px;
+    --brand-gap: 24px;
+  }
+}
+
 /* Telefon */
 @media (max-width: 480px) {
   :root {
@@ -146,6 +155,16 @@
   --hover-shadow: 0 6px 20px rgb(159 220 106 / 0.25);
 }
 
+/* Tarih: Saltanat Defteri (gün batımı kızılı, parşömen ve altın) */
+.theme-history {
+  --page-background: linear-gradient(#0c0406, #3b0f0d 60%, #160707);
+  --color-surface: rgb(38 13 11 / 0.86);
+  --color-border: rgb(255 214 160 / 0.16);
+  --color-accent: #e9b75f;
+  --color-text-muted: #e6c99a;
+  --hover-shadow: 0 6px 20px rgb(233 183 95 / 0.25);
+}
+
 
 /* 3. Logolar
    --------------------------------------------------------------------------
@@ -162,6 +181,11 @@
 .logo-canlilarin-evreninden {
   --logo-glow: rgb(140 220 70 / 0.5);
   view-transition-name: logo-canlilarin-evreninden;
+}
+
+.logo-saltanat-defteri {
+  --logo-glow: rgb(230 40 30 / 0.55);
+  view-transition-name: logo-saltanat-defteri;
 }
 
 /* Ana menüdeki üç bölüm (yalnızca parlama rengi) */
@@ -337,15 +361,7 @@ img {
   text-transform: uppercase;
 }
 
-/* Tablette üç daire yan yana sığsın, telefonda alt alta dursun */
-@media (max-width: 800px) {
-  .brands--menu {
-    --brand-size: 132px;
-    --brand-width: 160px;
-    --brand-gap: 24px;
-  }
-}
-
+/* Telefonda ana menünün üç dairesi alt alta dursun (kanallar ikişer ikişer dizilir) */
 @media (max-width: 560px) {
   .brands--menu {
     --brand-size: 104px;

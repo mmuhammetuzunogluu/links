@@ -5,6 +5,7 @@
      space  -> ana menü: çizgi film tarzı uzay (yıldızlar, gezegenler, kayan yıldız, UFO)
      merge  -> Satisfying Merge: oyundaki gibi düşen, yığılan ve birleşen meyveler
      nature -> Canlıların Evreninden: gece ormanı, ateş böcekleri, düşen yapraklar
+     history -> Saltanat Defteri: gün batımında eski bir şehir, deniz, kalyon, martılar
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
    ========================================================================== */
@@ -918,9 +919,605 @@
   }
 
 
+  /* ================================================================== TARİH */
+  // Saltanat Defteri: güneş yeni batmış, ufuk hâlâ kızıl. Denizin iki yakasında eski
+  // bir şehrin silueti: kubbeler, minareler, kule, hisar, servi ağaçları ve yanan
+  // pencereler. Gökte hilal, ilk yıldızlar ve ağır ağır kayan bulutlar. Denizde ufkun
+  // ışığı pırıldar, bir kalyon süzülür, ara sıra martılar geçer, havada altın tozu uçuşur.
+
+  function createHistory() {
+    const CITY = '#200908';   // yakın kıyıdaki şehir silueti
+    const FAR = '#561a14';    // karşı kıyı: sisli, daha açık
+    const dust = glowSprite('255, 196, 120');
+
+    let w = 0;
+    let h = 0;
+    let horizon = 0;
+    let unit = 0;
+    let backdrop = null;
+    let stars = [];
+    let clouds = [];
+    let glints = [];
+    let motes = [];
+    let flags = [];
+    let boat = null;
+    let flock = null;
+    let nextFlock = 5;
+
+    function resize(width, height, ratio) {
+      w = width;
+      h = height;
+      horizon = Math.round(h * 0.76);
+      unit = clamp(Math.min(w / 11, h * 0.1), 24, 84); // şehirdeki yapıların ölçüsü
+      const r = seeded(53);
+      const big = Math.max(w, h);
+      const glowX = w * 0.5;
+      const moonX = w * 0.82;
+      const moonY = h * 0.15;
+      const moonR = clamp(Math.min(w, h) * 0.035, 12, 28);
+
+      flags = [];
+      const city = prerender(w, horizon + 1, ratio, (c) => paintCity(c, r));
+
+      backdrop = prerender(w, h, ratio, (c) => {
+        // gök: tepede gece, ufukta kızıl
+        const sky = c.createLinearGradient(0, 0, 0, horizon);
+        sky.addColorStop(0, '#0c0406');
+        sky.addColorStop(0.38, '#240a0c');
+        sky.addColorStop(0.72, '#5a1612');
+        sky.addColorStop(0.92, '#a3361c');
+        sky.addColorStop(1, '#d2602a');
+        c.fillStyle = sky;
+        c.fillRect(0, 0, w, horizon + 1);
+        softGlow(c, glowX, horizon, big * 0.5, '255, 110, 50', 0.3);
+        softGlow(c, glowX, horizon, big * 0.2, '255, 190, 110', 0.35);
+        softGlow(c, w * 0.12, h * 0.3, big * 0.45, '190, 30, 40', 0.08);
+        crescentMoon(c, moonX, moonY, moonR);
+
+        c.drawImage(city.image, 0, 0, w, horizon + 1);
+
+        // deniz
+        const sea = c.createLinearGradient(0, horizon, 0, h);
+        sea.addColorStop(0, '#6e2416');
+        sea.addColorStop(0.3, '#33100c');
+        sea.addColorStop(1, '#0e0405');
+        c.fillStyle = sea;
+        c.fillRect(0, horizon, w, h - horizon);
+
+        // ufkun ışığı suya düşer: dikine uzun bir parıltı
+        c.save();
+        c.translate(glowX, horizon);
+        c.scale(0.3, 1);
+        softGlow(c, 0, 0, (h - horizon) * 1.3, '255, 150, 80', 0.3);
+        c.restore();
+
+        // şehrin sudaki silik yansıması
+        c.save();
+        c.globalAlpha = 0.25;
+        c.translate(0, horizon * 1.55);
+        c.scale(1, -0.55);
+        c.drawImage(city.image, 0, 0, city.image.width, Math.round(horizon * ratio), 0, 0, w, horizon);
+        c.restore();
+
+        // ince dalga çizgileri
+        c.fillStyle = 'rgb(255, 150, 100)';
+        for (let i = clamp(Math.round((w * (h - horizon)) / 2500), 20, 200); i > 0; i--) {
+          const d = r() ** 1.3;
+          c.globalAlpha = span(r, 0.04, 0.1);
+          c.fillRect(r() * w, horizon + 2 + d * (h - horizon - 4), (8 + 46 * d) * span(r, 0.5, 1.4), 1);
+        }
+        c.globalAlpha = 1;
+
+        // kenarlar hafifçe kararır, eski bir fotoğraf gibi
+        const vignette = c.createRadialGradient(w / 2, h * 0.45, big * 0.25, w / 2, h * 0.45, big * 0.8);
+        vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vignette.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+        c.fillStyle = vignette;
+        c.fillRect(0, 0, w, h);
+      });
+
+      stars = [];
+      for (let i = clamp(Math.round((w * h) / 9000), 25, 110); i > 0; i--) {
+        const x = r() * w;
+        const y = r() ** 1.6 * h * 0.46;
+        if (Math.hypot(x - moonX, y - moonY) < moonR * 2.2) continue; // hilalin üstüne düşmesin
+        stars.push({
+          x, y,
+          size: span(r, 0.6, 1.5),
+          base: span(r, 0.3, 0.85) * (1 - y / (h * 0.55)), // ufka yaklaştıkça silinir
+          speed: span(r, 0.5, 1.6),
+          phase: r() * TAU,
+        });
+      }
+
+      clouds = Array.from({ length: clamp(Math.round(w / 260), 3, 7) }, () => {
+        const sprite = cloudSprite(Math.max(90, span(r, 0.18, 0.34) * w), ratio, r);
+        return { sprite, x: r() * w, y: span(r, 0.08, 0.4) * h, vx: span(r, 2.5, 6), alpha: span(r, 0.3, 0.5) };
+      });
+
+      // suda pırıldayan ışıklar: ufukta sık ve küçük, aşağıda seyrek ve uzun
+      glints = Array.from({ length: clamp(Math.round(w / 10), 36, 120) }, () => {
+        const d = r() ** 1.5;
+        const spread = (0.025 + 0.14 * d) * w;
+        return {
+          x: glowX + (r() + r() - 1) * spread,
+          y: horizon + 3 + d * (h - horizon - 6),
+          len: (5 + 26 * d) * span(r, 0.5, 1.3),
+          thick: 1 + d * 0.8,
+          alpha: 0.6 - 0.35 * d,
+          speed: span(r, 0.7, 1.8),
+          phase: r() * TAU,
+        };
+      });
+
+      motes = Array.from({ length: clamp(Math.round((w * h) / 45000), 10, 30) }, () => newMote(Math.random() * h));
+
+      const speed = Math.max(w / 70, 9);
+      boat = {
+        sprite: galleon(clamp(unit * 0.95, 26, 70), ratio),
+        x: w * 0.3,
+        y: horizon + (h - horizon) * 0.5,
+        vx: speed,
+        speed,
+        active: true,
+        wait: 0,
+      };
+      flock = null;
+      nextFlock = rand(4, 8);
+    }
+
+    /** İki yakadaki şehir ve karşı kıyı; sudaki yansıması için ayrı bir resme çizilir. */
+    function paintCity(c, r) {
+      const s = unit;
+      const windows = [];
+
+      // karşı kıyı: alçak, sisli tepeler; tam ortada, ışığın önünde uzak bir cami
+      c.fillStyle = FAR;
+      const f1 = r() * TAU;
+      const f2 = r() * TAU;
+      const far = (x) => horizon - s * (0.2 + 0.09 * Math.sin((x / w) * 6 + f1) + 0.05 * Math.sin((x / w) * 17 + f2));
+      c.beginPath();
+      c.moveTo(0, horizon + 1);
+      for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, far(x));
+      c.lineTo(w, horizon + 1);
+      c.closePath();
+      c.fill();
+      mosque(c, w * 0.5, far(w * 0.5) + 1, s * 0.3, 2);
+
+      // iki yaka: tepelerin üstünde şehir, ortada açık deniz
+      c.fillStyle = CITY;
+      const leftEnd = w * 0.44;
+      const rightStart = w * 0.56;
+      const p = r() * TAU;
+      const bump = (k) => Math.sin(Math.PI * (0.22 + 0.78 * k)) * (0.85 + 0.15 * Math.sin(k * 9 + p));
+      const hill = (x) => {
+        if (x <= leftEnd) return s * 0.4 * bump(x / leftEnd);
+        if (x >= rightStart) return s * 0.36 * bump((w - x) / (w - rightStart));
+        return 0;
+      };
+      const ground = (x) => horizon - hill(x) + 1;
+      c.beginPath();
+      c.moveTo(0, horizon + 1);
+      for (let x = 0; x <= w + 6; x += 6) c.lineTo(x, horizon - hill(x));
+      c.lineTo(w, horizon + 1);
+      c.closePath();
+      c.fill();
+
+      const houses = (from, to) => {
+        for (let x = from + r() * s * 0.3; x < to; x += s * span(r, 0.22, 0.42)) {
+          const k = clamp(hill(x) / (s * 0.22), 0.25, 1); // kıyıya doğru evler alçalır
+          const bw = s * span(r, 0.22, 0.46) * (0.6 + 0.4 * k);
+          const bh = s * span(r, 0.14, 0.38) * k;
+          house(c, x, ground(x), bw, bh, r() < 0.5 ? 1 : r() < 0.3 ? 2 : 0);
+          if (r() < 0.22) {
+            windows.push({ x: x + span(r, -0.25, 0.25) * bw, y: ground(x) - bh * span(r, 0.4, 0.75), w: Math.max(1.4, s * 0.05), h: Math.max(1.8, s * 0.07) });
+          }
+        }
+      };
+      houses(0, leftEnd - s * 0.35);
+      houses(rightStart + s * 0.35, w);
+
+      roundTower(c, w * 0.07, ground(w * 0.07), s * 0.95, windows);
+      mosque(c, w * 0.25, ground(w * 0.25), s, 4);
+      mosque(c, w * 0.71, ground(w * 0.71), s * 0.78, 2);
+      fortress(c, w * 0.9, ground(w * 0.9), s * 0.8, flags, r);
+      for (const [at, count] of [[0.14, 3], [0.37, 2], [0.62, 2], [0.81, 3]]) {
+        for (let i = 0; i < count; i++) {
+          const x = w * at + (i - (count - 1) / 2) * s * 0.2 + span(r, -0.05, 0.05) * s;
+          cypress(c, x, ground(x), s * span(r, 0.5, 0.9));
+        }
+      }
+
+      // akşam olmuş: bazı pencerelerde ışık yanar
+      for (const win of windows) {
+        softGlow(c, win.x, win.y, win.h * 2.2, '255, 170, 80', 0.2);
+        c.fillStyle = 'rgba(255, 176, 92, 0.85)';
+        c.fillRect(win.x - win.w / 2, win.y - win.h / 2, win.w, win.h);
+      }
+    }
+
+    function newMote(y = h + 12) {
+      return {
+        x: Math.random() * w,
+        y,
+        vy: rand(4, 10),
+        sway: rand(6, 16),
+        swaySpeed: rand(0.2, 0.5),
+        phase: Math.random() * TAU,
+        blink: rand(0.4, 1),
+        size: rand(0.8, 1.7),
+      };
+    }
+
+    function newFlock() {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const size = clamp(unit * 0.11, 4.5, 9); // yarım kanat açıklığı
+      const reach = size * 18;
+      return {
+        x: dir > 0 ? -reach : w + reach,
+        y: rand(0.47, 0.6) * h,
+        vx: dir * Math.max(w / 18, 22),
+        size,
+        reach,
+        birds: Array.from({ length: Math.round(rand(3, 6)) }, (_, i) => ({
+          dx: i === 0 ? 0 : -dir * rand(size * 2.5, size * 14), // öndekinin arkasında, dağınık
+          dy: i === 0 ? 0 : rand(-size * 4, size * 4),
+          flap: rand(5.5, 7.5),
+          drift: rand(0.6, 1.2),
+          phase: Math.random() * TAU,
+        })),
+      };
+    }
+
+    function update(dt) {
+      if (boat.active) {
+        boat.x += boat.vx * dt;
+        const margin = boat.sprite.width;
+        if (boat.x < -margin || boat.x > w + margin) {
+          boat.active = false;
+          boat.wait = rand(4, 10);
+        }
+      } else {
+        boat.wait -= dt;
+        if (boat.wait <= 0) {
+          const fromLeft = Math.random() < 0.5;
+          boat.active = true;
+          boat.x = fromLeft ? -boat.sprite.width : w + boat.sprite.width;
+          boat.vx = (fromLeft ? 1 : -1) * boat.speed;
+        }
+      }
+
+      if (flock) {
+        flock.x += flock.vx * dt;
+        if (flock.x < -flock.reach || flock.x > w + flock.reach) {
+          flock = null;
+          nextFlock = rand(14, 28);
+        }
+      } else {
+        nextFlock -= dt;
+        if (nextFlock <= 0) flock = newFlock();
+      }
+
+      for (const cloud of clouds) {
+        cloud.x += cloud.vx * dt;
+        if (cloud.x - cloud.sprite.width / 2 > w) cloud.x = -cloud.sprite.width / 2;
+      }
+      for (const m of motes) {
+        m.y -= m.vy * dt;
+        if (m.y < -12) Object.assign(m, newMote());
+      }
+    }
+
+    function draw(c, t) {
+      c.drawImage(backdrop.image, 0, 0, w, h);
+
+      c.fillStyle = '#ffe9cf';
+      for (const s of stars) {
+        c.globalAlpha = s.base * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
+        c.fillRect(s.x, s.y, s.size, s.size);
+      }
+      for (const cloud of clouds) {
+        c.globalAlpha = cloud.alpha;
+        drawSprite(c, cloud.sprite, cloud.x, cloud.y);
+      }
+      c.globalAlpha = 1;
+
+      // hisarın kulelerindeki bayraklar rüzgârda dalgalanır
+      c.fillStyle = CITY;
+      for (const f of flags) {
+        const wave = Math.sin(t * 2.4 + f.phase);
+        const L = f.size;
+        c.beginPath();
+        c.moveTo(f.x, f.y);
+        c.quadraticCurveTo(f.x + L * 0.5, f.y + wave * L * 0.14, f.x + L, f.y + L * 0.2 + wave * L * 0.1);
+        c.quadraticCurveTo(f.x + L * 0.5, f.y + L * 0.42 + wave * L * 0.14, f.x, f.y + L * 0.48);
+        c.closePath();
+        c.fill();
+      }
+
+      c.fillStyle = '#ffc48a';
+      for (const g of glints) {
+        const k = Math.sin(t * g.speed + g.phase);
+        if (k <= 0) continue;
+        c.globalAlpha = g.alpha * k * k;
+        c.fillRect(g.x - g.len / 2 + Math.sin(t * 0.4 + g.phase) * 3, g.y, g.len, g.thick);
+      }
+      c.globalAlpha = 1;
+
+      if (boat.active) {
+        const { image, width: sw, height: sh } = boat.sprite;
+        c.save();
+        c.translate(boat.x, boat.y + Math.sin(t * 1.2) * sh * 0.02);
+        c.rotate(Math.sin(t * 0.9) * 0.025);
+        if (boat.vx < 0) c.scale(-1, 1);
+        c.drawImage(image, -sw / 2, -sh * 0.94, sw, sh);
+        c.scale(1, -0.45); // sudaki yansıması
+        c.globalAlpha = 0.18;
+        c.drawImage(image, -sw / 2, -sh * 0.94, sw, sh);
+        c.restore();
+      }
+
+      if (flock) {
+        const s = flock.size;
+        c.strokeStyle = '#1a0707';
+        c.lineWidth = Math.max(1.2, s * 0.22);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        for (const b of flock.birds) {
+          const x = flock.x + b.dx;
+          const y = flock.y + b.dy + Math.sin(t * b.drift + b.phase) * s * 0.6;
+          const flap = Math.sin(t * b.flap + b.phase);
+          const tip = y - flap * s * 0.55;
+          const mid = y - s * 0.3 - flap * s * 0.12;
+          c.beginPath();
+          c.moveTo(x - s, tip);
+          c.quadraticCurveTo(x - s * 0.45, mid, x, y);
+          c.quadraticCurveTo(x + s * 0.45, mid, x + s, tip);
+          c.stroke();
+        }
+      }
+
+      c.fillStyle = '#ffe2b0';
+      for (const m of motes) {
+        const k = 0.5 + 0.5 * Math.sin(t * m.blink + m.phase);
+        const x = m.x + Math.sin(t * m.swaySpeed + m.phase) * m.sway;
+        c.globalAlpha = 0.15 + 0.35 * k;
+        drawSprite(c, dust, x, m.y, m.size * 9, m.size * 9);
+        c.globalAlpha = 0.35 + 0.5 * k;
+        c.beginPath();
+        c.arc(x, m.y, m.size * 0.55, 0, TAU);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+
+    return { resize, update, draw };
+  }
+
+  function crescentMoon(c, x, y, R) {
+    softGlow(c, x, y, R * 5, '255, 215, 160', 0.14);
+    c.save();
+    c.beginPath();
+    c.arc(x, y, R, 0, TAU);
+    c.clip();
+    c.beginPath();
+    c.rect(x - R - 1, y - R - 1, R * 2 + 2, R * 2 + 2);
+    c.arc(x + R * 0.42, y - R * 0.22, R * 0.86, 0, TAU);
+    c.fillStyle = '#ffe3b8';
+    c.fill('evenodd');
+    c.restore();
+  }
+
+  /** Alttan, batan güneşle aydınlanan uzun bulut. */
+  function cloudSprite(width, ratio, r) {
+    const height = width * 0.16;
+    return prerender(width, height, ratio, (c) => {
+      const g = c.createLinearGradient(0, 0, 0, height);
+      g.addColorStop(0, 'rgba(80, 22, 24, 0)');
+      g.addColorStop(0.5, 'rgba(120, 34, 28, 0.6)');
+      g.addColorStop(1, 'rgba(215, 100, 56, 0.8)');
+      c.fillStyle = g;
+      c.beginPath();
+      const count = 5 + Math.floor(r() * 3);
+      for (let i = 0; i < count; i++) {
+        const rx = width * span(r, 0.1, 0.17);
+        const ry = height * span(r, 0.18, 0.32);
+        const cx = clamp(width * ((i + 0.5) / count + span(r, -0.05, 0.05)), rx, width - rx);
+        const cy = height - ry - height * span(r, 0.02, 0.25);
+        c.moveTo(cx + rx, cy);
+        c.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+      }
+      c.fill();
+    });
+  }
+
+  // Şehrin yapıları: hepsi o anki siluet rengiyle (fillStyle) çizilir ve tek bir siluet olur.
+
+  function dome(c, x, y, r) {
+    c.beginPath();
+    c.arc(x, y, r, Math.PI, 0);
+    c.closePath();
+    c.fill();
+  }
+
+  /** Kubbe ve külah tepesindeki alem: ince bir çubuk ve küçük bir top. */
+  function alem(c, x, y, s) {
+    const lw = Math.max(1, s * 0.02);
+    c.fillRect(x - lw / 2, y - s * 0.14, lw, s * 0.14);
+    c.beginPath();
+    c.arc(x, y - s * 0.16, Math.max(1, s * 0.03), 0, TAU);
+    c.fill();
+  }
+
+  /** Cami: avlu duvarı, gövde, yarım ve küçük kubbeler, ana kubbe ve 2 ya da 4 minare. */
+  function mosque(c, x, y, s, minarets) {
+    c.fillRect(x - s * 1.5, y - s * 0.16, s * 3, s * 0.16 + 1);
+    c.fillRect(x - s * 0.98, y - s * 0.4, s * 1.96, s * 0.4 + 1);
+    for (const side of [-1, 1]) {
+      dome(c, x + side * s * 0.58, y - s * 0.38, s * 0.3);
+      dome(c, x + side * s * 0.9, y - s * 0.38, s * 0.11);
+    }
+    c.fillRect(x - s * 0.44, y - s * 0.56, s * 0.88, s * 0.2);
+    dome(c, x, y - s * 0.54, s * 0.48);
+    alem(c, x, y - s * 1.02, s);
+    const spots = minarets === 4 ? [[1.15, 1.45], [1.42, 1.2]] : [[1.15, 1.4]];
+    for (const [dx, height] of spots) {
+      minaret(c, x - dx * s, y, s * height, s);
+      minaret(c, x + dx * s, y, s * height, s);
+    }
+  }
+
+  /** Minare: ince gövde, iki şerefe, sivri külah ve alem. */
+  function minaret(c, x, y, height, s) {
+    const bw = Math.max(2, s * 0.075);
+    c.fillRect(x - bw / 2, y - height, bw, height + 1);
+    for (const k of [0.62, 0.84]) c.fillRect(x - bw, y - height * k, bw * 2, Math.max(1, s * 0.03));
+    c.beginPath();
+    c.moveTo(x - bw * 0.62, y - height);
+    c.lineTo(x, y - height - s * 0.32);
+    c.lineTo(x + bw * 0.62, y - height);
+    c.closePath();
+    c.fill();
+    alem(c, x, y - height - s * 0.3, s * 0.6);
+  }
+
+  /** Yuvarlak taş kule (Galata Kulesi gibi): seyir balkonu, konik külah, yanan pencereler. */
+  function roundTower(c, x, y, s, windows) {
+    const bw = s * 0.34;
+    const top = y - s * 1.12;
+    c.fillRect(x - bw / 2, top, bw, s * 1.12 + 1);
+    c.fillRect(x - bw * 0.64, top - s * 0.02, bw * 1.28, Math.max(1.5, s * 0.06));
+    c.beginPath();
+    c.moveTo(x - bw * 0.56, top);
+    c.lineTo(x, top - s * 0.46);
+    c.lineTo(x + bw * 0.56, top);
+    c.closePath();
+    c.fill();
+    alem(c, x, top - s * 0.44, s * 0.6);
+    const size = Math.max(1.4, s * 0.045);
+    for (const k of [-0.25, 0, 0.25]) windows.push({ x: x + k * bw, y: top + s * 0.12, w: size, h: size * 1.6 });
+    windows.push({ x, y: top + s * 0.5, w: size, h: size * 1.6 });
+  }
+
+  /** Hisar: mazgallı sur ve konik çatılı kuleler; bayrakların yerini flags listesine yazar. */
+  function fortress(c, x, y, s, flags, r) {
+    const wallW = s * 2.1;
+    const wallH = s * 0.42;
+    c.fillRect(x - wallW / 2, y - wallH, wallW, wallH + 1);
+    const m = Math.max(2, s * 0.07);
+    for (let px = x - wallW / 2; px + m <= x + wallW / 2; px += m * 2) c.fillRect(px, y - wallH - m, m, m + 0.5);
+    for (const [dx, tw, th] of [[-0.95, 0.42, 0.85], [0.05, 0.55, 1.12], [1, 0.4, 0.74]]) {
+      const tx = x + dx * s;
+      const half = (tw * s) / 2;
+      const top = y - th * s;
+      c.fillRect(tx - half, top, half * 2, th * s + 1);
+      c.beginPath();
+      c.moveTo(tx - half * 1.15, top);
+      c.lineTo(tx, top - tw * s * 0.95);
+      c.lineTo(tx + half * 1.15, top);
+      c.closePath();
+      c.fill();
+      const pole = top - tw * s * 0.95 - s * 0.26;
+      const lw = Math.max(1, s * 0.02);
+      c.fillRect(tx - lw / 2, pole, lw, s * 0.28);
+      flags.push({ x: tx + lw / 2, y: pole, size: s * 0.24, phase: r() * TAU });
+    }
+  }
+
+  /** Ev: düz, beşik ya da küçük kubbeli çatı (roof = 0, 1, 2). */
+  function house(c, x, y, bw, bh, roof) {
+    c.fillRect(x - bw / 2, y - bh, bw, bh + 1);
+    if (roof === 1) {
+      c.beginPath();
+      c.moveTo(x - bw * 0.58, y - bh);
+      c.lineTo(x, y - bh - bw * 0.36);
+      c.lineTo(x + bw * 0.58, y - bh);
+      c.closePath();
+      c.fill();
+    } else if (roof === 2) {
+      dome(c, x, y - bh, bw * 0.34);
+    }
+  }
+
+  function cypress(c, x, y, height) {
+    const half = height * 0.12;
+    c.beginPath();
+    c.moveTo(x, y - height);
+    c.quadraticCurveTo(x + half * 1.7, y - height * 0.42, x + half * 0.35, y + 1);
+    c.lineTo(x - half * 0.35, y + 1);
+    c.quadraticCurveTo(x - half * 1.7, y - height * 0.42, x, y - height);
+    c.closePath();
+    c.fill();
+  }
+
+  /** Kalyon silueti (pruvası sağda), kıçında küçük bir fener. H: direklerle birlikte yükseklik. */
+  function galleon(H, ratio) {
+    const W = H * 1.2;
+    const pad = 3;
+    const HULL = '#140505';
+    return prerender(W + pad * 2, H + pad * 2, ratio, (c) => {
+      c.translate(pad, pad);
+      const deck = H * 0.74;
+      c.fillStyle = HULL;
+      c.beginPath();
+      c.moveTo(W * 0.01, deck - H * 0.13);
+      c.lineTo(W * 0.2, deck - H * 0.13);
+      c.lineTo(W * 0.25, deck);
+      c.lineTo(W * 0.86, deck);
+      c.lineTo(W * 0.99, deck - H * 0.09);
+      c.quadraticCurveTo(W * 0.88, H, W * 0.64, H);
+      c.lineTo(W * 0.2, H);
+      c.quadraticCurveTo(W * 0.05, H * 0.96, W * 0.01, deck - H * 0.13);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = HULL;
+      c.lineWidth = Math.max(1, H * 0.025);
+      c.beginPath();
+      c.moveTo(W * 0.86, deck - H * 0.02);
+      c.lineTo(W * 0.99, deck - H * 0.22);
+      c.stroke();
+
+      const mast = Math.max(1.2, H * 0.03);
+      for (const [mx, top, sail] of [[0.3, 0.12, 0.28], [0.54, 0.02, 0.34], [0.76, 0.16, 0.25]]) {
+        const x = W * mx;
+        c.fillStyle = '#2a0c0a';
+        squareSail(c, x, H * (top + 0.08), W * sail * 0.72, H * 0.15);
+        squareSail(c, x, H * (top + 0.27), W * sail, H * 0.3);
+        c.fillStyle = HULL;
+        c.fillRect(x - mast / 2, H * top, mast, deck - H * top);
+        c.beginPath(); // flama, rüzgârla geriye uçar
+        c.moveTo(x, H * top);
+        c.lineTo(x - W * 0.09, H * (top + 0.025));
+        c.lineTo(x, H * (top + 0.055));
+        c.closePath();
+        c.fill();
+      }
+
+      softGlow(c, W * 0.06, deck - H * 0.17, H * 0.12, '255, 180, 90', 0.8);
+      c.fillStyle = '#ffcf8a';
+      c.beginPath();
+      c.arc(W * 0.06, deck - H * 0.17, Math.max(1, H * 0.018), 0, TAU);
+      c.fill();
+    });
+  }
+
+  /** Rüzgârla hafifçe şişmiş kare yelken. */
+  function squareSail(c, x, y, sw, sh) {
+    const bulge = sw * 0.14;
+    c.beginPath();
+    c.moveTo(x - sw / 2, y);
+    c.lineTo(x + sw / 2, y);
+    c.quadraticCurveTo(x + sw / 2 + bulge, y + sh / 2, x + sw / 2, y + sh);
+    c.lineTo(x - sw / 2, y + sh);
+    c.quadraticCurveTo(x - sw / 2 + bulge, y + sh / 2, x - sw / 2, y);
+    c.closePath();
+    c.fill();
+  }
+
+
   /* ================================================================ motor */
 
-  const SCENES = { space: createSpace, merge: createMerge, nature: createNature };
+  const SCENES = { space: createSpace, merge: createMerge, nature: createNature, history: createHistory };
   const createScene = SCENES[canvas.dataset.scene];
   if (!createScene) return;
   const scene = createScene();

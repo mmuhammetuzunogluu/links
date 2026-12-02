@@ -7,9 +7,10 @@ Sade HTML, CSS ve JavaScript: kurulum yok, dışarıdan yüklenen hiçbir şey y
 index.html                   Ana menü ve bölümleri (İçerik / Uygulamalar / Oyunlar), uzay arka planı
 satisfying-merge.html        Satisfying Merge sayfası (oyundaki gibi düşen ve birleşen meyveler)
 canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı)
+saltanat-defteri.html        Saltanat Defteri sayfası (tarih arka planı: gün batımında eski bir şehir)
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
 script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
-backgrounds.js               Hareketli arka planlar: uzay, meyve birleştirme, doğa
+backgrounds.js               Hareketli arka planlar: uzay, meyve birleştirme, doğa, tarih
 music.js                     Arka plan müziği ve sol üstteki ses ayarı
 menu.js                      Ana menü bölümleri arasında sayfa yenilemeden geçiş
 assets/
@@ -65,7 +66,7 @@ Yeni logoyu `assets/logos/` klasörüne aynı adla koy (`satisfying-merge.webp` 
 
 1. Bir kanal sayfasını kopyala (ör. `satisfying-merge.html` → `yeni-kanal.html`). Adı, logoyu ve linkleri değiştir.
    Arka plan için `<body class="theme-…">` ve `data-scene="…"` ikilisinden birini seç:
-   `theme-space` / `space`, `theme-merge` / `merge`, `theme-nature` / `nature`.
+   `theme-space` / `space`, `theme-merge` / `merge`, `theme-nature` / `nature`, `theme-history` / `history`.
 2. Logoyu `assets/logos/yeni-kanal.webp` olarak ekle.
 3. `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` içine bir `<a class="brand"> … </a>` bloğu ekle,
    `href="yeni-kanal.html"` yap. Yeni sayfadaki Geri düğmesi `index.html#icerik` adresine gitsin.
@@ -94,6 +95,7 @@ Bilgisayarında sildiğin dosyalar GitHub'dan kendiliğinden silinmez. Silmek i�
 - Uygulamalar / Oyunlar: …/links/#uygulamalar ve …/links/#oyunlar
 - Satisfying Merge: https://mmuhammetuzunogluu.github.io/links/satisfying-merge.html
 - Canlıların Evreninden: https://mmuhammetuzunogluu.github.io/links/canlilarin-evreninden.html
+- Saltanat Defteri: https://mmuhammetuzunogluu.github.io/links/saltanat-defteri.html
 
 Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 
@@ -104,4 +106,4 @@ Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 - Satisfying Merge arka planındaki meyveler ve birleşme efekti oyunun kendisinden.
 - Yazı tipi: Modestic Sans Bold ([Creative Fabrica](https://www.creativefabrica.com)).
 - Müzikler ([Pixabay Content License](https://pixabay.com/service/terms/)): "Space" (leberch),
-  "Retro Arcade Game Music" (mfcc), "Funny Cats Pets Animals Music" (andriih).
+  "Retro Arcade Game Music" (mfcc), "Funny Cats Pets Animals Music" (andriih), "Muslim Sorrow" (sergequadrado).
