@@ -19,15 +19,15 @@
   <script src="music.js" defer></script>
 </head>
 <!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
-<body class="theme-arcade" data-music="assets/audio/satisfying-merge.mp3">
-  <!-- Hareketli arcade arka planı (backgrounds.js çizer) -->
-  <canvas class="scene" data-scene="arcade" aria-hidden="true"></canvas>
+<body class="theme-merge" data-music="assets/audio/satisfying-merge.mp3">
+  <!-- Arka plan: oyundaki gibi düşen, yığılan ve birleşen meyveler (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="merge" aria-hidden="true"></canvas>
 
-  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Ana Menü düğmesi -->
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Geri düğmesi (kanallar listesine döner) -->
   <div class="top-bar">
-    <a class="back-link" href="index.html">
+    <a class="back-link" href="index.html#icerik">
       <img src="assets/icons/arrow-left.svg" alt="">
-      Ana Menü
+      Geri
     </a>
   </div>
 

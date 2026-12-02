@@ -6,9 +6,10 @@
      Ayar sayfalar arasında (ve sonraki ziyaretlerde) hatırlanır.
    - Varsayılan ses düşüktür; müzik bitince baştan başlar.
    - Site içinde başka sayfaya geçerken müzik yavaşça kısılır, yeni sayfada yavaşça açılır.
+   - Ziyaretçi başka sekmeye geçince müzik durmaz, yumuşakça kısılır; dönünce eski
+     seviyesine yumuşakça çıkar.
    - Tarayıcılar sesli müziğin kendiliğinden başlamasına çoğu zaman izin vermez; o zaman
      müzik ziyaretçinin sayfaya ilk dokunuşunda / tıklamasında başlar.
-   - Ziyaretçi başka sekmeye geçince (ör. YouTube linkini açınca) müzik durur, dönünce devam eder.
    ========================================================================== */
 
 (() => {
@@ -16,9 +17,11 @@
 
   /* DÜZENLE: ayarlar ---------------------------------------------------------- */
   const SETTINGS = {
-    defaultVolume: 0.5,    // ses ayarının ilk konumu, 0–1 (gerçek ses bunun karesi: 0.5 → %25)
-    fadeInSeconds: 1.8,    // sayfa açılınca müziğin yavaşça yükselme süresi
-    fadeOutSeconds: 0.6,   // başka sayfaya geçerken kısılma süresi
+    defaultVolume: 0.5,      // ses ayarının ilk konumu, 0–1 (gerçek ses bunun karesi: 0.5 → %25)
+    backgroundVolume: 0.4,   // başka sekmedeyken ses bu orana iner (0.4 = %40'ı)
+    fadeInSeconds: 1.2,      // müziğin açılırken yükselme süresi
+    fadeOutSeconds: 0.6,     // başka sayfaya geçerken kısılma süresi
+    tabFadeSeconds: 1.2,     // sekme değişince kısılma / geri açılma süresi
   };
 
   const source = document.body.dataset.music;
@@ -44,45 +47,53 @@
   const savedVolume = parseFloat(store.get(KEY_VOLUME));
   let volume = Number.isFinite(savedVolume) ? Math.min(1, Math.max(0, savedVolume)) : SETTINGS.defaultVolume;
   let muted = store.get(KEY_MUTED) === '1';
-  let level = 0;            // şu an duyulan ses seviyesi (0–1)
   let context = null;       // Web Audio (varsa)
   let gain = null;
-  let rampFrame = 0;
-  let resumeWhenVisible = false;
+  let fadeTimer = 0;
 
   const audio = new Audio(source);
   audio.loop = true;
   audio.preload = 'auto';
   audio.volume = 0;
 
-  const targetLevel = () => (muted ? 0 : volume * volume);
   const isPlaying = () => !audio.paused;
+  /** Duyulması gereken seviye: kapalıysa 0, başka sekmedeyse kısık. */
+  const targetLevel = () => (muted ? 0 : volume * volume * (document.hidden ? SETTINGS.backgroundVolume : 1));
+  const currentLevel = () => (gain ? gain.gain.value : audio.volume);
 
 
   /* ------------------------------------------------------------ ses seviyesi */
 
   function setLevel(value) {
-    level = value;
-    if (gain) gain.gain.value = value;
-    else audio.volume = value;
+    clearInterval(fadeTimer);
+    if (gain) {
+      gain.gain.cancelScheduledValues(gain.context.currentTime);
+      gain.gain.value = value;
+    } else {
+      audio.volume = value;
+    }
   }
 
-  /** Sesi yavaşça istenen seviyeye götürür. */
-  function rampTo(target, seconds) {
-    cancelAnimationFrame(rampFrame);
-    const from = level;
-    const start = performance.now();
-    const duration = seconds * 1000;
-    return new Promise((resolve) => {
-      const step = (now) => {
-        const k = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
-        setLevel(from + (target - from) * k);
-        if (k < 1) rampFrame = requestAnimationFrame(step);
-        else resolve();
-      };
-      rampFrame = requestAnimationFrame(step);
-      setTimeout(resolve, duration + 150); // sekme gizlenirse de beklemede kalmasın
-    });
+  /** Sesi yumuşakça hedefe götürür: başta hızlı, sonda yavaş (arka plandaki sekmede de çalışır). */
+  function fade(target, seconds) {
+    clearInterval(fadeTimer);
+    const tau = Math.max(0.02, seconds / 4);
+    if (gain) {
+      const now = gain.context.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.setTargetAtTime(target, now, tau);
+    } else {
+      let last = performance.now();
+      fadeTimer = setInterval(() => {
+        const now = performance.now();
+        const next = audio.volume + (target - audio.volume) * (1 - Math.exp(-(now - last) / 1000 / tau));
+        last = now;
+        audio.volume = Math.abs(next - target) < 0.002 ? target : next;
+        if (audio.volume === target) clearInterval(fadeTimer);
+      }, 40);
+    }
+    return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
   }
 
   /** Web Audio'yu yalnızca tarayıcı izin verdiğinde kurar (dokunuş anında ya da müzik başladıktan sonra). */
@@ -97,10 +108,12 @@
         }
         ctx.resume().catch(() => {});
       }
-      gain = ctx.createGain();
-      gain.gain.value = level;
-      ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+      const node = ctx.createGain();
+      node.gain.value = audio.volume;
+      ctx.createMediaElementSource(audio).connect(node).connect(ctx.destination);
       audio.volume = 1;
+      clearInterval(fadeTimer);
+      gain = node;
       context = ctx;
     } catch {
       gain = null;
@@ -123,7 +136,7 @@
       () => {
         connectWebAudio(false);
         setState('playing');
-        rampTo(targetLevel(), SETTINGS.fadeInSeconds);
+        fade(targetLevel(), SETTINGS.fadeInSeconds);
       },
       () => {
         setState('waiting');
@@ -132,19 +145,13 @@
     );
   }
 
-  function stopSoftly(seconds) {
-    return rampTo(0, seconds).then(() => {
-      if (muted) audio.pause();
-    });
-  }
-
-  /** Site içinde, aynı sekmede başka bir sayfaya giden link mi? */
+  /** Site içinde, aynı sekmede başka bir sayfaya giden link mi? (Aynı sayfadaki #bölüm linkleri sayılmaz.) */
   function internalLink(target) {
     const link = target && target.closest ? target.closest('a[href]') : null;
     if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return null;
     const url = new URL(link.href, window.location.href);
     if (url.origin !== window.location.origin) return null;
-    if (url.pathname === window.location.pathname && url.hash) return null;
+    if (url.pathname === window.location.pathname) return null;
     return link;
   }
 
@@ -163,7 +170,7 @@
       return;
     }
     if (event.target.closest && event.target.closest('.sound')) return; // ses düğmesi kendi işini yapar
-    if (internalLink(event.target)) return; // zaten başka sayfaya geçiliyor; müziği o sayfa başlatır
+    if (internalLink(event.target)) return; // başka sayfaya geçiliyor; müziği o sayfa başlatır
     stopWaiting();
     connectWebAudio(true);
     play();
@@ -222,7 +229,9 @@
     store.set(KEY_MUTED, muted ? '1' : '0');
     if (muted) {
       setState('muted');
-      stopSoftly(0.35);
+      fade(0, 0.35).then(() => {
+        if (muted) audio.pause();
+      });
       return;
     }
     if (volume === 0) {
@@ -234,7 +243,7 @@
     connectWebAudio(true);
     if (isPlaying()) {
       setState('playing');
-      rampTo(targetLevel(), 0.5);
+      fade(targetLevel(), 0.5);
     } else {
       play();
     }
@@ -250,7 +259,7 @@
     }
     if (isPlaying()) {
       setState('playing');
-      rampTo(targetLevel(), 0.12);
+      fade(targetLevel(), 0.12);
     } else if (!muted && volume > 0) {
       stopWaiting();
       connectWebAudio(true);
@@ -261,30 +270,20 @@
 
   /* ------------------------------------------------ sayfa geçişleri ve sekmeler */
 
-  // Site içi linke tıklanınca: önce müzik yavaşça kısılır, sonra sayfa değişir.
+  // Site içinde başka sayfaya giden linke tıklanınca: önce müzik kısılır, sonra sayfa değişir.
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = internalLink(event.target);
-    if (!link || !isPlaying() || level < 0.001) return;
+    if (!link || !isPlaying() || currentLevel() < 0.001) return;
     event.preventDefault();
-    rampTo(0, SETTINGS.fadeOutSeconds).then(() => {
+    fade(0, SETTINGS.fadeOutSeconds).then(() => {
       window.location.href = link.href;
     });
   });
 
-  // Başka sekmeye geçilince dur, geri gelince yavaşça devam et.
+  // Başka sekmeye geçilince müzik yumuşakça kısılır (durmaz); geri gelince eski seviyesine döner.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (isPlaying()) {
-        resumeWhenVisible = true;
-        cancelAnimationFrame(rampFrame);
-        setLevel(0);
-        audio.pause();
-      }
-    } else if (resumeWhenVisible) {
-      resumeWhenVisible = false;
-      play();
-    }
+    if (isPlaying() && !muted) fade(targetLevel(), SETTINGS.tabFadeSeconds);
   });
 
   // "Geri" tuşuyla bu sayfaya dönülünce müziği yeniden başlat.

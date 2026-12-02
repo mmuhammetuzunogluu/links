@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Ana menü ekranları
+   --------------------------------------------------------------------------
+   Ana menü, "İçerik Ürettiğim Hesaplar", "Geliştirdiğim Uygulamalar" ve
+   "Geliştirdiğim Oyunlar" aynı sayfadadır (index.html). Hangisinin görüneceğini
+   adres çubuğundaki #... seçer (CSS :target), bu yüzden geçişte sayfa yenilenmez:
+   arka plan ve müzik kesintisiz devam eder. Tarayıcının geri tuşu da çalışır.
+   Bu dosya yalnızca geçişe yumuşak bir animasyon ekler ve "Geri" düğmesini yönetir.
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const screens = document.querySelectorAll('.screen');
+  if (!screens.length) return;
+
+  const home = document.querySelector('.screen--home');
+  const back = document.querySelector('[data-screen-back]');
+  const baseTitle = document.title;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Adresteki #...'dan okunur (sayfa ilk açılırken tarayıcı :target'ı henüz işaretlememiş olabilir)
+  const activeScreen = () => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const screen = id && document.getElementById(id);
+    return screen && screen.classList.contains('screen') ? screen : home;
+  };
+
+  function update(animate) {
+    const screen = activeScreen();
+    const isHome = screen === home;
+    if (back) back.hidden = isHome;
+    document.title = screen.dataset.title ? `${screen.dataset.title} | ${baseTitle}` : baseTitle;
+
+    if (!animate) return;
+    if (!reduceMotion.matches && typeof screen.animate === 'function') {
+      screen.animate(
+        [
+          { opacity: 0, transform: 'scale(0.96)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    }
+    // Ekran okuyucular yeni ekranı duysun
+    const heading = screen.querySelector('h1, h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener('hashchange', () => update(true));
+  update(false);
+})();

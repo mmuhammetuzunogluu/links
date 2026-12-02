@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    <canvas class="scene" data-scene="..."> üzerine çizer:
      space  -> ana menü: çizgi film tarzı uzay (yıldızlar, gezegenler, kayan yıldız, UFO)
-     arcade -> Satisfying Merge: neon ızgara, süzülen jöle toplar ve yıldızlar, birleşme efekti
+     merge  -> Satisfying Merge: oyundaki gibi düşen, yığılan ve birleşen meyveler
      nature -> Canlıların Evreninden: gece ormanı, ateş böcekleri, düşen yapraklar
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
@@ -31,7 +31,6 @@
   const rand = (min, max) => min + Math.random() * (max - min);
   const pick = (list, random = Math.random) => list[Math.floor(random() * list.length)];
   const span = (random, min, max) => min + random() * (max - min);
-  const easeInOut = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
   const easeOutBack = (x) => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
 
   /** Her ziyarette ve boyut değişiminde aynı "rastgele" yerleşim. */
@@ -406,202 +405,292 @@
   }
 
 
-  /* ================================================================= ARCADE */
+  /* ======================================================= SATISFYING MERGE */
+  // Oyundaki gibi: meyveler yukarıdan düşer, yığılır; aynı seviyedeki iki meyve
+  // değince birleşip bir üst meyveye dönüşür. Yığın yükselince zemin açılır,
+  // meyveler aşağı akar ve her şey baştan başlar. Arka plan oyunun "yumuşak uzayı".
 
-  function createArcade() {
-    // Satisfying Merge logosundaki şeker renkleri
-    const COLORS = ['#ff4fb8', '#ffd23f', '#4ee86a', '#38b8ff', '#ff9a3c', '#a65bff', '#3fe3e0'];
-    const PIXEL_COLORS = ['#8be9ff', '#ff9ad9', '#ffffff'];
-    const MERGE_TIME = 1.1;
-    const BURST_TIME = 0.6;
-    const POP_TIME = 0.55;
-    const balls = COLORS.map(jellySprite);
-    const candyStars = COLORS.map(candyStarSprite);
+  function createMerge() {
+    // Oyunun 1. haritasındaki 8 seviye: şeftali, armut, muz, portakal, çilek, üzüm, karpuz, ananas
+    const COLORS = ['#e1812f', '#17b912', '#fdd607', '#fd7f00', '#f8415c', '#b33af1', '#f739ad', '#faa701'];
+    const SIZES = [0.8, 1, 1.22, 1.45, 1.7, 2, 2.3, 2.6];   // seviyeye göre büyüklük
+    const LEVELS = COLORS.length;
+    const GRAVITY = 600;          // piksel / saniye²
+    const SUBSTEPS = 6;           // istif sağlam dursun diye her karede 6 küçük adım
+    const OBJECT_ALPHA = 0.78;    // meyveler biraz soluk: göz yormasın
+    const POP_TIME = 0.45;        // yeni meyvenin "pıt" diye büyümesi
+    const BURST_TIME = 0.78;      // birleşme efekti (oyundakiyle aynı süre)
+    const LIGHT = COLORS.map((c) => mix(c, '#ffffff', 0.28));
+    const LIGHTER = COLORS.map((c) => mix(c, '#ffffff', 0.55));
+    const sprites = COLORS.map((_, i) => {
+      const image = new Image();
+      image.src = `assets/merge/level-${i + 1}.webp`;
+      return image;
+    });
+    const fallback = COLORS.map(jellySprite); // resimler yüklenene kadar renkli toplar
 
     let w = 0;
     let h = 0;
-    let horizon = 0;
+    let unit = 0;
     let backdrop = null;
-    let pixels = [];
-    let pieces = [];
-    let merges = [];
+    let stars = [];
+    let bodies = [];
     let bursts = [];
-    let baseCount = 0;
-    let nextMerge = 1.5;
+    // Oyundaki gibi dar "arena"lar: geniş ekranda kartların iki yanında, telefonda kartların altında
+    let arenas = [];
+    let pileCheckIn = 0;
 
     function resize(width, height, ratio) {
       w = width;
       h = height;
-      horizon = h * 0.72;
-      const r = seeded(11);
+      const content = 760; // kart sütunu (680px) ve kenar boşlukları
+      arenas = w >= 1100
+        ? [{ left: 0, right: (w - content) / 2 }, { left: (w + content) / 2, right: w }]
+        : [{ left: 0, right: w }];
+      const narrowest = Math.min(...arenas.map((a) => a.right - a.left));
+      unit = clamp(Math.min(w, h) * 0.046, 15, Math.min(30, narrowest / 6));
+      const r = seeded(31);
       const big = Math.max(w, h);
 
       backdrop = prerender(w, h, ratio, (c) => {
         const g = c.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, '#0b0e2e');
-        g.addColorStop(0.7, '#1c1247');
-        g.addColorStop(1, '#2a1150');
+        g.addColorStop(0, '#03050d');
+        g.addColorStop(0.6, '#0a1130');
+        g.addColorStop(1, '#151040');
         c.fillStyle = g;
         c.fillRect(0, 0, w, h);
-        softGlow(c, w * 0.12, h * 0.18, big * 0.45, '255, 70, 180', 0.12);
-        softGlow(c, w * 0.92, h * 0.32, big * 0.45, '60, 180, 255', 0.1);
-        softGlow(c, w * 0.5, horizon, big * 0.55, '170, 70, 255', 0.16);
-
-        // neon zemin ızgarası: ufka doğru birleşen dikey çizgiler
-        const lines = c.createLinearGradient(0, horizon, 0, h);
-        lines.addColorStop(0, 'rgba(255, 110, 210, 0.03)');
-        lines.addColorStop(1, 'rgba(255, 110, 210, 0.24)');
-        c.strokeStyle = lines;
-        c.lineWidth = 1;
-        c.beginPath();
-        for (let i = -12; i <= 12; i++) {
-          c.moveTo(w / 2 + (i / 12) * w * 0.08, horizon);
-          c.lineTo(w / 2 + (i / 12) * w * 1.6, h);
-        }
-        c.stroke();
-
-        // parlayan ufuk çizgisi
-        const line = c.createLinearGradient(0, horizon - 10, 0, horizon + 10);
-        line.addColorStop(0, 'rgba(255, 120, 220, 0)');
-        line.addColorStop(0.5, 'rgba(255, 120, 220, 0.35)');
-        line.addColorStop(1, 'rgba(255, 120, 220, 0)');
-        c.fillStyle = line;
-        c.fillRect(0, horizon - 10, w, 20);
+        softGlow(c, w * 0.15, h * 0.2, big * 0.45, '255, 70, 180', 0.1);
+        softGlow(c, w * 0.88, h * 0.35, big * 0.45, '60, 200, 255', 0.09);
+        softGlow(c, w * 0.5, h, big * 0.6, '120, 80, 255', 0.16);
+        // oyundaki arena gibi: zeminde ince camgöbeği ışık
+        const floor = c.createLinearGradient(0, h - 28, 0, h);
+        floor.addColorStop(0, 'rgba(69, 224, 255, 0)');
+        floor.addColorStop(1, 'rgba(69, 224, 255, 0.22)');
+        c.fillStyle = floor;
+        c.fillRect(0, h - 28, w, 28);
       });
 
-      pixels = Array.from({ length: clamp(Math.round((w * h) / 7000), 30, 170) }, () => ({
-        x: Math.round(r() * w),
-        y: Math.round(r() * horizon * 0.95),
-        size: r() < 0.8 ? 2 : 3,
-        color: pick(PIXEL_COLORS, r),
-        base: span(r, 0.3, 0.8),
-        speed: span(r, 0.8, 2.4),
-        phase: r() * TAU,
-      })).sort((a, b) => a.color.localeCompare(b.color));
+      stars = Array.from({ length: clamp(Math.round((w * h) / 7000), 40, 150) }, () => ({
+        x: r() * w,
+        y: r() * h,
+        size: span(r, 0.5, 1.4),
+        alpha: span(r, 0.28, 0.68),
+      }));
 
-      baseCount = clamp(Math.round((w * h) / 60000), 7, 20);
-      pieces = Array.from({ length: baseCount }, () => newPiece(Math.random() * h));
-      merges = [];
+      bodies = [];
+      bursts = [];
+      for (const arena of arenas) {
+        arena.spawnIn = rand(0.2, 1.2);
+        arena.drainFor = 0; // > 0 iken bu arenanın zemini açık: meyveler aşağı akıp gider
+      }
+      pileCheckIn = 1;
+      for (let i = 0; i < 900; i++) update(1 / 60); // 15 saniye ileri sar: sayfa boş açılmasın
       bursts = [];
     }
 
-    function newPiece(y = h + 30) {
-      const isStar = Math.random() < 0.28;
+    function makeBody(level, x, y, arena) {
       return {
-        isStar,
-        color: Math.floor(Math.random() * COLORS.length),
-        x: Math.random() * w,
-        y,
-        r: isStar ? rand(7, 12) : rand(8, 20),
-        vy: -rand(7, 15),
-        sway: rand(6, 16),
-        swaySpeed: rand(0.3, 0.8),
-        phase: Math.random() * TAU,
-        rot: Math.random() * TAU,
-        spin: rand(-0.5, 0.5),
-        alpha: rand(0.3, 0.5),
-        pop: 1,
+        level, x, y, arena,
+        vx: rand(-15, 15),
+        vy: 0,
+        r: unit * SIZES[level],
+        angle: rand(-0.4, 0.4),
+        pop: 0,
+        dead: false,
       };
     }
 
-    function update(dt) {
-      for (const p of pieces) {
-        p.y += p.vy * dt;
-        p.rot += p.spin * dt;
-        if (p.pop < 1) p.pop = Math.min(1, p.pop + dt / POP_TIME);
-      }
-      // yukarıdan çıkan parça alttan geri gelir (birleşmeden doğan fazlalar kaybolur)
-      for (let i = pieces.length - 1; i >= 0; i--) {
-        if (pieces[i].y < -pieces[i].r * 3) {
-          if (pieces.length > baseCount) pieces.splice(i, 1);
-          else pieces[i] = newPiece();
+    /** Yeni meyve büyürken çarpışma boyu da yavaşça büyür (komşularını fırlatmasın). */
+    const radiusOf = (b) => b.r * (b.pop < 1 ? 0.6 + 0.4 * b.pop : 1);
+
+    function merge(a, b) {
+      a.dead = true;
+      b.dead = true;
+      const level = a.level + 1;
+      const ma = a.r * a.r;
+      const mb = b.r * b.r;
+      const body = makeBody(level, (a.x * ma + b.x * mb) / (ma + mb), (a.y * ma + b.y * mb) / (ma + mb), a.arena);
+      body.vx = (a.vx + b.vx) * 0.3;
+      body.vy = Math.min(0, (a.vy + b.vy) * 0.3);
+      bodies.push(body);
+      bursts.push({ x: body.x, y: body.y, radius: body.r * 1.25, level, t: 0 });
+    }
+
+    function physics(dt) {
+      for (const b of bodies) {
+        if (b.dead) continue;
+        b.vy += GRAVITY * dt;
+        b.vx *= 1 - 0.8 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        const r = radiusOf(b);
+        if (b.x < b.arena.left + r) {
+          b.x = b.arena.left + r;
+          b.vx = Math.abs(b.vx) * 0.3;
+        } else if (b.x > b.arena.right - r) {
+          b.x = b.arena.right - r;
+          b.vx = -Math.abs(b.vx) * 0.3;
+        }
+        if (b.arena.drainFor <= 0 && b.y > h - r) {
+          b.y = h - r;
+          if (b.vy > 0) b.vy *= -0.2;
+          b.vx *= 1 - 4 * dt;
         }
       }
 
-      // birleşme: iki top kayarak buluşur, "pop!" ile bir üst renge dönüşür
-      nextMerge -= dt;
-      if (nextMerge <= 0) {
-        merges.push({ x: rand(0.08, 0.92) * w, y: rand(0.15, 0.85) * h, r: rand(8, 13), color: Math.floor(Math.random() * COLORS.length), t: 0 });
-        nextMerge = rand(3.5, 6.5);
-      }
-      for (let i = merges.length - 1; i >= 0; i--) {
-        const m = merges[i];
-        m.t += dt;
-        if (m.t >= MERGE_TIME) {
-          merges.splice(i, 1);
-          const next = (m.color + 1) % COLORS.length;
-          bursts.push({ x: m.x, y: m.y, r: m.r * 1.5, color: next, t: 0 });
-          pieces.push({ ...newPiece(m.y), x: m.x, sway: 0, isStar: false, color: next, r: m.r * 1.5, alpha: 0.55, pop: 0 });
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i];
+        if (a.dead) continue;
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j];
+          if (b.dead) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const reach = radiusOf(a) + radiusOf(b);
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= reach * reach) continue;
+          if (a.level === b.level && a.level < LEVELS - 1) {
+            merge(a, b);
+            break;
+          }
+          const d = Math.sqrt(d2) || 0.01;
+          const nx = dx / d;
+          const ny = dy / d;
+          const ma = a.r * a.r;
+          const mb = b.r * b.r;
+          const push = (reach - d) / (ma + mb);
+          a.x -= nx * push * mb;
+          a.y -= ny * push * mb;
+          b.x += nx * push * ma;
+          b.y += ny * push * ma;
+          const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (vn < 0) {
+            const impulse = (-1.2 * vn) / (1 / ma + 1 / mb);
+            a.vx -= (impulse * nx) / ma;
+            a.vy -= (impulse * ny) / ma;
+            b.vx += (impulse * nx) / mb;
+            b.vy += (impulse * ny) / mb;
+          }
         }
       }
-      for (const b of bursts) b.t += dt;
-      bursts = bursts.filter((b) => b.t < BURST_TIME);
+
+      for (const b of bodies) b.angle += (b.vx / b.r) * dt * 0.6; // yuvarlanma
+    }
+
+    function update(dt) {
+      // oyundaki tüp gibi: her arenada meyveler ortaya yakın bir noktadan düşer
+      for (const arena of arenas) {
+        arena.spawnIn -= dt;
+        if (arena.drainFor > 0) arena.drainFor -= dt;
+        if (arena.spawnIn <= 0 && arena.drainFor <= 0) {
+          const level = Math.random() < 0.72 ? 0 : 1;
+          const r = unit * SIZES[level];
+          const width = arena.right - arena.left;
+          const x = clamp((arena.left + arena.right) / 2 + rand(-0.25, 0.25) * width, arena.left + r, arena.right - r);
+          bodies.push(makeBody(level, x, -r * 2, arena));
+          arena.spawnIn = rand(0.9, 1.6);
+        }
+      }
+
+      const step = dt / SUBSTEPS;
+      for (let s = 0; s < SUBSTEPS; s++) physics(step);
+      bodies = bodies.filter((b) => !b.dead && b.y - b.r < h + 60);
+
+      for (const b of bodies) if (b.pop < 1) b.pop = Math.min(1, b.pop + dt / POP_TIME);
+      for (const burst of bursts) burst.t += dt;
+      bursts = bursts.filter((burst) => burst.t < BURST_TIME);
+
+      // bir arenadaki yığın fazla yükselince o arenanın zemini açılır
+      pileCheckIn -= dt;
+      if (pileCheckIn <= 0) {
+        pileCheckIn = 0.5;
+        for (const arena of arenas) {
+          if (arena.drainFor > 0) continue;
+          let top = h;
+          let count = 0;
+          for (const b of bodies) {
+            if (b.arena !== arena) continue;
+            count += 1;
+            if (Math.abs(b.vy) < 40 && b.y > h * 0.3) top = Math.min(top, b.y - b.r);
+          }
+          const limit = arenas.length > 1 ? 0.45 : 0.66; // yanlardaki arenalar kartlara değmez, daha yükselebilir
+          if (top < h * limit || count > 40) arena.drainFor = 2.8;
+        }
+      }
     }
 
     function draw(c, t) {
       c.drawImage(backdrop.image, 0, 0, w, h);
 
-      // zemin çizgileri yavaşça izleyiciye doğru akar
-      const depth = h - horizon;
-      const shift = (t * 0.1) % 1;
-      c.lineWidth = 1;
-      for (let i = 0; i < 9; i++) {
-        const z = (i + shift) / 9;
-        const y = horizon + depth * z * z;
-        c.strokeStyle = `rgba(255, 110, 210, ${0.04 + 0.2 * z})`;
+      // oyundaki "yumuşak uzay": yıldızlar yavaşça aşağı kayar ve çok hafif döner
+      const rot = t * 0.012;
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
+      for (const s of stars) {
+        const y0 = (s.y + t * 7) % h;
+        const rx = w / 2 + (s.x - w / 2) * cos - (y0 - h / 2) * sin;
+        const ry = h / 2 + (s.x - w / 2) * sin + (y0 - h / 2) * cos;
+        const x = ((rx % w) + w) % w;
+        const y = ((ry % h) + h) % h;
+        const a = s.alpha * (0.78 + Math.sin(t * 0.8 + s.x * 0.017) * 0.22);
+        c.globalAlpha = a * 0.18;
+        c.fillStyle = '#7aaeff';
         c.beginPath();
-        c.moveTo(0, y);
-        c.lineTo(w, y);
-        c.stroke();
+        c.arc(x, y, s.size * 3.2, 0, TAU);
+        c.fill();
+        c.globalAlpha = a;
+        c.fillStyle = '#c7deff';
+        c.beginPath();
+        c.arc(x, y, s.size, 0, TAU);
+        c.fill();
       }
 
-      let color = '';
-      for (const p of pixels) {
-        if (p.color !== color) {
-          color = p.color;
-          c.fillStyle = color;
-        }
-        c.globalAlpha = p.base * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
-        c.fillRect(p.x, p.y, p.size, p.size);
-      }
-
-      for (const p of pieces) {
-        const scale = p.pop < 1 ? 0.45 + 0.55 * easeOutBack(p.pop) : 1;
-        const size = p.r * 2 * scale;
-        const x = p.x + Math.sin(t * p.swaySpeed + p.phase) * p.sway;
-        c.globalAlpha = p.alpha;
-        if (p.isStar) {
-          c.save();
-          c.translate(x, p.y);
-          c.rotate(p.rot);
-          drawSprite(c, candyStars[p.color], 0, 0, size, size);
-          c.restore();
+      for (const b of bodies) {
+        const sprite = sprites[b.level];
+        const scale = b.pop < 1 ? 0.6 + 0.4 * easeOutBack(b.pop) : 1;
+        const box = b.r * 2.2 * scale;
+        c.save();
+        c.globalAlpha = OBJECT_ALPHA;
+        c.translate(b.x, b.y);
+        c.rotate(b.angle);
+        if (sprite.complete && sprite.naturalWidth > 0) {
+          const k = box / Math.max(sprite.naturalWidth, sprite.naturalHeight);
+          const iw = sprite.naturalWidth * k;
+          const ih = sprite.naturalHeight * k;
+          c.drawImage(sprite, -iw / 2, -ih / 2, iw, ih);
         } else {
-          drawSprite(c, balls[p.color], x, p.y, size, size);
+          drawSprite(c, fallback[b.level], 0, 0, box * 0.9, box * 0.9);
         }
+        c.restore();
       }
 
-      for (const m of merges) {
-        const gap = m.r * 1.8 * (1 - easeInOut(Math.min(1, m.t / MERGE_TIME)));
-        const size = m.r * 2 * easeOutBack(Math.min(1, m.t / 0.3)); // hızlıca büyüyerek belirir
-        c.globalAlpha = 0.55;
-        drawSprite(c, balls[m.color], m.x - gap, m.y, size, size);
-        drawSprite(c, balls[m.color], m.x + gap, m.y, size, size);
-      }
-
-      for (const b of bursts) {
-        const q = b.t / BURST_TIME;
-        c.globalAlpha = 0.65 * (1 - q);
-        c.strokeStyle = COLORS[b.color];
-        c.lineWidth = 3 * (1 - q) + 0.5;
+      // birleşme efekti, oyundakinin aynısı: parlama, üç halka ve 12 parçacık
+      for (const burst of bursts) {
+        const p = 1 - (1 - burst.t / BURST_TIME) ** 2;
+        const fade = Math.min(1, (1 - p) / 0.34) ** 1.25;
+        const R = burst.radius * (0.82 + 0.18 * Math.sin((burst.t / BURST_TIME) * (Math.PI / 2)));
+        const ring = R * (0.35 + p);
+        const width = clamp(R * 0.06, 1.5, 3.5);
+        c.globalAlpha = (1 - p) ** 4 * 0.48;
+        c.fillStyle = COLORS[burst.level];
         c.beginPath();
-        c.arc(b.x, b.y, b.r * (1 + 1.4 * q), 0, TAU);
-        c.stroke();
-        c.fillStyle = '#ffffff';
-        for (let i = 0; i < 6; i++) {
-          const angle = (i / 6) * TAU + 0.3;
-          const distance = b.r * (1.1 + 1.8 * q);
-          sparklePath(c, b.x + Math.cos(angle) * distance, b.y + Math.sin(angle) * distance, 3.5 * (1 - q) + 1);
+        c.arc(burst.x, burst.y, R * (0.62 + 0.38 * p), 0, TAU);
+        c.fill();
+        for (const [k, color, alpha, lw] of [[1, COLORS, 1, width], [0.76, LIGHT, 0.82, Math.max(1.2, width * 0.52)], [1.16, LIGHTER, 0.58, Math.max(1, width * 0.3)]]) {
+          c.globalAlpha = fade * alpha;
+          c.strokeStyle = color[burst.level];
+          c.lineWidth = lw;
+          c.beginPath();
+          c.arc(burst.x, burst.y, ring * k, 0, TAU);
+          c.stroke();
+        }
+        c.globalAlpha = fade;
+        c.fillStyle = COLORS[burst.level];
+        for (let i = 0; i < 12; i++) {
+          const angle = (TAU * i) / 12 + 0.22;
+          const distance = R * (0.3 + 1.25 * p);
+          c.beginPath();
+          c.arc(burst.x + Math.cos(angle) * distance, burst.y + Math.sin(angle) * distance, (R / 40) * (7 - 6 * p), 0, TAU);
           c.fill();
         }
       }
@@ -611,7 +700,7 @@
     return { resize, update, draw };
   }
 
-  /** Parlak jöle top. */
+  /** Parlak jöle top (meyve resimleri yüklenene kadar yerine çizilir). */
   function jellySprite(color) {
     return prerender(64, 64, 2, (c) => {
       const r = 30;
@@ -626,38 +715,6 @@
       c.fillStyle = 'rgba(255, 255, 255, 0.75)';
       c.beginPath();
       c.ellipse(32 - r * 0.32, 32 - r * 0.45, r * 0.32, r * 0.16, -0.55, 0, TAU);
-      c.fill();
-      c.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      c.beginPath();
-      c.arc(32 + r * 0.4, 32 + r * 0.36, r * 0.08, 0, TAU);
-      c.fill();
-    });
-  }
-
-  /** Köşeleri yuvarlak, parlak şeker yıldız. */
-  function candyStarSprite(color) {
-    return prerender(64, 64, 2, (c) => {
-      const cx = 32;
-      const cy = 34;
-      c.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-        const distance = i % 2 ? 12 : 24;
-        c.lineTo(cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance);
-      }
-      c.closePath();
-      const g = c.createLinearGradient(0, cy - 24, 0, cy + 24);
-      g.addColorStop(0, mix(color, '#ffffff', 0.4));
-      g.addColorStop(1, mix(color, '#000000', 0.15));
-      c.fillStyle = g;
-      c.strokeStyle = g;
-      c.lineJoin = 'round';
-      c.lineWidth = 6;
-      c.stroke();
-      c.fill();
-      c.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      c.beginPath();
-      c.ellipse(cx - 5, cy - 9, 4, 2.2, -0.5, 0, TAU);
       c.fill();
     });
   }
@@ -863,7 +920,7 @@
 
   /* ================================================================ motor */
 
-  const SCENES = { space: createSpace, arcade: createArcade, nature: createNature };
+  const SCENES = { space: createSpace, merge: createMerge, nature: createNature };
   const createScene = SCENES[canvas.dataset.scene];
   if (!createScene) return;
   const scene = createScene();
