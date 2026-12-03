@@ -9,7 +9,7 @@ satisfying-merge.html        Satisfying Merge sayfası (oyundaki gibi düşen ve
 canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı)
 saltanat-defteri.html        Saltanat Defteri sayfası (tarih arka planı: gün batımında eski bir şehir)
 cizerek-anlatiyorum.html     Çizerek Anlatıyorum sayfası (güneşli bir günde kasaba, yürüyen insanlar, çizimli uçurtmalar)
-the-framed-mysteries.html    The Framed Mysteries sayfası (gizem arka planı: loş bir odada delil panosu)
+the-framed-mysteries.html    The Framed Mysteries sayfası (gizem arka planı: delil panosu, katilin halkası, dedektif gölgeleri)
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
 script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
 backgrounds.js               Hareketli arka planlar: uzay, meyve birleştirme, doğa, tarih, gündelik hayat, gizem

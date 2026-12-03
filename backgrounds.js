@@ -8,7 +8,8 @@
      history -> Saltanat Defteri: gün batımında eski bir şehir, deniz, kalyon, martılar
      day    -> Çizerek Anlatıyorum: güneşli bir günde kasaba, yürüyen insanlar, iki uçurtma
                (defter yaprakları; üstlerindeki resimler sayfa açılınca kalemle çizilir)
-     mystery -> The Framed Mysteries: loş bir odada delil panosu, kırmızı ipler, sallanan lamba
+     mystery -> The Framed Mysteries: loş bir odada delil panosu, kırmızı ipler, sallanan lamba;
+               katilin etrafına durmadan çizilen halka, gelip panoyu inceleyen dedektiflerin gölgeleri
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
    ========================================================================== */
@@ -36,6 +37,7 @@
   const pick = (list, random = Math.random) => list[Math.floor(random() * list.length)];
   const span = (random, min, max) => min + random() * (max - min);
   const easeOutBack = (x) => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+  const smooth = (x) => x * x * (3 - 2 * x); // 0..1 arası yumuşak geçiş
 
   /** Her ziyarette ve boyut değişiminde aynı "rastgele" yerleşim. */
   function seeded(seed) {
@@ -2689,29 +2691,82 @@
 
   /* The Framed Mysteries: gece, loş bir odada delil panosu. Şüphelilerin fotoğrafları,
      gazete kupürü, harita ve parmak izi kartı kırmızı iplerle kapüşonlu "?" fotoğrafına
-     bağlı. Tavandaki lamba ağır ağır sallanır, ışığında toz zerreleri süzülür; arada bir
-     lambanın önünden şapkalı birinin gölgesi geçer. */
+     bağlı. Kırmızı keçeli kalem baş şüphelinin etrafına durmadan bir halka çizer: halka
+     bitince biraz durur, etrafında soru işaretleri belirir, sonra silinir ve yeniden
+     çizilir. Tavandaki lamba ağır ağır sallanır, ışığında toz zerreleri süzülür. Lambanın
+     önünden sırayla farklı dedektiflerin gölgeleri geçer: biri gelir, durup panoyu inceler,
+     o yola çıkınca öteki gelir; sanki hep birileri katili arıyor. */
   function createMystery() {
     const CONTENT_BOTTOM = 300; // dar ekranda logo, kanal adı ve kart bu yüksekliğe kadar iner
 
+    /* DÜZENLE: halkanın döngüsü, saniye (çizilir, durur, soru işaretleri çıkar, silinir, bekler) */
+    const RING = { draw: 1.9, hold: 0.8, ask: 3.2, fade: 0.9, rest: 0.7 };
+    const RING_CYCLE = RING.draw + RING.hold + RING.ask + RING.fade + RING.rest;
+
+    /* DÜZENLE: dedektiflerin gölgeleri */
+    const SHADOW_ALPHA = 0.33;   // koyuluğu
+    const WALK_SPEED = 0.25;     // saniyede boylarının kaçta kaçı kadar yürürler
+    const NEXT_AFTER = [1.5, 4]; // biri yola çıktıktan kaç saniye sonra öteki gelir
+    const LAYER = 0.35;          // gölgelerin çizildiği katmanın çözünürlüğü (bulanık olacak, küçük yeter)
+
+    /* Her dedektif durunca ne yapar: anahtar kareler [saniye, değer].
+       arm, bend: öndeki kolun omuz ve dirsek açısı (0 aşağı, π/2 ileri); far, farBend: arkadaki kol;
+       head: 1 önüne, -1 arkasına bakar; tilt: başını eğer (+) ya da kaldırır (-). */
+    const SCRIPTS = {
+      fedora: { // fötr şapkalı, trençkotlu: büyüteçle panoyu inceler
+        length: 7.4,
+        arm: [[0.4, 0.06], [1.3, 1], [5.4, 1], [6.2, 0.06]],
+        bend: [[0.4, 0.12], [1.3, 1.75], [5.4, 1.75], [6.2, 0.12]],
+      },
+      deerstalker: { // avcı şapkalı, pelerinli: piposunu tüttürür, arkasına bakar, çenesini tutup düşünür
+        length: 8.2,
+        head: [[0.6, 1], [0.9, -1], [2.1, -1], [2.4, 1]],
+        arm: [[2.8, 0.06], [3.5, 1.1], [5.6, 1.1], [6.3, 0.06]],
+        bend: [[2.8, 0.12], [3.5, 2.54], [5.6, 2.54], [6.3, 0.12]],
+        tilt: [[2.8, 0], [3.5, 0.08], [5.6, 0.08], [6.3, 0]],
+      },
+      officer: { // kasketli polis: el feneriyle panoyu tarar
+        length: 8.6,
+        arm: [[0.3, 0.06], [1, 1.45], [7.4, 1.45], [8, 0.06]],
+        bend: [[0.3, 0.12], [1, 0.2], [7.4, 0.2], [8, 0.12]],
+        beam: [1.1, 7.3], // fenerin yandığı aralık
+      },
+      beret: { // bereli: not defterine yazar, arada başını kaldırıp panoya bakar
+        length: 8.2,
+        arm: [[0.4, 0.06], [1.1, 0.55], [6.8, 0.55], [7.4, 0.06]],
+        bend: [[0.4, 0.12], [1.1, 1.3], [6.8, 1.3], [7.4, 0.12]],
+        far: [[0.6, 0.08], [1.3, 0.8], [6.6, 0.8], [7.3, 0.08]],
+        farBend: [[0.6, 0.15], [1.3, 1.25], [6.6, 1.25], [7.3, 0.15]],
+        tilt: [[1, 0], [1.4, 0.3], [3, 0.3], [3.4, -0.12], [4.5, -0.12], [4.9, 0.3], [6.4, 0.3], [6.9, 0]],
+      },
+    };
+
     let w = 0;
     let h = 0;
+    let W = 100; // bir fotoğrafın genişliği
+    let pixelRatio = 1;
     let board = null;
-    let figure = null;
+    let items = {};
+    let ring = null;
     let lamp = { x: 0, y: 0, R: 1, swing: 0 };
     let motes = [];
-    let passer = null;
-    let nextPasser = 12;
+    let S = 600;        // dedektiflerin boyu
+    let ground = 0;     // ayaklarının hizası (ekranın biraz altı)
+    let stops = [];     // durup panoya baktıkları yerler (x)
+    let detectives = [];
+    let nextDetective = 2;
+    let lastKind = '';
+    let layers = null;  // gölgeler önce keskin çizilir (sharp), sonra bulanıklaştırılır (soft)
 
     function resize(width, height, ratio) {
       w = width;
       h = height;
+      pixelRatio = ratio;
       const r = seeded(13);
-      const W = clamp(Math.min(w, h) * 0.16, 74, 140); // bir fotoğrafın genişliği
+      W = clamp(Math.min(w, h) * 0.16, 74, 140);
       const side = (w - 680) / 2;                      // kartlarla ekranın kenarı arasındaki boşluk
       const wide = side > W * 1.15;
       const item = (kind, x, y, angle, extra = {}) => ({ kind, x, y, angle: (angle * Math.PI) / 180, size: 1, ...extra });
-      let items;
       let links;
       if (wide) { // kartların iki yanında ve altında
         const left = (f) => side * f;
@@ -2759,12 +2814,24 @@
           evidence(c, it, W * it.size, ratio, r);
           c.restore();
         }
-        redRing(c, items.hood.x, items.hood.y, W * 0.86, W * 0.98, W); // baş şüpheli
         for (const [a, b] of links) yarn(c, items[a].pin, items[b].pin, W);
         for (const it of Object.values(items)) if (it.pin) pushPin(c, it.pin[0], it.pin[1], W * 0.05);
       });
 
-      figure = passerShadow(h * 0.95, ratio);
+      // baş şüphelinin halkası ve etrafında belirecek soru işaretleri (yapışkan notun üstüne binmez)
+      const hood = items.hood;
+      const rx = W * 0.86;
+      const ry = W * 0.98;
+      ring = {
+        points: ringPoints(hood.x, hood.y, rx, ry),
+        width: Math.max(2, W * 0.03),
+        marks: [
+          { x: hood.x + rx * 0.84, y: hood.y - ry, size: W * 0.36, angle: 0.22, delay: 0, phase: 0 },
+          { x: hood.x - rx, y: hood.y - ry * 0.78, size: W * 0.28, angle: -0.26, delay: 0.45, phase: 2 },
+          { x: hood.x + rx * 1.3, y: hood.y - ry * 0.12, size: W * 0.22, angle: 0.34, delay: 0.9, phase: 4 },
+        ],
+      };
+
       lamp = {
         x: w * 0.5,
         y: wide ? h * 0.6 : Math.min(h * 0.72, items.hood.y - W * 0.3),
@@ -2772,8 +2839,21 @@
         swing: w * 0.05,
       };
       motes = Array.from({ length: 24 }, () => newMote(true));
-      passer = null;
-      nextPasser = rand(10, 16);
+
+      // dedektifler: ayakları ekranın altından taşan büyük gölgeler; başları kartların altında
+      // kalır (kartların arkasına saklanmaz). Baş şüphelinin iki yanında dururlar.
+      S = clamp(Math.min(h * 0.64, w * 1.25, h - CONTENT_BOTTOM - 30), 220, 760);
+      ground = h + S * 0.03;
+      stops = (wide ? [0.22, 0.36, 0.64, 0.78] : [0.26, 0.74]).map((f) => w * f);
+      detectives = [];
+      nextDetective = rand(1.5, 3);
+      const layer = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.ceil(w * LAYER));
+        canvas.height = Math.max(1, Math.ceil(h * LAYER));
+        return { canvas, c: canvas.getContext('2d') };
+      };
+      layers = { sharp: layer(), soft: layer() };
     }
 
     /** Lambanın ışığında süzülen toz zerresi (anywhere: ışığın içinde herhangi bir yerde). */
@@ -2790,6 +2870,90 @@
       };
     }
 
+    /** Yeni dedektif: bir öncekinden farklı biri. Biri gidiyorsa onun ardından, aynı yönde yürür;
+        çoğunlukla girdiği taraftaki boş yerlerden birinde durur. */
+    function newDetective() {
+      const kind = pick(Object.keys(SCRIPTS).filter((k) => k !== lastKind));
+      lastKind = kind;
+      const leaving = detectives.find((d) => d.state === 'out');
+      const dir = leaving ? leaving.dir : Math.random() < 0.5 ? 1 : -1;
+      let free = stops.filter((x) => detectives.every((d) => Math.abs(d.x - x) > S * 0.4));
+      if (!free.length) free = stops;
+      const near = free.filter((x) => (x - w / 2) * dir < 0);
+      const stopX = pick(near.length && Math.random() < 0.6 ? near : free);
+      return {
+        kind,
+        dir,
+        stopX,
+        script: SCRIPTS[kind],
+        x: dir > 0 ? -S * 0.45 : w + S * 0.45,
+        state: 'in', // in: geliyor, stop: panoya bakıyor, out: gidiyor
+        time: 0,
+        walk: 1,
+        step: Math.random() * TAU,
+        turn: Math.random() < 0.3, // giderken geldiği yöne döner
+        beam: kind === 'officer' ? beamPath(stopX, dir) : null,
+        spot: null,
+        glint: null,
+      };
+    }
+
+    /** El fenerinin ışığının panoda gezeceği yerler: önündeki iki delil, baş şüpheli de önündeyse
+        en son o. Yalnızca polisin baktığı yöndeki deliller. */
+    function beamPath(x0, dir) {
+      const ahead = (it) => (it.x - x0) * dir > -W * 0.2;
+      const path = [[x0 + dir * S * 0.28, ground - S * 0.76]];
+      Object.values(items)
+        .filter((it) => it !== items.hood && ahead(it))
+        .sort((a, b) => Math.abs(a.x - x0) - Math.abs(b.x - x0))
+        .slice(0, 2)
+        .forEach((it) => path.push([it.x, it.y]));
+      if (ahead(items.hood)) path.push([items.hood.x, items.hood.y]);
+      if (path.length < 2) path.push([x0 + dir * S * 0.6, ground - S * 0.6]);
+      return path;
+    }
+
+    /** Fener ışığının o anki yeri ve parlaklığı (yanmıyorsa null). */
+    function beamSpot(d) {
+      if (d.state !== 'stop') return null;
+      const [on, off] = d.script.beam;
+      const a = clamp((d.time - on) / 0.35, 0, 1) * clamp((off - d.time) / 0.35, 0, 1);
+      if (a <= 0) return null;
+      const k = clamp((d.time - on) / (off - on), 0, 0.999) * (d.beam.length - 1);
+      const i = Math.floor(k);
+      const f = smooth(clamp((k - i) * 1.6, 0, 1)); // bir delilden ötekine kayar, biraz bekler
+      const [ax, ay] = d.beam[i];
+      const [bx, by] = d.beam[i + 1];
+      return { x: ax + (bx - ax) * f, y: ay + (by - ay) * f, a };
+    }
+
+    /** Dedektifin o anki duruşu (detectiveFigure için). */
+    function poseOf(d) {
+      const p = { step: d.step, walk: d.walk, head: 1, tilt: 0, arm: 0.06, bend: 0.12, far: 0.08, farBend: 0.15, puff: 0, time: d.time };
+      if (d.state !== 'stop') return p;
+      const s = d.script;
+      p.walk = d.walk * clamp(1 - d.time / 0.35, 0, 1); // durunca adımı yavaşça toplar
+      for (const key of ['head', 'tilt', 'arm', 'bend', 'far', 'farBend']) if (s[key]) p[key] = track(s[key], d.time);
+      const raised = clamp((p.arm - 0.06) / 0.9, 0, 1);
+      if (d.kind === 'fedora') { // büyüteci ağır ağır gezdirir
+        p.arm += Math.sin(d.time * 1.3) * 0.07 * raised;
+        p.bend += Math.sin(d.time * 0.9 + 1) * 0.12 * raised;
+        p.tilt += Math.sin(d.time * 1.3) * 0.06 * raised;
+      } else if (d.kind === 'deerstalker') {
+        p.puff = clamp(d.time / 1.2, 0, 1) * clamp(s.length - d.time, 0, 1);
+      } else if (d.kind === 'officer' && d.spot) { // feneri ışığın gittiği yere tutar, başı da oraya döner
+        const dx = ((d.spot.x - d.x) * d.dir) / S;
+        const dy = (d.spot.y - (ground - S * 0.765)) / S;
+        const aim = clamp(Math.atan2(dx, dy), 0.7, 2.3);
+        p.arm += (aim - p.arm) * d.spot.a;
+        p.tilt = clamp((Math.PI / 2 - aim) * 0.5, -0.25, 0.2) * d.spot.a;
+      } else if (d.kind === 'beret' && p.tilt > 0.2) { // yazarken kalem oynar
+        p.farBend += Math.sin(d.time * 13) * 0.05;
+      }
+      if (d.turn) p.head += (-1 - p.head) * smooth(clamp((d.time - s.length + 0.9) / 0.5, 0, 1));
+      return p;
+    }
+
     function update(dt, t) {
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
@@ -2798,31 +2962,143 @@
         if (Math.hypot(m.x - lamp.x, m.y - lamp.y) > lamp.R * 0.5) motes[i] = newMote(false);
       }
 
-      if (passer) {
-        passer.x += passer.vx * dt;
-        if (passer.x < -figure.width || passer.x > w + figure.width) {
-          passer = null;
-          nextPasser = rand(30, 50);
+      for (const d of detectives) {
+        d.time += dt;
+        if (d.state === 'stop') {
+          if (d.time >= d.script.length) {
+            d.state = 'out';
+            d.time = 0;
+            if (d.turn) d.dir = -d.dir;
+            nextDetective = rand(NEXT_AFTER[0], NEXT_AFTER[1]); // biri yola çıkınca öteki gelir
+          }
+          continue;
         }
-      } else {
-        nextPasser -= dt;
-        if (nextPasser <= 0) {
-          const dir = Math.random() < 0.5 ? 1 : -1;
-          passer = { x: dir > 0 ? -figure.width / 2 : w + figure.width / 2, vx: (dir * (w + figure.width)) / 9 };
+        // gelirken durağına yaklaştıkça yavaşlar, giderken yavaş yavaş hızlanır
+        const left = d.state === 'in' ? (d.stopX - d.x) * d.dir : Infinity;
+        d.walk = d.state === 'in' ? clamp(left / (S * 0.3), 0.15, 1) : clamp(d.time / 0.9, 0.05, 1);
+        const move = Math.min(left, d.walk * WALK_SPEED * S * dt);
+        d.x += d.dir * move;
+        d.step += move / (S * 0.1); // adımlar yürüdüğü yolla uyumlu, ayaklar kaymaz
+        if (d.state === 'in' && left - move < 0.5) {
+          d.state = 'stop';
+          d.time = 0;
+        }
+      }
+      detectives = detectives.filter((d) => d.x > -S * 0.6 && d.x < w + S * 0.6);
+
+      if (nextDetective > 0) {
+        nextDetective -= dt;
+        if (nextDetective <= 0) {
+          nextDetective = 0; // sonraki, bu dedektif durup yola çıkınca sayılmaya başlar
+          detectives.push(newDetective());
         }
       }
     }
 
-    function draw(c, t) {
-      c.drawImage(board.image, 0, 0, w, h);
-      if (passer) { // lambanın önünden geçen birinin gölgesi
-        c.globalAlpha = 0.32;
-        drawSprite(c, figure, passer.x, h * 0.1 + figure.height / 2);
-        c.globalAlpha = 1;
+    /** Baş şüphelinin halkası: kalemle çizilir, durur, soru işaretleri çıkar, silinir. */
+    function drawRing(c, t) {
+      const still = reducedMotion.matches;
+      const u = still ? RING.draw + RING.hold / 2 : t % RING_CYCLE;
+      const alpha = 1 - clamp((u - RING.draw - RING.hold - RING.ask) / RING.fade, 0, 1);
+      if (alpha <= 0) return;
+      const points = ring.points;
+      const n = smooth(clamp(u / RING.draw, 0, 1)) * (points.length - 1);
+      let tip = points[0];
+      c.globalAlpha = alpha;
+      if (n > 0) {
+        c.strokeStyle = 'rgba(205, 28, 38, 0.85)';
+        c.lineWidth = ring.width;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(tip[0], tip[1]);
+        for (let i = 1; i < points.length && i - 1 < n; i++) {
+          const f = Math.min(1, n - (i - 1));
+          const [ax, ay] = points[i - 1];
+          const [bx, by] = points[i];
+          tip = [ax + (bx - ax) * f, ay + (by - ay) * f];
+          c.lineTo(tip[0], tip[1]);
+        }
+        c.stroke();
       }
 
-      // tavandan sarkan lamba ağır ağır sallanır; ışığı panoda gidip gelir, kenarlar karanlık
+      const asked = u - RING.draw - RING.hold; // soru işaretleri sırayla, zıplayarak çıkar
+      for (const m of ring.marks) {
+        const k = clamp((asked - m.delay) / 0.4, 0, 1);
+        if (k <= 0) continue;
+        const size = easeOutBack(k);
+        c.save();
+        c.globalAlpha = alpha * clamp(k * 4, 0, 1);
+        c.translate(m.x, m.y + Math.sin(t * 1.7 + m.phase) * W * 0.02);
+        c.rotate(m.angle + Math.sin(t * 2.1 + m.phase) * 0.07);
+        c.scale(size, size);
+        questionMark(c, 0, 0, m.size, '#d62b35');
+        c.restore();
+      }
+      c.globalAlpha = 1;
+      if (still) return;
+
+      const lift = clamp((u - RING.draw) / 0.4, 0, 1); // çizim bitince kalem kalkıp kaybolur
+      const show = clamp(u / 0.25, 0, 1) * (1 - lift);
+      if (show > 0) {
+        c.globalAlpha = show;
+        marker(c, tip[0] + lift * W * 0.2, tip[1] - lift * W * 0.3, W * 0.6, pixelRatio);
+        c.globalAlpha = 1;
+      }
+    }
+
+    /** Dedektiflerin gölgeleri: önce küçük bir katmana keskin çizilir, sonra bulanıklaşıp
+        panoya düşer. drift: lamba sallandıkça gölgeler de biraz kayar. */
+    function drawShadows(c, drift) {
+      const { sharp, soft } = layers;
+      const a = sharp.c;
+      a.setTransform(1, 0, 0, 1, 0, 0);
+      a.clearRect(0, 0, sharp.canvas.width, sharp.canvas.height);
+      a.fillStyle = '#000';
+      a.strokeStyle = '#000';
+      let left = w;
+      let right = 0;
+      for (const d of detectives) {
+        const x = d.x + drift;
+        const p = poseOf(d);
+        a.setTransform(LAYER, 0, 0, LAYER, 0, 0);
+        a.translate(x, ground);
+        a.scale(d.dir * S, S);
+        const lens = detectiveFigure(a, d.kind, p);
+        d.glint = lens ? { x: x + d.dir * S * lens[0], y: ground + S * lens[1], a: 0.28 * clamp((p.arm - 0.4) / 0.6, 0, 1) } : null;
+        left = Math.min(left, x - S * 0.55);
+        right = Math.max(right, x + S * 0.55);
+      }
+
+      const margin = Math.ceil(S * 0.06 * LAYER); // bulanıklığın taşacağı pay
+      const x0 = clamp(Math.floor(left * LAYER) - margin, 0, sharp.canvas.width);
+      const x1 = clamp(Math.ceil(right * LAYER) + margin, 0, sharp.canvas.width);
+      const y0 = clamp(Math.floor((ground - S * 1.1) * LAYER) - margin, 0, sharp.canvas.height);
+      const y1 = sharp.canvas.height;
+      if (x1 <= x0 || y1 <= y0) return;
+      const b = soft.c;
+      const away = soft.canvas.width + 64; // resim tuvalin dışına çizilir, yalnızca bulanık gölgesi düşer
+      b.setTransform(1, 0, 0, 1, 0, 0);
+      b.clearRect(x0, y0, x1 - x0, y1 - y0);
+      b.shadowColor = '#000';
+      b.shadowBlur = S * 0.016 * LAYER;
+      b.shadowOffsetX = away;
+      b.drawImage(sharp.canvas, x0, y0, x1 - x0, y1 - y0, x0 - away, y0, x1 - x0, y1 - y0);
+      b.shadowColor = 'transparent';
+      c.globalAlpha = SHADOW_ALPHA;
+      c.drawImage(soft.canvas, x0, y0, x1 - x0, y1 - y0, x0 / LAYER, y0 / LAYER, (x1 - x0) / LAYER, (y1 - y0) / LAYER);
+      c.globalAlpha = 1;
+    }
+
+    function draw(c, t) {
+      c.drawImage(board.image, 0, 0, w, h);
+      drawRing(c, t);
+
       const swing = Math.sin(t * 0.5);
+      for (const d of detectives) d.spot = d.kind === 'officer' ? beamSpot(d) : null;
+      if (detectives.length) drawShadows(c, -swing * lamp.swing * 0.35);
+
+      // tavandan sarkan lamba ağır ağır sallanır; ışığı panoda gidip gelir, kenarlar karanlık
       const lx = lamp.x + swing * lamp.swing;
       const ly = lamp.y - swing * swing * lamp.swing * 0.15;
       const dark = c.createRadialGradient(lx, ly, 0, lx, ly, lamp.R);
@@ -2832,6 +3108,14 @@
       c.fillStyle = dark;
       c.fillRect(0, 0, w, h);
       softGlow(c, lx, ly, lamp.R * 0.45, '255, 196, 130', 0.1);
+
+      // fenerin panoda gezen ışığı, büyüteç camının topladığı ışık
+      c.globalCompositeOperation = 'lighter';
+      for (const d of detectives) {
+        if (d.spot) flashlight(c, d.spot.x, d.spot.y, W * 0.95, d.spot.a);
+        if (d.glint && d.glint.a > 0) softGlow(c, d.glint.x, d.glint.y, S * 0.028, '255, 232, 190', d.glint.a);
+      }
+      c.globalCompositeOperation = 'source-over';
 
       c.fillStyle = 'rgb(255, 232, 196)';
       for (const m of motes) {
@@ -2925,15 +3209,19 @@
   function suspect(c, x, bottom, ps, who) {
     const r = ps * 0.15;           // başın yarıçapı
     const hy = bottom - ps * 0.47; // başın ortası
+    const neck = r * (who === 'bob' ? 0.36 : 0.45);
     c.fillStyle = '#0d0e13';
     c.beginPath();
     c.ellipse(x, bottom + ps * 0.06, ps * 0.4, ps * 0.3, 0, Math.PI, TAU); // omuzlar
-    c.rect(x - r * 0.45, hy, r * 0.9, ps * 0.3);                              // boyun
+    c.rect(x - neck, hy, neck * 2, ps * 0.3);                                 // boyun
     if (who === 'hood') {
       c.moveTo(x - r * 1.55, bottom);
       c.bezierCurveTo(x - r * 1.8, hy - r * 1.1, x - r * 0.9, hy - r * 1.75, x, hy - r * 1.75);
       c.bezierCurveTo(x + r * 0.9, hy - r * 1.75, x + r * 1.8, hy - r * 1.1, x + r * 1.55, bottom);
       c.closePath();
+    } else if (who === 'bob') { // biraz uzun, oval yüz: yuvarlak çenesi saçın altından görünür
+      c.moveTo(x + r * 0.9, hy + r * 0.05);
+      c.ellipse(x, hy + r * 0.05, r * 0.9, r * 1.05, 0, 0, TAU);
     } else {
       c.moveTo(x + r, hy);
       c.arc(x, hy, r, 0, TAU);
@@ -2953,23 +3241,27 @@
       c.fillStyle = 'rgba(255, 255, 255, 0.13)'; // şapka bandı
       c.fillRect(x - r * 0.92, hy - r * 0.86, r * 1.84, r * 0.2);
     } else if (who === 'bob') {
-      c.beginPath();
-      c.moveTo(x - r * 1.28, hy + r * 0.85);
-      c.bezierCurveTo(x - r * 1.5, hy - r * 1.75, x + r * 1.5, hy - r * 1.75, x + r * 1.28, hy + r * 0.85);
+      c.beginPath(); // küt saç: uçları çene hizasında içe kıvrılır, çene ortada açıkta kalır
+      c.moveTo(x - r * 1.2, hy + r * 0.66);
+      c.bezierCurveTo(x - r * 1.38, hy - r * 0.1, x - r * 1.15, hy - r * 1.2, x, hy - r * 1.2);
+      c.bezierCurveTo(x + r * 1.15, hy - r * 1.2, x + r * 1.38, hy - r * 0.1, x + r * 1.2, hy + r * 0.66);
+      c.quadraticCurveTo(x + r, hy + r * 0.48, x + r * 0.72, hy + r * 0.42);
+      c.lineTo(x - r * 0.72, hy + r * 0.42);
+      c.quadraticCurveTo(x - r, hy + r * 0.48, x - r * 1.2, hy + r * 0.66);
       c.closePath();
       c.fill();
-      c.fillStyle = '#efe6d2'; // inci kolye ve küpeler
+      c.fillStyle = '#efe6d2'; // boynun dibinde inci kolye, saç uçlarının altında küpeler
       c.beginPath();
       for (let i = 0; i <= 6; i++) {
-        const a = Math.PI * (0.18 + (0.64 * i) / 6);
-        const bx = x + Math.cos(a) * r * 0.85;
-        const by = hy + r * 0.95 + Math.sin(a) * r * 0.75;
-        c.moveTo(bx + r * 0.11, by);
-        c.arc(bx, by, r * 0.11, 0, TAU);
+        const a = Math.PI * (0.1 + (0.8 * i) / 6);
+        const bx = x + Math.cos(a) * r * 0.44;
+        const by = hy + r * 1.38 + Math.sin(a) * r * 0.36;
+        c.moveTo(bx + r * 0.1, by);
+        c.arc(bx, by, r * 0.1, 0, TAU);
       }
       for (const k of [-1, 1]) {
-        c.moveTo(x + k * r * 1.02 + r * 0.12, hy + r);
-        c.arc(x + k * r * 1.02, hy + r, r * 0.12, 0, TAU);
+        c.moveTo(x + k * r * 0.93 + r * 0.11, hy + r * 0.74);
+        c.arc(x + k * r * 0.93, hy + r * 0.74, r * 0.11, 0, TAU);
       }
       c.fill();
     } else if (who === 'glasses') {
@@ -3220,54 +3512,316 @@
     c.fill();
   }
 
-  /** Keçeli kalemle iki tur çizilmiş kırmızı halka (baş şüpheli). */
-  function redRing(c, x, y, rx, ry, W) {
-    c.strokeStyle = 'rgba(205, 28, 38, 0.85)';
-    c.lineWidth = Math.max(2, W * 0.03);
-    c.lineCap = 'round';
-    c.beginPath();
+  /** Keçeli kalemle çizilmiş kırmızı halkanın noktaları (baş şüpheli): bir turdan biraz
+      fazla döner, uçları üst üste biner; kalem bu noktaları sırayla izler. */
+  function ringPoints(x, y, rx, ry) {
+    const points = [];
     for (let i = 0; i <= 90; i++) {
       const t = i / 90;
       const a = -2.2 + t * (TAU + 0.7);
       const k = 1 + 0.04 * Math.sin(t * 11) + t * 0.05;
-      const px = x + Math.cos(a) * rx * k;
-      const py = y + Math.sin(a) * ry * k;
-      if (i) c.lineTo(px, py);
-      else c.moveTo(px, py);
+      points.push([x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]);
     }
-    c.stroke();
+    return points;
   }
 
-  /** Lambanın önünden geçen şapkalı birinin bulanık gölgesi (Hs: boyu). */
-  function passerShadow(Hs, ratio) {
-    const blur = Hs * 0.035;
-    const away = 4000; // şeklin kendisi tuvalin dışında kalır, yalnızca bulanık gölgesi düşer
-    return prerender(Hs * 0.7 + blur * 6, Hs + blur * 3, ratio, (c, width) => {
-      c.shadowColor = '#000';
-      c.shadowBlur = blur * ratio;
-      c.shadowOffsetX = away * ratio;
-      c.translate(width / 2 - away, blur * 3);
-      c.fillStyle = '#000';
+  /** Kırmızı keçeli kalem: ucu (x, y) noktasında, gövdesi sağ üste doğru; panoya gölgesi düşer. */
+  function marker(c, x, y, L, ratio) {
+    const W = L * 0.15;
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.95);
+    c.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    c.shadowBlur = L * 0.1 * ratio;
+    c.shadowOffsetX = L * 0.05 * ratio;
+    c.shadowOffsetY = L * 0.13 * ratio;
+    c.fillStyle = '#ebe5d6'; // gövde
+    c.beginPath();
+    roundRectPath(c, L * 0.2, -W / 2, L * 0.62, W, W * 0.2);
+    c.fill();
+    c.shadowColor = 'transparent';
+    c.fillStyle = 'rgba(0, 0, 0, 0.14)'; // gövdenin gölgede kalan yanı
+    c.fillRect(L * 0.2, W * 0.12, L * 0.62, W * 0.38);
+    c.fillStyle = 'rgba(255, 255, 255, 0.4)'; // parlama
+    c.fillRect(L * 0.24, -W * 0.36, L * 0.54, W * 0.12);
+    c.fillStyle = '#8d929c'; // ucu tutan kısım
+    c.beginPath();
+    c.moveTo(L * 0.09, -W * 0.3);
+    c.lineTo(L * 0.2, -W / 2);
+    c.lineTo(L * 0.2, W / 2);
+    c.lineTo(L * 0.09, W * 0.3);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#c21f2a'; // keçe uç, etiket bandı ve arka kapak
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(L * 0.1, -W * 0.26);
+    c.lineTo(L * 0.1, W * 0.26);
+    c.closePath();
+    c.rect(L * 0.4, -W / 2, L * 0.14, W);
+    roundRectPath(c, L * 0.8, -W * 0.56, L * 0.2, W * 1.12, W * 0.25);
+    c.fill();
+    c.restore();
+  }
+
+  /** El fenerinin panoya düşen ışığı: ortası parlak, kenarı yumuşak (toplama kipinde çizilir). */
+  function flashlight(c, x, y, R, a) {
+    const g = c.createRadialGradient(x, y, 0, x, y, R);
+    g.addColorStop(0, `rgba(255, 238, 200, ${0.24 * a})`);
+    g.addColorStop(0.55, `rgba(255, 228, 180, ${0.17 * a})`);
+    g.addColorStop(0.8, `rgba(255, 214, 160, ${0.05 * a})`);
+    g.addColorStop(1, 'rgba(255, 214, 160, 0)');
+    c.fillStyle = g;
+    c.fillRect(x - R, y - R, R * 2, R * 2);
+  }
+
+  /** Anahtar kareler arasında yumuşak geçiş: keys = [[zaman, değer], ...], zamana göre sıralı. */
+  function track(keys, time) {
+    let [t0, v0] = keys[0];
+    if (time <= t0) return v0;
+    for (const [t1, v1] of keys) {
+      if (time < t1) return v0 + (v1 - v0) * smooth((time - t0) / (t1 - t0));
+      t0 = t1;
+      v0 = v1;
+    }
+    return v0;
+  }
+
+  /** Bir dedektifin gölgesi için siyah siluet: ayakları (0, 0) noktasında, yüzü +x yönüne
+      bakar, boyu 1 birim (çağıran büyütür).
+      kind: fedora (fötr şapka, yakası kalkık trençkot, büyüteç), deerstalker (önü arkası
+      siperlikli avcı şapkası, pelerin, pipo), officer (kasket, ceket, el feneri),
+      beret (bere, küt saç, kemerli manto, not defteri).
+      p: duruş (adım, kolların ve başın açıları). Büyüteç camının yerini döndürür. */
+  function detectiveFigure(c, kind, p) {
+    const swing = p.walk * Math.sin(p.step) * 0.34;
+    const bob = p.walk * Math.abs(Math.cos(p.step)) * 0.012;
+    const hipY = -0.47 - bob;
+    const shY = -0.79 - bob; // omuz hizası
+    const hem = swing * 0.05; // etek ucu bacaklarla biraz salınır
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+
+    c.lineWidth = kind === 'officer' ? 0.056 : kind === 'beret' ? 0.04 : 0.05; // bacaklar
+    for (const k of [-1, 1]) {
+      const a = (swing + 0.045) * k; // ayakta dururken de iki bacak hafifçe ayrık
+      const fx = Math.sin(a) * 0.45;
+      const fy = hipY + Math.cos(a) * 0.45;
       c.beginPath();
-      c.moveTo(Hs * 0.085, Hs * 0.2);
-      c.ellipse(0, Hs * 0.2, Hs * 0.085, Hs * 0.1, 0, 0, TAU); // baş
-      c.moveTo(Hs * 0.17, Hs * 0.13);
-      c.ellipse(0, Hs * 0.13, Hs * 0.17, Hs * 0.028, 0, 0, TAU); // şapkanın siperliği
-      c.moveTo(-Hs * 0.09, Hs * 0.13);
-      c.lineTo(-Hs * 0.08, Hs * 0.04);
-      c.quadraticCurveTo(0, Hs * 0.01, Hs * 0.08, Hs * 0.04);
-      c.lineTo(Hs * 0.09, Hs * 0.13);
-      c.closePath();
-      c.rect(-Hs * 0.05, Hs * 0.26, Hs * 0.1, Hs * 0.1); // boyun
-      c.moveTo(-Hs * 0.08, Hs * 0.33); // palto
-      c.quadraticCurveTo(-Hs * 0.28, Hs * 0.36, -Hs * 0.31, Hs * 0.5);
-      c.lineTo(-Hs * 0.34, Hs);
-      c.lineTo(Hs * 0.34, Hs);
-      c.lineTo(Hs * 0.31, Hs * 0.5);
-      c.quadraticCurveTo(Hs * 0.28, Hs * 0.36, Hs * 0.08, Hs * 0.33);
+      c.moveTo(0, hipY);
+      c.lineTo(fx, fy);
+      c.stroke();
+      c.beginPath();
+      c.ellipse(fx + 0.024, fy - 0.008, 0.046, 0.017, 0, 0, TAU);
+      c.fill();
+    }
+
+    const sleeve = kind === 'beret' ? 0.04 : 0.048;
+    const arm = (a1, bend) => { // omuzdan dirseğe, dirsekten ele; açı 0 aşağı, π/2 ileri, π yukarı
+      const sy = shY + 0.025;
+      const ex = Math.sin(a1) * 0.165;
+      const ey = sy + Math.cos(a1) * 0.165;
+      const a2 = a1 + bend;
+      const hand = { x: ex + Math.sin(a2) * 0.15, y: ey + Math.cos(a2) * 0.15, ux: Math.sin(a2), uy: Math.cos(a2) };
+      c.lineWidth = sleeve;
+      c.beginPath();
+      c.moveTo(0, sy);
+      c.lineTo(ex, ey);
+      c.lineTo(hand.x, hand.y);
+      c.stroke();
+      c.beginPath();
+      c.arc(hand.x, hand.y, 0.021, 0, TAU);
+      c.fill();
+      return hand;
+    };
+    const back = arm(p.far + swing, p.farBend);
+
+    c.beginPath(); // gövde
+    if (kind === 'officer') { // bele kadar ceket, dik yaka
+      c.moveTo(-0.028, shY - 0.045);
+      c.lineTo(-0.06, shY - 0.01);
+      c.quadraticCurveTo(-0.088, shY, -0.082, shY + 0.07);
+      c.lineTo(-0.076, hipY + 0.04);
+      c.lineTo(0.078, hipY + 0.04);
+      c.quadraticCurveTo(0.096, shY + 0.13, 0.072, shY + 0.03);
+      c.lineTo(0.042, shY - 0.01);
+      c.lineTo(0.032, shY - 0.045);
+    } else if (kind === 'beret') { // beli kemerli, eteği açılan manto
+      c.moveTo(-0.024, shY - 0.03);
+      c.lineTo(-0.054, shY - 0.006);
+      c.quadraticCurveTo(-0.078, shY + 0.004, -0.072, shY + 0.07);
+      c.quadraticCurveTo(-0.062, shY + 0.17, -0.058, hipY - 0.05);
+      c.lineTo(-0.115 + hem, -0.2);
+      c.lineTo(0.11 + hem, -0.195);
+      c.lineTo(0.06, hipY - 0.05);
+      c.quadraticCurveTo(0.09, shY + 0.12, 0.064, shY + 0.03);
+      c.lineTo(0.036, shY - 0.006);
+      c.lineTo(0.022, shY - 0.03);
+    } else { // dizlere kadar uzun palto; trençkotun yakası kalkık
+      const collar = kind === 'fedora' ? 0.035 : 0;
+      c.moveTo(-0.03, shY - 0.035 - collar);
+      c.lineTo(-0.062, shY - 0.012);
+      c.quadraticCurveTo(-0.086, shY + 0.004, -0.08, shY + 0.07);
+      c.lineTo(-0.072, hipY - 0.08);
+      c.lineTo(-0.106 + hem, -0.24);
+      c.lineTo(0.098 + hem, -0.235);
+      c.lineTo(0.07, hipY - 0.08);
+      c.quadraticCurveTo(0.092, shY + 0.12, 0.072, shY + 0.03);
+      c.lineTo(0.045, shY - 0.012);
+      c.lineTo(0.034 + collar * 0.5, shY - 0.032 - collar * 0.85);
+      c.lineTo(0.02, shY - 0.04);
+    }
+    c.closePath();
+    c.fill();
+    c.fillRect(-0.02, shY - 0.09, 0.044, 0.1); // boyun
+    if (kind === 'deerstalker') { // omuzlarda kısa pelerin
+      c.beginPath();
+      c.moveTo(-0.045, shY - 0.03);
+      c.quadraticCurveTo(-0.115, shY - 0.005, -0.13 - hem, -0.6 - bob);
+      c.lineTo(0.12 - hem, -0.59 - bob);
+      c.quadraticCurveTo(0.108, shY - 0.005, 0.04, shY - 0.03);
       c.closePath();
       c.fill();
-    });
+    }
+
+    c.save(); // baş: boynun üstünde döner (önüne/arkasına bakar), eğilir
+    c.translate(0.012, shY - 0.045);
+    c.rotate(p.tilt);
+    c.translate(0, -0.06);
+    c.scale(Math.sign(p.head || 1) * (0.5 + 0.5 * Math.abs(p.head)), 1);
+    c.beginPath();
+    c.ellipse(0, 0, 0.054, 0.062, 0, 0, TAU);
+    c.fill();
+    c.beginPath(); // burun
+    c.moveTo(0.042, -0.016);
+    c.lineTo(0.071, 0.012);
+    c.lineTo(0.044, 0.024);
+    c.closePath();
+    c.fill();
+    c.beginPath(); // çene
+    c.ellipse(0.024, 0.04, 0.03, 0.026, 0, 0, TAU);
+    c.fill();
+    if (kind === 'fedora') {
+      c.beginPath(); // geniş siperlik
+      c.ellipse(0.006, -0.036, 0.106, 0.0125, -0.05, 0, TAU);
+      c.fill();
+      c.beginPath(); // tepesi ortadan çökük
+      c.moveTo(-0.056, -0.036);
+      c.lineTo(-0.051, -0.094);
+      c.quadraticCurveTo(-0.028, -0.108, -0.004, -0.095);
+      c.quadraticCurveTo(0.022, -0.11, 0.047, -0.097);
+      c.lineTo(0.057, -0.036);
+      c.closePath();
+      c.fill();
+    } else if (kind === 'deerstalker') {
+      c.beginPath(); // yuvarlak tepe
+      c.ellipse(-0.002, -0.024, 0.064, 0.07, 0, Math.PI, TAU);
+      c.fill();
+      for (const k of [-1, 1]) { // önde ve arkada siperlik, tepede bağlı kulaklıklar
+        c.beginPath();
+        c.moveTo(k * 0.034, -0.04);
+        c.quadraticCurveTo(k * 0.08, -0.034, k * 0.104, -0.011);
+        c.lineTo(k * 0.05, -0.02);
+        c.closePath();
+        c.fill();
+        c.beginPath();
+        c.ellipse(k * 0.012, -0.096, 0.014, 0.007, k * 0.5, 0, TAU);
+        c.fill();
+      }
+      c.lineWidth = 0.009; // pipo
+      c.beginPath();
+      c.moveTo(0.046, 0.03);
+      c.quadraticCurveTo(0.076, 0.048, 0.086, 0.068);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(0.078, 0.05);
+      c.lineTo(0.11, 0.046);
+      c.lineTo(0.105, 0.082);
+      c.quadraticCurveTo(0.094, 0.091, 0.083, 0.081);
+      c.closePath();
+      c.fill();
+      for (let i = 0; i < 3 && p.puff > 0; i++) { // pipodan yükselen duman
+        const f = (p.time * 0.55 + i / 3) % 1;
+        c.fillStyle = `rgba(0, 0, 0, ${0.4 * Math.sin(f * Math.PI) * p.puff})`;
+        c.beginPath();
+        c.arc(0.1 + f * 0.03 + Math.sin(f * 7 + i) * 0.012, 0.04 - f * 0.15, 0.008 + f * 0.024, 0, TAU);
+        c.fill();
+      }
+      c.fillStyle = '#000';
+    } else if (kind === 'officer') {
+      c.beginPath(); // kasket: geniş, düz tepe
+      c.moveTo(-0.055, -0.03);
+      c.lineTo(-0.064, -0.072);
+      c.lineTo(-0.074, -0.088);
+      c.lineTo(0.068, -0.102);
+      c.quadraticCurveTo(0.072, -0.072, 0.056, -0.046);
+      c.lineTo(0.056, -0.03);
+      c.closePath();
+      c.fill();
+      c.beginPath(); // siperlik
+      c.moveTo(0.04, -0.046);
+      c.quadraticCurveTo(0.082, -0.043, 0.102, -0.026);
+      c.lineTo(0.05, -0.031);
+      c.closePath();
+      c.fill();
+    } else {
+      c.beginPath(); // ensede küt saç
+      c.moveTo(0.02, -0.064);
+      c.quadraticCurveTo(-0.074, -0.072, -0.074, 0.004);
+      c.quadraticCurveTo(-0.074, 0.052, -0.04, 0.068);
+      c.lineTo(-0.01, 0.03);
+      c.closePath();
+      c.fill();
+      c.beginPath(); // yana yatık bere
+      c.ellipse(-0.012, -0.056, 0.074, 0.026, -0.16, 0, TAU);
+      c.fill();
+      c.beginPath();
+      c.arc(-0.008, -0.084, 0.007, 0, TAU);
+      c.fill();
+    }
+    c.restore();
+
+    const front = arm(p.arm - swing, p.bend);
+    if (kind === 'fedora') { // büyüteç: sapı ve içi boş camı (ışık geçer)
+      c.lineWidth = 0.016;
+      c.beginPath();
+      c.moveTo(front.x, front.y);
+      c.lineTo(front.x + front.ux * 0.06, front.y + front.uy * 0.06);
+      c.stroke();
+      const lx = front.x + front.ux * 0.1;
+      const ly = front.y + front.uy * 0.1;
+      c.lineWidth = 0.011;
+      c.beginPath();
+      c.arc(lx, ly, 0.04, 0, TAU);
+      c.stroke();
+      return [lx, ly];
+    }
+    if (kind === 'officer') { // el feneri
+      c.lineCap = 'butt';
+      c.lineWidth = 0.026;
+      c.beginPath();
+      c.moveTo(front.x - front.ux * 0.02, front.y - front.uy * 0.02);
+      c.lineTo(front.x + front.ux * 0.07, front.y + front.uy * 0.07);
+      c.stroke();
+      c.lineWidth = 0.038;
+      c.beginPath();
+      c.moveTo(front.x + front.ux * 0.07, front.y + front.uy * 0.07);
+      c.lineTo(front.x + front.ux * 0.1, front.y + front.uy * 0.1);
+      c.stroke();
+      c.lineCap = 'round';
+    } else if (kind === 'beret') { // not defteri; arkadaki elde kalem
+      c.save();
+      c.translate(front.x, front.y);
+      c.rotate(-0.35);
+      c.fillRect(-0.012, -0.072, 0.05, 0.07);
+      c.restore();
+      c.lineWidth = 0.007;
+      c.beginPath();
+      c.moveTo(back.x, back.y);
+      c.lineTo(back.x + 0.018, back.y - 0.036);
+      c.stroke();
+    }
+    return null;
   }
 
 
