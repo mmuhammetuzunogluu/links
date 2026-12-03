@@ -6,7 +6,9 @@
      merge  -> Satisfying Merge: oyundaki gibi düşen, yığılan ve birleşen meyveler
      nature -> Canlıların Evreninden: gece ormanı, ateş böcekleri, düşen yapraklar
      history -> Saltanat Defteri: gün batımında eski bir şehir, deniz, kalyon, martılar
-     day    -> Çizerek Anlatıyorum: güneşli bir günde kasaba, yürüyen insanlar, uçurtma
+     day    -> Çizerek Anlatıyorum: güneşli bir günde kasaba, yürüyen insanlar, iki uçurtma
+               (defter yaprakları; üstlerindeki resimler sayfa açılınca kalemle çizilir)
+     mystery -> The Framed Mysteries: loş bir odada delil panosu, kırmızı ipler, sallanan lamba
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
    ========================================================================== */
@@ -1541,7 +1543,9 @@
     let street = null;
     let sun = null;
     let mill = null;
-    let kite = null;
+    let kites = [];
+    let paper = null;
+    let sheet = 20; // uçurtma yaprağının yarı genişliği
     let clouds = [];
     let carSprites = [];
     let car = null;
@@ -1586,14 +1590,31 @@
       const millSize = u * 1.3;
       const millX = w * (narrow ? 0.88 : 0.8);
       mill = { x: millX, y: far(millX) + 2 - millSize * 1.52, size: millSize };
-      kite = {
-        kidX: w * (narrow ? 0.12 : 0.09),
-        kidY: h * 0.728,
-        x: w * (narrow ? 0.3 : 0.17),
-        y: h * (narrow ? 0.47 : 0.3),
-        size: clamp(P * 0.42, 14, 26),
-        look: { skin: pick(SKIN, r), shirt: '#ff6b6b', pants: '#3d5a80', hair: pick(HAIR, r), cap: '#ffc93c' },
-      };
+
+      // İki uçurtma: ikisi de üstüne resim çizilmiş birer defter yaprağı. Geniş ekranda
+      // kartların iki yanında, dar ekranda kartların altında uçar; değirmene değmez.
+      sheet = clamp(P * 0.5, 17, 30);
+      paper = paperSheet(sheet, ratio);
+      const side = (w - 680) / 2;                  // kartlarla ekranın kenarı arasındaki boşluk
+      const beside = side > sheet * 4.4;
+      const clear = millSize * 1.2 + sheet * 1.5;  // değirmen kanatlarından bu kadar uzak
+      const lowY = Math.max(h * 0.47, TEXT_BOTTOM + 140);
+      const kidX = w * (narrow ? 0.12 : 0.09);
+      const leftX = beside ? Math.min(w * 0.17, side - sheet * 1.4) : w * 0.3;
+      const rightX = beside ? clamp(w - side * 0.32, mill.x + clear, w - sheet * 1.4) : Math.min(w * 0.74, mill.x - clear);
+      kites = [
+        { // solda bir çocuk; yaprakta ampul
+          dir: 1, flyerX: kidX, H: P * 0.68, kid: true,
+          x: leftX, y: beside ? h * 0.3 : lowY, sketch: SKETCHES.bulb, start: 0.6,
+          look: { skin: pick(SKIN, r), shirt: '#ff6b6b', pants: '#3d5a80', hair: pick(HAIR, r), cap: '#ffc93c' },
+        },
+        { // en sağda bir genç kız; yaprakta roket
+          dir: -1, flyerX: Math.min(w - P * 0.6, rightX + (leftX - kidX)), H: P * 0.95, kid: false,
+          x: rightX, y: beside ? h * 0.33 : lowY - sheet * 1.6, sketch: SKETCHES.rocket, start: 1.8,
+          look: { skin: '#eab896', shirt: '#00b8a9', pants: '#2b2d42', hair: '#5a3825', long: true },
+        },
+      ];
+      for (const k of kites) k.flyerY = h * 0.728;
 
       backdrop = prerender(w, h, ratio, (c) => {
         const sky = c.createLinearGradient(0, 0, 0, h * 0.66);
@@ -1656,7 +1677,7 @@
         const benchX = w * (narrow ? 0.68 : 0.62);
         const trees = [];
         for (let x = w * span(r, 0.02, 0.08); x < w + u; x += w * span(r, 0.2, 0.32)) {
-          if (Math.abs(x - kite.kidX) > u * 1.4) trees.push(x); // uçurtmacı çocuğu kapatmasın
+          if (kites.every((k) => Math.abs(x - k.flyerX) > u * 1.4)) trees.push(x); // uçurtmacıları kapatmasın
         }
         for (const x of trees) leafyTree(c, x, walkTop + 2, u * span(r, 1.25, 1.55));
 
@@ -1843,17 +1864,21 @@
         }
       }
 
-      // çayırda uçurtma uçuran çocuk
-      const kx = kite.x + Math.sin(t * 0.6) * w * 0.012;
-      const ky = kite.y + Math.sin(t * 0.9 + 1) * h * 0.012;
-      const hand = person(c, kite.kidX, kite.kidY, P * 0.68, 1, 0, kite.look, { kid: true, stand: true, armUp: true });
-      c.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-      c.lineWidth = 1;
-      c.beginPath();
-      c.moveTo(hand[0], hand[1]);
-      c.quadraticCurveTo((hand[0] + kx) / 2 + w * 0.03, (hand[1] + ky) / 2 + h * 0.05, kx, ky + kite.size * 0.2);
-      c.stroke();
-      drawKite(c, kx, ky, kite.size, t);
+      // çayırda uçurtma uçuranlar; yapraktaki resim sayfa açılınca kalemle çizilir
+      for (const k of kites) {
+        const phase = k.dir > 0 ? 0 : 2;
+        const kx = k.x + Math.sin(t * 0.6 + phase) * w * 0.012;
+        const ky = k.y + Math.sin(t * 0.9 + 1 + phase) * h * 0.012;
+        const hand = person(c, k.flyerX, k.flyerY, k.H, k.dir, 0, k.look, { kid: k.kid, stand: true, armUp: true });
+        c.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(hand[0], hand[1]);
+        c.quadraticCurveTo((hand[0] + kx) / 2 + k.dir * w * 0.03, (hand[1] + ky) / 2 + h * 0.05, kx, ky + sheet * 0.4);
+        c.stroke();
+        const ink = reducedMotion.matches ? 1 : clamp((t - k.start) / 3.2, 0, 1);
+        paperKite(c, kx, ky, sheet, t, k.dir, paper, k.sketch, ink);
+      }
 
       if (car) {
         const { image, width: cw, height: ch } = car.sprite;
@@ -2269,20 +2294,89 @@
     c.restore();
   }
 
-  /** Dört renkli uçurtma; kuyruğu rüzgârda dalgalanır. */
-  function drawKite(c, x, y, s, t) {
+  /* Uçurtma olan defter yapraklarındaki çizimler. Ölçü birimi yaprağın yarı genişliği
+     (x -1..1, y aşağı doğru artar). lines: kalemin sırayla çizdiği çizgiler; paint: en son
+     boyanan yerler (nokta listesi ya da { circle: [x, y, yarıçap] }). */
+  const SKETCHES = (() => {
+    const deg = Math.PI / 180;
+    const arc = (cx, cy, r, from, to) => {
+      const points = [];
+      const steps = Math.ceil(Math.abs(to - from) / (12 * deg));
+      for (let i = 0; i <= steps; i++) {
+        const a = from + ((to - from) * i) / steps;
+        const k = r * (1 + 0.035 * Math.sin(a * 3 + 1)); // elle çizilmiş gibi hafif yamuk
+        points.push([cx + Math.cos(a) * k, cy + Math.sin(a) * k]);
+      }
+      return points;
+    };
+    const plus = (x, y, r) => [[[x - r, y], [x + r, y]], [[x, y - r], [x, y + r]]];
+    const measured = (sketch) => {
+      sketch.length = 0;
+      for (const line of sketch.lines) {
+        for (let i = 1; i < line.length; i++) {
+          sketch.length += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+        }
+      }
+      return sketch;
+    };
+
+    // Ampul (fikir): cam, tel, duy ve çevresinde parlama çizgileri
+    const glass = -0.2;
+    const bulb = measured({
+      lines: [
+        [[-0.2, 0.53], [-0.235, 0.39], ...arc(0, glass, 0.52, 125 * deg, 415 * deg), [0.235, 0.39], [0.2, 0.53]],
+        [[-0.11, 0.53], [-0.11, -0.05], [-0.055, -0.17], [0, -0.05], [0.055, -0.17], [0.11, -0.05], [0.11, 0.53]],
+        [[-0.22, 0.53], [0.22, 0.53], [0.22, 0.8], [-0.22, 0.8], [-0.22, 0.53]],
+        [[-0.22, 0.665], [0.22, 0.665]],
+        [[-0.1, 0.8], [0, 0.92], [0.1, 0.8]],
+        ...[200, 235, 270, 305, 340].map((a) => [
+          [Math.cos(a * deg) * 0.68, glass + Math.sin(a * deg) * 0.68],
+          [Math.cos(a * deg) * 0.9, glass + Math.sin(a * deg) * 0.9],
+        ]),
+      ],
+      paint: [
+        { color: '#ffd84a', shapes: [{ circle: [0, glass, 0.5] }, [[-0.27, 0.18], [0.27, 0.18], [0.2, 0.53], [-0.2, 0.53]]] },
+        { color: '#b8c0cc', shapes: [[[-0.22, 0.53], [0.22, 0.53], [0.22, 0.8], [-0.22, 0.8]]] },
+      ],
+    });
+
+    // Roket (keşif): gövde, pencere, kanatlar, alev ve iki yıldız
+    const body = [[0, -1.02], [0.17, -0.86], [0.29, -0.62], [0.34, -0.3], [0.33, 0.1], [0.28, 0.46],
+      [-0.28, 0.46], [-0.33, 0.1], [-0.34, -0.3], [-0.29, -0.62], [-0.17, -0.86], [0, -1.02]];
+    const finLeft = [[-0.32, 0.06], [-0.6, 0.5], [-0.52, 0.64], [-0.28, 0.46]];
+    const finRight = finLeft.map(([x, y]) => [-x, y]);
+    const flame = [[-0.19, 0.46], [-0.21, 0.6], [-0.13, 0.76], [0, 0.97], [0.13, 0.76], [0.21, 0.6], [0.19, 0.46]];
+    const rocket = measured({
+      lines: [body, arc(0, -0.36, 0.15, -90 * deg, 270 * deg), finLeft, finRight, flame,
+        ...plus(-0.62, -0.84, 0.1), ...plus(0.64, -0.45, 0.08)],
+      paint: [
+        { color: '#ff6b6b', shapes: [body] },
+        { color: '#8fd3ff', shapes: [{ circle: [0, -0.36, 0.14] }] },
+        { color: '#4d96ff', shapes: [finLeft, finRight] },
+        { color: '#ffb02e', shapes: [flame] },
+      ],
+    });
+
+    return { bulb, rocket };
+  })();
+
+  /** Defterden koparılmış yapraktan uçurtma; kuyruğu rüzgârda dalgalanır. s: yaprağın yarı
+      genişliği, dir: ipin geldiği yan (1 = sol). ink 0..1: üstündeki resmin ne kadarı çizildi;
+      çizilirken ucunda küçük bir kalem durur. */
+  function paperKite(c, x, y, s, t, dir, paper, sketch, ink) {
+    const hh = s * 1.25;
     c.save();
     c.translate(x, y);
-    c.rotate(Math.sin(t * 0.8) * 0.12);
+    c.rotate(dir * 0.06 + Math.sin(t * 0.8 + dir) * 0.09);
     c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     c.lineWidth = 1.2;
     const tail = [];
     c.beginPath();
-    c.moveTo(0, s);
+    c.moveTo(0, hh);
     for (let i = 1; i <= 14; i++) {
       const k = i / 14;
-      const px = Math.sin(t * 2.4 + k * 6) * s * 0.3 * k - k * s * 0.5;
-      const py = s + k * s * 2.4;
+      const px = Math.sin(t * 2.4 + k * 6 + dir) * s * 0.3 * k + dir * k * s * 0.4;
+      const py = hh + k * s * 2.4;
       tail.push([px, py]);
       c.lineTo(px, py);
     }
@@ -2293,34 +2387,160 @@
       c.beginPath();
       for (const side of [-1, 1]) {
         c.moveTo(px, py);
-        c.lineTo(px + side * s * 0.22, py - s * 0.12);
-        c.lineTo(px + side * s * 0.22, py + s * 0.12);
+        c.lineTo(px + side * s * 0.2, py - s * 0.11);
+        c.lineTo(px + side * s * 0.2, py + s * 0.11);
         c.closePath();
       }
       c.fill();
     }
-    const corners = [[0, -s], [s * 0.72, -s * 0.12], [0, s], [-s * 0.72, -s * 0.12]];
-    const colors = ['#ff6b6b', '#ffd24a', '#4d96ff', '#6bcb77'];
-    for (let i = 0; i < 4; i++) {
-      const [ax, ay] = corners[i];
-      const [bx, by] = corners[(i + 1) % 4];
-      c.fillStyle = colors[i];
+
+    drawSprite(c, paper, 0, 0);
+    const unit = s * 0.82;
+    const paint = clamp((ink - 0.75) / 0.25, 0, 1); // önce çizgiler, en son boyalar
+    const tip = drawSketch(c, sketch, unit, clamp(ink / 0.75, 0, 1), paint);
+    if (ink > 0 && ink < 1) {
+      const at = paint > 0 ? [(paint * 2 - 1) * unit, Math.sin(paint * 38) * unit * 0.45] : tip;
+      if (at) pencil(c, at[0], at[1], s * 1.15);
+    }
+    c.restore();
+  }
+
+  /** Çizimi çizer: önce boyalar (paint 0..1, soldan sağa), üstüne çizgilerin ilk `amount`
+      kadarı (0..1). Kalemin ucunun yerini döndürür. */
+  function drawSketch(c, sketch, s, amount, paint) {
+    if (paint > 0) {
+      c.save();
       c.beginPath();
-      c.moveTo(0, -s * 0.12);
-      c.lineTo(ax, ay);
-      c.lineTo(bx, by);
+      c.rect(-s * 1.2, -s * 1.5, s * 2.4 * paint, s * 3);
+      c.clip();
+      c.translate(s * 0.035, s * 0.03); // boya çizgilerden biraz taşar, çocuk resmi gibi
+      c.globalAlpha = 0.9;
+      for (const { color, shapes } of sketch.paint) {
+        c.fillStyle = color;
+        c.beginPath();
+        for (const shape of shapes) {
+          if (shape.circle) {
+            const [x, y, radius] = shape.circle;
+            c.moveTo((x + radius) * s, y * s);
+            c.arc(x * s, y * s, radius * s, 0, TAU);
+          } else {
+            shape.forEach(([x, y], i) => (i ? c.lineTo(x * s, y * s) : c.moveTo(x * s, y * s)));
+            c.closePath();
+          }
+        }
+        c.fill();
+      }
+      c.restore();
+    }
+
+    let left = amount * sketch.length;
+    let tip = null;
+    c.strokeStyle = '#3a3f4b';
+    c.lineWidth = Math.max(1, s * 0.09);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const line of sketch.lines) {
+      if (left <= 0) break;
+      c.moveTo(line[0][0] * s, line[0][1] * s);
+      for (let i = 1; i < line.length && left > 0; i++) {
+        const [ax, ay] = line[i - 1];
+        const [bx, by] = line[i];
+        const d = Math.hypot(bx - ax, by - ay);
+        const f = Math.min(1, left / d);
+        tip = [(ax + (bx - ax) * f) * s, (ay + (by - ay) * f) * s];
+        c.lineTo(tip[0], tip[1]);
+        left -= d;
+      }
+    }
+    c.stroke();
+    return tip;
+  }
+
+  /** Küçük kurşun kalem: ucu (x, y) noktasında, gövdesi sağ üste doğru. */
+  function pencil(c, x, y, L) {
+    const W = L * 0.17;
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.95);
+    c.fillStyle = '#f2cf9b'; // yontulmuş tahta
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(L * 0.24, -W / 2);
+    c.lineTo(L * 0.24, W / 2);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#3a3f4b'; // grafit uç
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(L * 0.09, -W * 0.19);
+    c.lineTo(L * 0.09, W * 0.19);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#ffc93c';
+    c.fillRect(L * 0.24, -W / 2, L * 0.6, W);
+    c.fillStyle = '#e0a82e';
+    c.fillRect(L * 0.24, W * 0.12, L * 0.6, W * 0.38);
+    c.fillStyle = '#c9ced6';
+    c.fillRect(L * 0.84, -W / 2, L * 0.06, W);
+    c.fillStyle = '#ff8fa3'; // silgi
+    c.fillRect(L * 0.9, -W / 2, L * 0.1, W);
+    c.restore();
+  }
+
+  /** Uçurtmanın kâğıdı: defter yaprağı (mavi satır çizgileri, kırmızı kenar çizgisi, kıvrık köşe). */
+  function paperSheet(s, ratio) {
+    const hh = s * 1.25;
+    const fold = s * 0.3;
+    const pad = s * 0.25;
+    return prerender(s * 2 + pad * 2, hh * 2 + pad * 2, ratio, (c, width, height) => {
+      c.translate(width / 2, height / 2);
+      const outline = () => {
+        c.beginPath();
+        c.moveTo(-s, -hh);
+        c.lineTo(s, -hh);
+        c.lineTo(s, hh - fold);
+        c.lineTo(s - fold, hh);
+        c.lineTo(-s, hh);
+        c.closePath();
+      };
+      c.save();
+      c.translate(s * 0.07, s * 0.09);
+      c.fillStyle = 'rgba(20, 60, 120, 0.2)'; // gölge
+      outline();
+      c.fill();
+      c.restore();
+      c.fillStyle = '#fffdf6';
+      outline();
+      c.fill();
+      c.save();
+      c.clip();
+      c.lineWidth = Math.max(0.6, s * 0.025);
+      c.strokeStyle = 'rgba(90, 150, 220, 0.38)';
+      c.beginPath();
+      for (let y = -hh + s * 0.42; y < hh; y += s * 0.28) {
+        c.moveTo(-s, y);
+        c.lineTo(s, y);
+      }
+      c.stroke();
+      c.strokeStyle = 'rgba(235, 90, 90, 0.5)';
+      c.beginPath();
+      c.moveTo(-s * 0.76, -hh);
+      c.lineTo(-s * 0.76, hh);
+      c.stroke();
+      c.restore();
+      c.fillStyle = '#ece3cf'; // kıvrılan köşe
+      c.beginPath();
+      c.moveTo(s, hh - fold);
+      c.lineTo(s - fold, hh - fold);
+      c.lineTo(s - fold, hh);
       c.closePath();
       c.fill();
-    }
-    c.strokeStyle = 'rgba(90, 60, 40, 0.55)';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, -s);
-    c.lineTo(0, s);
-    c.moveTo(-s * 0.72, -s * 0.12);
-    c.lineTo(s * 0.72, -s * 0.12);
-    c.stroke();
-    c.restore();
+      c.strokeStyle = 'rgba(120, 100, 80, 0.4)';
+      c.lineWidth = 1;
+      outline();
+      c.stroke();
+    });
   }
 
   /** Güneşin ışınları (ayrı bir resim: yüz sabit kalırken bunlar döner). */
@@ -2465,9 +2685,602 @@
   }
 
 
+  /* ================================================================== GİZEM */
+
+  /* The Framed Mysteries: gece, loş bir odada delil panosu. Şüphelilerin fotoğrafları,
+     gazete kupürü, harita ve parmak izi kartı kırmızı iplerle kapüşonlu "?" fotoğrafına
+     bağlı. Tavandaki lamba ağır ağır sallanır, ışığında toz zerreleri süzülür; arada bir
+     lambanın önünden şapkalı birinin gölgesi geçer. */
+  function createMystery() {
+    const CONTENT_BOTTOM = 300; // dar ekranda logo, kanal adı ve kart bu yüksekliğe kadar iner
+
+    let w = 0;
+    let h = 0;
+    let board = null;
+    let figure = null;
+    let lamp = { x: 0, y: 0, R: 1, swing: 0 };
+    let motes = [];
+    let passer = null;
+    let nextPasser = 12;
+
+    function resize(width, height, ratio) {
+      w = width;
+      h = height;
+      const r = seeded(13);
+      const W = clamp(Math.min(w, h) * 0.16, 74, 140); // bir fotoğrafın genişliği
+      const side = (w - 680) / 2;                      // kartlarla ekranın kenarı arasındaki boşluk
+      const wide = side > W * 1.15;
+      const item = (kind, x, y, angle, extra = {}) => ({ kind, x, y, angle: (angle * Math.PI) / 180, size: 1, ...extra });
+      let items;
+      let links;
+      if (wide) { // kartların iki yanında ve altında
+        const left = (f) => side * f;
+        const right = (f) => w - side * f;
+        const hoodY = Math.max(h * 0.7, CONTENT_BOTTOM + W * 0.8);
+        items = {
+          hat: item('photo', left(0.5), h * 0.27, -7, { who: 'hat', color: '#3d6b6e' }),
+          news: item('news', left(0.42), h * 0.56, 4),
+          bob: item('photo', left(0.58), h * 0.83, 5, { who: 'bob', color: '#8a5262', crossed: true }),
+          glasses: item('photo', right(0.5), h * 0.25, 6, { who: 'glasses', color: '#69703f' }),
+          map: item('map', right(0.44), h * 0.55, -5),
+          print: item('print', right(0.58), h * 0.83, -4),
+          hood: item('photo', w * 0.5, hoodY, -3, { who: 'hood', color: '#9b2a2a', size: 1.1 }),
+          note: item('note', w * 0.5 + W * 1.3, hoodY + W * 0.45, 8),
+        };
+        links = [['hat', 'hood'], ['glasses', 'hood'], ['bob', 'hood'], ['print', 'hood'], ['news', 'hat'], ['map', 'glasses']];
+      } else { // dar ekran: hepsi kartın altında (ekran kısaysa pano aşağıda devam eder)
+        const top = CONTENT_BOTTOM + W * 0.72;
+        const Y = (f) => top + f * Math.max(W * 1.5, h - top - W * 0.7);
+        items = {
+          hat: item('photo', w * 0.26, Y(0), -6, { who: 'hat', color: '#3d6b6e' }),
+          glasses: item('photo', w * 0.75, Y(0.05), 5, { who: 'glasses', color: '#69703f' }),
+          hood: item('photo', w * 0.5, Y(0.5), -3, { who: 'hood', color: '#9b2a2a', size: 1.1 }),
+          note: item('note', w * 0.83, Y(0.43), 8),
+          bob: item('photo', w * 0.23, Y(1), 6, { who: 'bob', color: '#8a5262', crossed: true }),
+          print: item('print', w * 0.77, Y(0.97), -5),
+        };
+        links = [['hat', 'hood'], ['glasses', 'hood'], ['bob', 'hood'], ['print', 'hood']];
+      }
+
+      // iğneler: her delilin üst ortasında (delil eğik duruyorsa iğne de onunla kayar)
+      const pinY = { photo: -0.55, news: -0.39, map: -0.365, print: -0.27 };
+      for (const it of Object.values(items)) {
+        if (!(it.kind in pinY)) continue;
+        const ly = pinY[it.kind] * W * it.size;
+        it.pin = [it.x - ly * Math.sin(it.angle), it.y + ly * Math.cos(it.angle)];
+      }
+
+      board = prerender(w, h, ratio, (c) => {
+        cork(c, w, h, r);
+        for (const it of Object.values(items)) {
+          c.save();
+          c.translate(it.x, it.y);
+          c.rotate(it.angle);
+          evidence(c, it, W * it.size, ratio, r);
+          c.restore();
+        }
+        redRing(c, items.hood.x, items.hood.y, W * 0.86, W * 0.98, W); // baş şüpheli
+        for (const [a, b] of links) yarn(c, items[a].pin, items[b].pin, W);
+        for (const it of Object.values(items)) if (it.pin) pushPin(c, it.pin[0], it.pin[1], W * 0.05);
+      });
+
+      figure = passerShadow(h * 0.95, ratio);
+      lamp = {
+        x: w * 0.5,
+        y: wide ? h * 0.6 : Math.min(h * 0.72, items.hood.y - W * 0.3),
+        R: Math.max(w, h) * 0.62,
+        swing: w * 0.05,
+      };
+      motes = Array.from({ length: 24 }, () => newMote(true));
+      passer = null;
+      nextPasser = rand(10, 16);
+    }
+
+    /** Lambanın ışığında süzülen toz zerresi (anywhere: ışığın içinde herhangi bir yerde). */
+    function newMote(anywhere) {
+      const a = Math.random() * TAU;
+      const d = lamp.R * 0.45 * (anywhere ? Math.sqrt(Math.random()) : 1);
+      return {
+        x: lamp.x + Math.cos(a) * d,
+        y: lamp.y + Math.sin(a) * d * 0.8,
+        vx: rand(-5, 5),
+        vy: rand(-4, 2),
+        size: rand(0.6, 1.1),
+        phase: Math.random() * TAU,
+      };
+    }
+
+    function update(dt, t) {
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.x += (m.vx + Math.sin(t * 0.4 + m.phase) * 3) * dt;
+        m.y += m.vy * dt;
+        if (Math.hypot(m.x - lamp.x, m.y - lamp.y) > lamp.R * 0.5) motes[i] = newMote(false);
+      }
+
+      if (passer) {
+        passer.x += passer.vx * dt;
+        if (passer.x < -figure.width || passer.x > w + figure.width) {
+          passer = null;
+          nextPasser = rand(30, 50);
+        }
+      } else {
+        nextPasser -= dt;
+        if (nextPasser <= 0) {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          passer = { x: dir > 0 ? -figure.width / 2 : w + figure.width / 2, vx: (dir * (w + figure.width)) / 9 };
+        }
+      }
+    }
+
+    function draw(c, t) {
+      c.drawImage(board.image, 0, 0, w, h);
+      if (passer) { // lambanın önünden geçen birinin gölgesi
+        c.globalAlpha = 0.32;
+        drawSprite(c, figure, passer.x, h * 0.1 + figure.height / 2);
+        c.globalAlpha = 1;
+      }
+
+      // tavandan sarkan lamba ağır ağır sallanır; ışığı panoda gidip gelir, kenarlar karanlık
+      const swing = Math.sin(t * 0.5);
+      const lx = lamp.x + swing * lamp.swing;
+      const ly = lamp.y - swing * swing * lamp.swing * 0.15;
+      const dark = c.createRadialGradient(lx, ly, 0, lx, ly, lamp.R);
+      dark.addColorStop(0, 'rgba(6, 8, 18, 0.04)');
+      dark.addColorStop(0.4, 'rgba(6, 8, 18, 0.3)');
+      dark.addColorStop(1, 'rgba(6, 8, 18, 0.84)');
+      c.fillStyle = dark;
+      c.fillRect(0, 0, w, h);
+      softGlow(c, lx, ly, lamp.R * 0.45, '255, 196, 130', 0.1);
+
+      c.fillStyle = 'rgb(255, 232, 196)';
+      for (const m of motes) {
+        const light = 1 - Math.hypot(m.x - lx, m.y - ly) / (lamp.R * 0.5);
+        if (light <= 0) continue;
+        c.globalAlpha = light * (0.45 + 0.25 * Math.sin(t * 1.3 + m.phase));
+        c.beginPath();
+        c.arc(m.x, m.y, m.size, 0, TAU);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+
+    return { resize, update, draw };
+  }
+
+  /** Mantar pano: kahverengi zemin, yumuşak lekeler ve ince doku. */
+  function cork(c, w, h, r) {
+    c.fillStyle = '#5b4331';
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) {
+      softGlow(c, r() * w, r() * h, span(r, 80, 260), r() < 0.5 ? '35, 22, 12' : '130, 98, 66', 0.22);
+    }
+    const count = Math.round((w * h) / 360);
+    for (const color of ['rgba(28, 18, 10, 0.4)', 'rgba(125, 92, 62, 0.4)', 'rgba(170, 130, 90, 0.3)']) {
+      c.fillStyle = color;
+      c.beginPath();
+      for (let i = 0; i < count; i++) {
+        const s = span(r, 0.7, 2);
+        c.rect(r() * w, r() * h, s, s);
+      }
+      c.fill();
+    }
+  }
+
+  /** Panodaki bir delil, ortası (0, 0) noktasında. S: ölçüsü (fotoğrafın genişliği). */
+  function evidence(c, it, S, ratio, r) {
+    const shadow = () => { // panoya düşen yumuşak gölge
+      c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      c.shadowBlur = S * 0.08 * ratio;
+      c.shadowOffsetX = S * 0.015 * ratio;
+      c.shadowOffsetY = S * 0.04 * ratio;
+    };
+    if (it.kind === 'photo') polaroid(c, S, it, shadow);
+    else if (it.kind === 'news') clipping(c, S, shadow, r);
+    else if (it.kind === 'map') mapPiece(c, S, shadow);
+    else if (it.kind === 'print') printCard(c, S, shadow);
+    else stickyNote(c, S, shadow);
+    c.shadowColor = 'transparent';
+  }
+
+  /** Polaroid fotoğraf: krem çerçeve, renkli fonda siyah siluet, altında el yazısı. */
+  function polaroid(c, S, it, shadow) {
+    const H = S * 1.2;
+    const inset = S * 0.07;
+    const top = -H / 2;
+    const ps = S - inset * 2;
+    const px = -ps / 2;
+    const py = top + inset;
+    shadow();
+    c.fillStyle = '#ece6d8';
+    c.fillRect(-S / 2, top, S, H);
+    c.shadowColor = 'transparent';
+    const g = c.createRadialGradient(0, py + ps * 0.4, ps * 0.05, 0, py + ps * 0.5, ps * 0.75);
+    g.addColorStop(0, mix(it.color, '#ffffff', 0.3));
+    g.addColorStop(1, mix(it.color, '#000000', 0.45));
+    c.fillStyle = g;
+    c.fillRect(px, py, ps, ps);
+    c.save();
+    c.beginPath();
+    c.rect(px, py, ps, ps);
+    c.clip();
+    suspect(c, 0, py + ps, ps, it.who);
+    c.restore();
+    if (it.crossed) { // elenmiş şüpheli: kırmızı çarpı
+      c.strokeStyle = 'rgba(200, 25, 35, 0.85)';
+      c.lineWidth = S * 0.045;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(px + ps * 0.12, py + ps * 0.12);
+      c.quadraticCurveTo(px + ps * 0.55, py + ps * 0.45, px + ps * 0.88, py + ps * 0.9);
+      c.moveTo(px + ps * 0.9, py + ps * 0.14);
+      c.quadraticCurveTo(px + ps * 0.45, py + ps * 0.5, px + ps * 0.1, py + ps * 0.86);
+      c.stroke();
+    }
+    scribble(c, -S * 0.3, top + H - S * 0.13, S * 0.6, S * 0.028);
+  }
+
+  /** Fotoğraftaki siyah siluet; omuzları fotoğrafın alt kenarından çıkar.
+      who: hat (fötr şapkalı), bob (kısa saçlı, inci kolyeli), glasses (gözlüklü), hood (kapüşonlu "?"). */
+  function suspect(c, x, bottom, ps, who) {
+    const r = ps * 0.15;           // başın yarıçapı
+    const hy = bottom - ps * 0.47; // başın ortası
+    c.fillStyle = '#0d0e13';
+    c.beginPath();
+    c.ellipse(x, bottom + ps * 0.06, ps * 0.4, ps * 0.3, 0, Math.PI, TAU); // omuzlar
+    c.rect(x - r * 0.45, hy, r * 0.9, ps * 0.3);                              // boyun
+    if (who === 'hood') {
+      c.moveTo(x - r * 1.55, bottom);
+      c.bezierCurveTo(x - r * 1.8, hy - r * 1.1, x - r * 0.9, hy - r * 1.75, x, hy - r * 1.75);
+      c.bezierCurveTo(x + r * 0.9, hy - r * 1.75, x + r * 1.8, hy - r * 1.1, x + r * 1.55, bottom);
+      c.closePath();
+    } else {
+      c.moveTo(x + r, hy);
+      c.arc(x, hy, r, 0, TAU);
+    }
+    c.fill();
+
+    if (who === 'hat') {
+      c.beginPath();
+      c.ellipse(x, hy - r * 0.55, r * 1.75, r * 0.28, 0, 0, TAU); // siperlik
+      c.moveTo(x - r * 0.95, hy - r * 0.55);
+      c.lineTo(x - r * 0.84, hy - r * 1.45);
+      c.quadraticCurveTo(x - r * 0.42, hy - r * 1.8, x, hy - r * 1.52);
+      c.quadraticCurveTo(x + r * 0.42, hy - r * 1.8, x + r * 0.84, hy - r * 1.45);
+      c.lineTo(x + r * 0.95, hy - r * 0.55);
+      c.closePath();
+      c.fill();
+      c.fillStyle = 'rgba(255, 255, 255, 0.13)'; // şapka bandı
+      c.fillRect(x - r * 0.92, hy - r * 0.86, r * 1.84, r * 0.2);
+    } else if (who === 'bob') {
+      c.beginPath();
+      c.moveTo(x - r * 1.28, hy + r * 0.85);
+      c.bezierCurveTo(x - r * 1.5, hy - r * 1.75, x + r * 1.5, hy - r * 1.75, x + r * 1.28, hy + r * 0.85);
+      c.closePath();
+      c.fill();
+      c.fillStyle = '#efe6d2'; // inci kolye ve küpeler
+      c.beginPath();
+      for (let i = 0; i <= 6; i++) {
+        const a = Math.PI * (0.18 + (0.64 * i) / 6);
+        const bx = x + Math.cos(a) * r * 0.85;
+        const by = hy + r * 0.95 + Math.sin(a) * r * 0.75;
+        c.moveTo(bx + r * 0.11, by);
+        c.arc(bx, by, r * 0.11, 0, TAU);
+      }
+      for (const k of [-1, 1]) {
+        c.moveTo(x + k * r * 1.02 + r * 0.12, hy + r);
+        c.arc(x + k * r * 1.02, hy + r, r * 0.12, 0, TAU);
+      }
+      c.fill();
+    } else if (who === 'glasses') {
+      c.beginPath();
+      c.ellipse(x, hy - r * 0.3, r * 1.08, r * 0.78, 0, Math.PI, TAU); // saç
+      c.fill();
+      c.fillStyle = 'rgba(225, 235, 245, 0.22)'; // camlarda ışık
+      c.strokeStyle = 'rgba(225, 235, 245, 0.9)';
+      c.lineWidth = Math.max(1, r * 0.11);
+      c.beginPath();
+      for (const k of [-1, 1]) {
+        c.moveTo(x + k * r * 0.42 + r * 0.28, hy + r * 0.05);
+        c.ellipse(x + k * r * 0.42, hy + r * 0.05, r * 0.28, r * 0.22, 0, 0, TAU);
+      }
+      c.fill();
+      c.moveTo(x - r * 0.14, hy);
+      c.lineTo(x + r * 0.14, hy);
+      c.stroke();
+      const by = hy + r * 1.5; // papyon
+      c.fillStyle = '#7b1d24';
+      c.beginPath();
+      for (const k of [-1, 1]) {
+        c.moveTo(x, by);
+        c.lineTo(x + k * r * 0.42, by - r * 0.22);
+        c.lineTo(x + k * r * 0.42, by + r * 0.22);
+        c.closePath();
+      }
+      c.fill();
+    } else if (who === 'hood') {
+      questionMark(c, x, hy + r * 0.2, r * 1.5, '#f2ede2');
+    }
+  }
+
+  /** Keçeli kalemle çizilmiş soru işareti; (x, y) aşağı yukarı ortası, s boyu. */
+  function questionMark(c, x, y, s, color) {
+    c.strokeStyle = color;
+    c.fillStyle = color;
+    c.lineWidth = s * 0.17;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.arc(x, y - s * 0.24, s * 0.24, Math.PI * 1.1, Math.PI * 2.3);
+    c.quadraticCurveTo(x, y + s * 0.02, x, y + s * 0.16);
+    c.stroke();
+    c.beginPath();
+    c.arc(x, y + s * 0.4, s * 0.1, 0, TAU);
+    c.fill();
+  }
+
+  /** El yazısına benzeyen, okunmayan karalama (iki kelime). */
+  function scribble(c, x, y, width, size) {
+    c.strokeStyle = 'rgba(30, 40, 70, 0.75)';
+    c.lineWidth = Math.max(0.8, size * 0.45);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const [from, to] of [[0, 0.42], [0.52, 1]]) {
+      for (let i = 0; i <= 40; i++) {
+        const t = from + ((to - from) * i) / 40;
+        const px = x + t * width + Math.cos(t * 60) * size * 0.6;
+        const py = y + Math.sin(t * 60) * size;
+        if (i) c.lineTo(px, py);
+        else c.moveTo(px, py);
+      }
+    }
+    c.stroke();
+  }
+
+  /** Gazete kupürü: yırtık kenarlar, manşet, haberin fotoğrafı ve yazı satırları. */
+  function clipping(c, S, shadow, r) {
+    const cw = S * 1.15;
+    const ch = S * 0.9;
+    const corners = [[-cw / 2, -ch / 2], [cw / 2, -ch / 2], [cw / 2, ch / 2], [-cw / 2, ch / 2]];
+    shadow();
+    c.fillStyle = '#d9d2c1';
+    c.beginPath();
+    c.moveTo(corners[0][0], corners[0][1]);
+    for (let k = 0; k < 4; k++) {
+      const [ax, ay] = corners[k];
+      const [bx, by] = corners[(k + 1) % 4];
+      for (let i = 1; i <= 10; i++) {
+        const t = i / 10;
+        c.lineTo(ax + (bx - ax) * t + (r() - 0.5) * S * 0.03, ay + (by - ay) * t + (r() - 0.5) * S * 0.03);
+      }
+    }
+    c.closePath();
+    c.fill();
+    c.shadowColor = 'transparent';
+    c.fillStyle = '#25242a'; // manşet
+    c.fillRect(-cw * 0.42, -ch * 0.38, cw * 0.84, ch * 0.1);
+    c.fillRect(-cw * 0.42, -ch * 0.23, cw * 0.55, ch * 0.06);
+    const fx = -cw * 0.42;
+    const fy = -ch * 0.09;
+    const fw = cw * 0.36;
+    const fh = ch * 0.42;
+    c.fillStyle = '#8d877b'; // haberin fotoğrafı
+    c.fillRect(fx, fy, fw, fh);
+    c.save();
+    c.beginPath();
+    c.rect(fx, fy, fw, fh);
+    c.clip();
+    suspect(c, fx + fw / 2, fy + fh, fw, 'hat');
+    c.restore();
+    c.fillStyle = 'rgba(55, 52, 50, 0.5)'; // yazı satırları
+    for (let i = 0; i < 6; i++) c.fillRect(0, fy + i * ch * 0.075, cw * 0.42, ch * 0.03);
+    c.fillRect(-cw * 0.42, ch * 0.4, cw * 0.84, ch * 0.03);
+  }
+
+  /** Haritadan bir parça: nehir, park, yollar; olay yeri kırmızıyla işaretli. */
+  function mapPiece(c, S, shadow) {
+    const mw = S * 1.1;
+    const mh = S * 0.85;
+    shadow();
+    c.fillStyle = '#e4dbc1';
+    c.fillRect(-mw / 2, -mh / 2, mw, mh);
+    c.shadowColor = 'transparent';
+    c.save();
+    c.beginPath();
+    c.rect(-mw / 2, -mh / 2, mw, mh);
+    c.clip();
+    c.fillStyle = '#b3cc9b'; // park
+    c.beginPath();
+    c.ellipse(-mw * 0.25, mh * 0.22, mw * 0.17, mh * 0.15, 0.3, 0, TAU);
+    c.fill();
+    c.lineCap = 'round';
+    c.strokeStyle = '#8cb2c9'; // nehir
+    c.lineWidth = S * 0.07;
+    c.beginPath();
+    c.moveTo(-mw * 0.6, -mh * 0.12);
+    c.bezierCurveTo(-mw * 0.2, -mh * 0.35, mw * 0.05, mh * 0.45, mw * 0.6, mh * 0.22);
+    c.stroke();
+    c.strokeStyle = '#faf6ec'; // yollar
+    c.lineWidth = S * 0.035;
+    c.beginPath();
+    c.moveTo(-mw / 2, -mh * 0.02);
+    c.lineTo(mw / 2, -mh * 0.1);
+    c.moveTo(mw * 0.1, -mh / 2);
+    c.lineTo(mw * 0.16, mh / 2);
+    c.moveTo(-mw * 0.34, -mh / 2);
+    c.lineTo(-mw * 0.06, mh / 2);
+    c.stroke();
+    c.strokeStyle = 'rgba(0, 0, 0, 0.1)'; // katlanma izleri
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(0, -mh / 2);
+    c.lineTo(0, mh / 2);
+    c.moveTo(-mw / 2, 0);
+    c.lineTo(mw / 2, 0);
+    c.stroke();
+    c.restore();
+    const ox = mw * 0.29; // olay yeri
+    const oy = -mh * 0.22;
+    const k = S * 0.045;
+    c.strokeStyle = '#cf2530';
+    c.lineWidth = S * 0.03;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.arc(ox, oy, S * 0.1, 0, TAU);
+    c.moveTo(ox - k, oy - k);
+    c.lineTo(ox + k, oy + k);
+    c.moveTo(ox + k, oy - k);
+    c.lineTo(ox - k, oy + k);
+    c.stroke();
+  }
+
+  /** Parmak izi kartı: satırlı kart, mürekkepli parmak izi, el yazısı notlar. */
+  function printCard(c, S, shadow) {
+    const cw = S;
+    const ch = S * 0.66;
+    shadow();
+    c.fillStyle = '#f1eee5';
+    c.fillRect(-cw / 2, -ch / 2, cw, ch);
+    c.shadowColor = 'transparent';
+    c.lineWidth = 1;
+    c.strokeStyle = 'rgba(200, 70, 70, 0.55)';
+    c.beginPath();
+    c.moveTo(-cw / 2, -ch * 0.24);
+    c.lineTo(cw / 2, -ch * 0.24);
+    c.stroke();
+    c.strokeStyle = 'rgba(100, 140, 200, 0.35)';
+    c.beginPath();
+    for (let y = -ch * 0.06; y < ch / 2; y += ch * 0.16) {
+      c.moveTo(-cw / 2, y);
+      c.lineTo(cw / 2, y);
+    }
+    c.stroke();
+    scribble(c, -cw * 0.42, -ch * 0.36, cw * 0.3, S * 0.022);
+    scribble(c, cw * 0.06, ch * 0.02, cw * 0.36, S * 0.02);
+    scribble(c, cw * 0.06, ch * 0.18, cw * 0.26, S * 0.02);
+    c.strokeStyle = 'rgba(35, 42, 60, 0.8)';
+    c.lineWidth = Math.max(0.8, S * 0.011);
+    for (let i = 1; i <= 7; i++) { // parmak izi
+      const rx = S * 0.021 * i;
+      const from = 0.4 + (i % 3) * 0.5;
+      c.beginPath();
+      c.ellipse(-cw * 0.2, ch * 0.12, rx, rx * 1.3, 0.25, from, from + TAU - 0.9);
+      c.stroke();
+    }
+  }
+
+  /** Sarı yapışkan not; üstünde koca bir soru işareti. */
+  function stickyNote(c, S, shadow) {
+    const s = S * 0.6;
+    shadow();
+    c.fillStyle = '#f3cf4a';
+    c.beginPath();
+    c.moveTo(-s / 2, -s / 2);
+    c.lineTo(s / 2, -s / 2);
+    c.lineTo(s / 2, s * 0.36);
+    c.quadraticCurveTo(s * 0.44, s * 0.47, s * 0.3, s / 2); // kıvrılan köşe
+    c.lineTo(-s / 2, s / 2);
+    c.closePath();
+    c.fill();
+    c.shadowColor = 'transparent';
+    c.fillStyle = 'rgba(0, 0, 0, 0.06)';
+    c.fillRect(-s / 2, -s / 2, s, s * 0.16);
+    questionMark(c, 0, s * 0.06, s * 0.62, '#23262e');
+  }
+
+  /** Kırmızı ip: iki iğnenin arasında hafifçe sarkar, panoya gölgesi düşer. */
+  function yarn(c, a, b, W) {
+    const mx = (a[0] + b[0]) / 2;
+    const my = (a[1] + b[1]) / 2 + Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.05;
+    const width = Math.max(1.4, W * 0.014);
+    c.lineCap = 'round';
+    for (const [d, color, k] of [[W * 0.02, 'rgba(0, 0, 0, 0.35)', 1.3], [0, '#c21f2a', 1]]) {
+      c.strokeStyle = color;
+      c.lineWidth = width * k;
+      c.beginPath();
+      c.moveTo(a[0] + d * 0.5, a[1] + d);
+      c.quadraticCurveTo(mx + d * 0.5, my + d, b[0] + d * 0.5, b[1] + d);
+      c.stroke();
+    }
+  }
+
+  /** Raptiye: kırmızı, parlak başlı; altında gölgesi. */
+  function pushPin(c, x, y, s) {
+    c.fillStyle = 'rgba(0, 0, 0, 0.4)';
+    c.beginPath();
+    c.ellipse(x + s * 0.45, y + s * 0.6, s * 0.95, s * 0.7, 0, 0, TAU);
+    c.fill();
+    const g = c.createRadialGradient(x - s * 0.35, y - s * 0.35, s * 0.1, x, y, s);
+    g.addColorStop(0, '#ff8a80');
+    g.addColorStop(1, '#b3121b');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(x, y, s, 0, TAU);
+    c.fill();
+  }
+
+  /** Keçeli kalemle iki tur çizilmiş kırmızı halka (baş şüpheli). */
+  function redRing(c, x, y, rx, ry, W) {
+    c.strokeStyle = 'rgba(205, 28, 38, 0.85)';
+    c.lineWidth = Math.max(2, W * 0.03);
+    c.lineCap = 'round';
+    c.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90;
+      const a = -2.2 + t * (TAU + 0.7);
+      const k = 1 + 0.04 * Math.sin(t * 11) + t * 0.05;
+      const px = x + Math.cos(a) * rx * k;
+      const py = y + Math.sin(a) * ry * k;
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    }
+    c.stroke();
+  }
+
+  /** Lambanın önünden geçen şapkalı birinin bulanık gölgesi (Hs: boyu). */
+  function passerShadow(Hs, ratio) {
+    const blur = Hs * 0.035;
+    const away = 4000; // şeklin kendisi tuvalin dışında kalır, yalnızca bulanık gölgesi düşer
+    return prerender(Hs * 0.7 + blur * 6, Hs + blur * 3, ratio, (c, width) => {
+      c.shadowColor = '#000';
+      c.shadowBlur = blur * ratio;
+      c.shadowOffsetX = away * ratio;
+      c.translate(width / 2 - away, blur * 3);
+      c.fillStyle = '#000';
+      c.beginPath();
+      c.moveTo(Hs * 0.085, Hs * 0.2);
+      c.ellipse(0, Hs * 0.2, Hs * 0.085, Hs * 0.1, 0, 0, TAU); // baş
+      c.moveTo(Hs * 0.17, Hs * 0.13);
+      c.ellipse(0, Hs * 0.13, Hs * 0.17, Hs * 0.028, 0, 0, TAU); // şapkanın siperliği
+      c.moveTo(-Hs * 0.09, Hs * 0.13);
+      c.lineTo(-Hs * 0.08, Hs * 0.04);
+      c.quadraticCurveTo(0, Hs * 0.01, Hs * 0.08, Hs * 0.04);
+      c.lineTo(Hs * 0.09, Hs * 0.13);
+      c.closePath();
+      c.rect(-Hs * 0.05, Hs * 0.26, Hs * 0.1, Hs * 0.1); // boyun
+      c.moveTo(-Hs * 0.08, Hs * 0.33); // palto
+      c.quadraticCurveTo(-Hs * 0.28, Hs * 0.36, -Hs * 0.31, Hs * 0.5);
+      c.lineTo(-Hs * 0.34, Hs);
+      c.lineTo(Hs * 0.34, Hs);
+      c.lineTo(Hs * 0.31, Hs * 0.5);
+      c.quadraticCurveTo(Hs * 0.28, Hs * 0.36, Hs * 0.08, Hs * 0.33);
+      c.closePath();
+      c.fill();
+    });
+  }
+
+
   /* ================================================================ motor */
 
-  const SCENES = { space: createSpace, merge: createMerge, nature: createNature, history: createHistory, day: createDay };
+  const SCENES = {
+    space: createSpace,
+    merge: createMerge,
+    nature: createNature,
+    history: createHistory,
+    day: createDay,
+    mystery: createMystery,
+  };
   const createScene = SCENES[canvas.dataset.scene];
   if (!createScene) return;
   const scene = createScene();

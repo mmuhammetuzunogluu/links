@@ -2,7 +2,7 @@
    Link sayfaları: stiller
    --------------------------------------------------------------------------
    1. Tasarım değişkenleri  (DÜZENLE: renkler, yazı tipi, boyutlar, boşluklar)
-   2. Temalar               (uzay / arcade / doğa / tarih / gündelik hayat; her sayfa <body class="theme-..."> ile seçer)
+   2. Temalar               (uzay / arcade / doğa / tarih / gündelik hayat / gizem; her sayfa <body class="theme-..."> ile seçer)
    3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
    4. Temel
    5. Ana menü
@@ -77,7 +77,7 @@
   --easing: ease;
 }
 
-/* Orta genişlik: kanal listesindeki dört daire yan yana sığsın */
+/* Orta genişlik: daireler arasındaki boşluk biraz daralır */
 @media (max-width: 1080px) {
   :root {
     --brand-gap: 40px;
@@ -187,6 +187,16 @@
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
 }
 
+/* Gizem: The Framed Mysteries (loş bir odada delil panosu; kırmızı ip, eski fotoğraflar) */
+.theme-mystery {
+  --page-background: radial-gradient(circle at 50% 60%, #3d2d21, #07090f 75%);
+  --color-surface: rgb(12 15 28 / 0.86);
+  --color-border: rgb(255 255 255 / 0.13);
+  --color-accent: #e5484d;
+  --color-text-muted: #e8dcc6;
+  --hover-shadow: 0 6px 20px rgb(229 72 77 / 0.3);
+}
+
 
 /* 3. Logolar
    --------------------------------------------------------------------------
@@ -213,6 +223,11 @@
 .logo-cizerek-anlatiyorum {
   --logo-glow: rgb(255 80 70 / 0.5);
   view-transition-name: logo-cizerek-anlatiyorum;
+}
+
+.logo-the-framed-mysteries {
+  --logo-glow: rgb(230 60 60 / 0.5);
+  view-transition-name: logo-the-framed-mysteries;
 }
 
 /* Ana menüdeki üç bölüm (yalnızca parlama rengi) */
@@ -396,6 +411,13 @@ img {
     flex-direction: column;
     align-items: center;
     gap: 16px;
+  }
+}
+
+/* Kanal listesi: beş daire tek sıraya sığmayınca üç + iki dizilsin (dört + bir yerine) */
+@media (max-width: 1339px) {
+  .brands--channels {
+    max-width: calc(3 * var(--brand-width) + 2 * var(--brand-gap));
   }
 }
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
+  <title>The Framed Mysteries | Sosyal Medya</title>
+  <meta name="description" content="The Framed Mysteries'in YouTube kanalı.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Framed Mysteries | Sosyal Medya">
+  <meta property="og:description" content="The Framed Mysteries'in YouTube kanalı.">
+
+  <meta name="theme-color" content="#07090f">
+  <link rel="icon" href="assets/logos/the-framed-mysteries-icon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
+</head>
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
+<body class="theme-mystery" data-music="assets/audio/the-framed-mysteries.mp3">
+  <!-- Arka plan: loş bir odada delil panosu, kırmızı ipler, sallanan lamba (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="mystery" aria-hidden="true"></canvas>
+
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Geri düğmesi (kanallar listesine döner) -->
+  <div class="top-bar">
+    <a class="back-link" href="index.html#icerik">
+      <img src="assets/icons/arrow-left.svg" alt="">
+      Geri
+    </a>
+  </div>
+
+  <div class="page">
+
+    <!-- DÜZENLE: logo ve kanal adı -->
+    <header class="profile">
+      <img class="profile-photo logo-the-framed-mysteries" src="assets/logos/the-framed-mysteries.webp" alt="The Framed Mysteries logosu" width="112" height="112">
+      <h1 class="profile-name">The Framed Mysteries</h1>
+    </header>
+
+    <!-- ================================================================
+         LİNKLER
+         DÜZENLE: link ekle, değiştir veya sil.
+           Yeni link:  bir <li> ... </li> bloğunu kopyala; href, ikonları ve yazıyı değiştir.
+           1. resim:   platformun renkli logosu (assets/icons/...-color.svg)
+           2. resim:   hesabın profil fotoğrafı (assets/logos/ veya assets/pp/)
+           Yeni bölüm: bütün bir <section> ... </section> bloğunu kopyala.
+         ================================================================ -->
+    <main>
+      <section class="link-section">
+        <h2 class="section-title">Sosyal Medya Hesapları</h2>
+        <ul class="link-list">
+          <li>
+            <a class="link" href="https://www.youtube.com/@theframedmysteries">
+              <img class="link-icon" src="assets/icons/youtube-color.svg" alt="">
+              <img class="link-pp" src="assets/logos/the-framed-mysteries.webp" alt="">
+              <span class="link-label">YouTube</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
