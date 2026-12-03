@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
+  <title>Çizerek Anlatıyorum | Sosyal Medya</title>
+  <meta name="description" content="Çizerek Anlatıyorum'un sosyal medya hesapları: gündelik hayatı ve keşifleri eğlenceli çizimlerle anlatan kanal.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Çizerek Anlatıyorum | Sosyal Medya">
+  <meta property="og:description" content="Çizerek Anlatıyorum'un sosyal medya hesapları: gündelik hayatı ve keşifleri eğlenceli çizimlerle anlatan kanal.">
+
+  <meta name="theme-color" content="#1b1f23">
+  <link rel="icon" href="assets/logos/cizerek-anlatiyorum-icon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
+</head>
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
+<body class="theme-doodle" data-music="assets/audio/cizerek-anlatiyorum.mp3">
+  <!-- Arka plan: kara tahtada renkli tebeşirle çizilmiş eğlenceli çizimler (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="doodle" aria-hidden="true"></canvas>
+
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Geri düğmesi (kanallar listesine döner) -->
+  <div class="top-bar">
+    <a class="back-link" href="index.html#icerik">
+      <img src="assets/icons/arrow-left.svg" alt="">
+      Geri
+    </a>
+  </div>
+
+  <div class="page">
+
+    <!-- DÜZENLE: logo ve kanal adı -->
+    <header class="profile">
+      <img class="profile-photo logo-cizerek-anlatiyorum" src="assets/logos/cizerek-anlatiyorum.webp" alt="Çizerek Anlatıyorum logosu" width="112" height="112">
+      <h1 class="profile-name">Çizerek Anlatıyorum</h1>
+    </header>
+
+    <!-- ================================================================
+         LİNKLER
+         DÜZENLE: hesaplar açılınca "çok yakında" notunu sil, aşağıdaki
+         kalıptan her hesap için bir <li> ... </li> bloğu ekle; href'i ve
+         platform logosunu (instagram / youtube / tiktok / facebook) değiştir.
+
+           <ul class="link-list">
+             <li>
+               <a class="link" href="https://www.instagram.com/HESAP-ADI">
+                 <img class="link-icon" src="assets/icons/instagram-color.svg" alt="">
+                 <img class="link-pp" src="assets/logos/cizerek-anlatiyorum.webp" alt="">
+                 <span class="link-label">Instagram</span>
+               </a>
+             </li>
+           </ul>
+         ================================================================ -->
+    <main>
+      <section class="link-section">
+        <h2 class="section-title">Sosyal Medya Hesapları</h2>
+        <p class="screen-note">Hesaplar çok yakında burada!</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

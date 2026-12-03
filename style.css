@@ -2,7 +2,7 @@
    Link sayfaları: stiller
    --------------------------------------------------------------------------
    1. Tasarım değişkenleri  (DÜZENLE: renkler, yazı tipi, boyutlar, boşluklar)
-   2. Temalar               (uzay / arcade / doğa / tarih; her sayfa <body class="theme-..."> ile seçer)
+   2. Temalar               (uzay / arcade / doğa / tarih / çizim; her sayfa <body class="theme-..."> ile seçer)
    3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
    4. Temel
    5. Ana menü
@@ -77,8 +77,15 @@
   --easing: ease;
 }
 
-/* Tablet: ana menüde ve kanal listesinde üç daire yan yana sığsın */
-@media (max-width: 800px) {
+/* Orta genişlik: kanal listesindeki dört daire yan yana sığsın */
+@media (max-width: 1080px) {
+  :root {
+    --brand-gap: 40px;
+  }
+}
+
+/* Tablet: daireler küçülür, ana menüde ve kanal listesinde yine yan yana durur */
+@media (max-width: 960px) {
   :root {
     --brand-size: 132px;
     --brand-width: 160px;
@@ -165,6 +172,16 @@
   --hover-shadow: 0 6px 20px rgb(233 183 95 / 0.25);
 }
 
+/* Çizim: Çizerek Anlatıyorum (kara tahta ve renkli tebeşir) */
+.theme-doodle {
+  --page-background: linear-gradient(#22272c, #181b1f);
+  --color-surface: rgb(30 34 39 / 0.9);
+  --color-border: rgb(255 255 255 / 0.14);
+  --color-accent: #ffd95a;
+  --color-text-muted: #ffe08a;
+  --hover-shadow: 0 6px 20px rgb(255 217 90 / 0.22);
+}
+
 
 /* 3. Logolar
    --------------------------------------------------------------------------
@@ -184,8 +201,13 @@
 }
 
 .logo-saltanat-defteri {
-  --logo-glow: rgb(230 40 30 / 0.55);
+  --logo-glow: rgb(235 185 95 / 0.5);
   view-transition-name: logo-saltanat-defteri;
+}
+
+.logo-cizerek-anlatiyorum {
+  --logo-glow: rgb(255 80 70 / 0.5);
+  view-transition-name: logo-cizerek-anlatiyorum;
 }
 
 /* Ana menüdeki üç bölüm (yalnızca parlama rengi) */

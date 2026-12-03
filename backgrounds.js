@@ -6,6 +6,7 @@
      merge  -> Satisfying Merge: oyundaki gibi düşen, yığılan ve birleşen meyveler
      nature -> Canlıların Evreninden: gece ormanı, ateş böcekleri, düşen yapraklar
      history -> Saltanat Defteri: gün batımında eski bir şehir, deniz, kalyon, martılar
+     doodle -> Çizerek Anlatıyorum: kara tahtada renkli tebeşirle eğlenceli çizimler
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
    ========================================================================== */
@@ -1515,9 +1516,983 @@
   }
 
 
+  /* ================================================================== ÇİZİM */
+  // Çizerek Anlatıyorum: kara tahtaya renkli tebeşirle çizilmiş, ortalığa karışık
+  // dağılmış eğlenceli çizimler. Gündelik hayat (kahve, saat, ev, bisiklet, pizza,
+  // kedi ...) ve keşifler (ampul, roket, atom, büyüteç, gezegen, DNA ...). Çizimler
+  // hafifçe süzülür; ampuller ara sıra fikir gelmiş gibi yanar, çarklar döner, kâğıt
+  // uçaklar uçar, bir kalem boş bir yere yeni bir şey çizer ve sonra siler.
+
+  function createDoodle() {
+    const CHALK = ['#f6f1e7', '#f6f1e7', '#ffd95a', '#ff92b8', '#7dd8ff', '#a3e67f', '#ffae5e', '#c7a9ff'];
+    const OBJECTS = ['bulb', 'rocket', 'atom', 'magnifier', 'planet', 'globe', 'flask', 'gear', 'dna', 'book', 'cup',
+      'clock', 'house', 'bicycle', 'sun', 'cloud', 'pizza', 'cat', 'plant', 'headphones', 'text', 'bulb'];
+    const SMALL = ['star', 'sparkle', 'heart', 'question', 'exclaim', 'spiral', 'arrow', 'squiggle', 'note', 'star'];
+    const WORDS = ['E=mc²', '?!', 'WOW!', '1+1=2', 'a²+b²'];
+    const FONT = '"Modestic Sans", "Segoe UI", sans-serif';
+    const HOLD_TIME = 2.6;   // kalemin çizdiği şekil ekranda kalır ...
+    const FADE_TIME = 0.9;   // ... sonra silinir
+    const glow = glowSprite('255, 225, 130');
+
+    let w = 0;
+    let h = 0;
+    let ratio = 1;
+    let size = 20;
+    let backdrop = null;
+    let doodles = [];
+    let planeSprite = null;
+    let plane = null;
+    let nextPlane = 3;
+    let pencilSprite = null;
+    let job = null;
+    let nextJob = 1.5;
+
+    // Yazılar (E=mc² gibi) marka yazı tipiyle çizilir; yazı tipi geç yüklenirse yeniden hazırlanır.
+    if (document.fonts && !document.fonts.check(`700 20px ${FONT}`)) {
+      document.fonts.load(`700 20px ${FONT}`).then(() => {
+        for (const d of doodles) if (d.kind === 'text') d.sprite = doodleSprite(d);
+      }).catch(() => {});
+    }
+
+    function resize(width, height, pixelRatio) {
+      w = width;
+      h = height;
+      ratio = pixelRatio;
+      const r = seeded(67);
+      size = clamp(Math.min(w, h) * 0.05, 18, 34); // bir çizimin yarı boyu
+      const big = Math.max(w, h);
+
+      backdrop = prerender(w, h, ratio, (c) => {
+        const g = c.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#22272c');
+        g.addColorStop(1, '#181b1f');
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+        // silinmiş eski çizimlerden kalan tebeşir tozu
+        for (let i = 0; i < 9; i++) softGlow(c, r() * w, r() * h, span(r, 0.12, 0.3) * big, '255, 255, 255', span(r, 0.025, 0.05));
+        // silgi izleri: geniş, çok silik yaylar
+        c.lineCap = 'round';
+        c.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+        for (let i = 0; i < 6; i++) {
+          const x = r() * w * 0.6;
+          const y = r() * h;
+          c.lineWidth = span(r, 24, 56);
+          c.beginPath();
+          c.moveTo(x, y);
+          c.bezierCurveTo(x + w * 0.15, y - span(r, 10, 60), x + w * 0.3, y + span(r, 10, 60), x + w * span(r, 0.35, 0.5), y + span(r, -30, 30));
+          c.stroke();
+        }
+        // tebeşir zerreleri ve aralara serpilmiş minik artılar, halkalar
+        c.fillStyle = '#ffffff';
+        for (let i = clamp(Math.round((w * h) / 1400), 200, 1400); i > 0; i--) {
+          c.globalAlpha = span(r, 0.03, 0.1);
+          c.fillRect(r() * w, r() * h, 1, 1);
+        }
+        c.strokeStyle = '#f6f1e7';
+        c.lineWidth = 1.4;
+        for (let i = clamp(Math.round((w * h) / 9000), 30, 160); i > 0; i--) {
+          const x = r() * w;
+          const y = r() * h;
+          const k = size * span(r, 0.12, 0.22);
+          c.globalAlpha = span(r, 0.12, 0.28);
+          c.beginPath();
+          if (r() < 0.5) {
+            c.moveTo(x - k, y);
+            c.lineTo(x + k, y);
+            c.moveTo(x, y - k);
+            c.lineTo(x, y + k);
+          } else {
+            c.arc(x, y, k * 0.5, 0, TAU);
+          }
+          c.stroke();
+        }
+        c.globalAlpha = 1;
+        const vignette = c.createRadialGradient(w / 2, h / 2, big * 0.3, w / 2, h / 2, big * 0.8);
+        vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vignette.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        c.fillStyle = vignette;
+        c.fillRect(0, 0, w, h);
+      });
+
+      // Çizimler hafifçe kaydırılmış bir ızgaraya karışık dağılır. Aynı çizim art arda
+      // gelmesin diye türler karıştırılmış bir torbadan sırayla çekilir.
+      const bags = {};
+      const take = (list) => {
+        if (!bags[list[0]] || !bags[list[0]].length) {
+          const bag = list.slice();
+          for (let i = bag.length - 1; i > 0; i--) {
+            const j = Math.floor(r() * (i + 1));
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+          }
+          bags[list[0]] = bag;
+        }
+        return bags[list[0]].pop();
+      };
+      // Kanal adının ve başlığın arkası sakin kalsın: oradaki çizimler daha silik.
+      const quietX = w / 2;
+      const quietY = Math.min(170, h * 0.22);
+      const quietRX = Math.min(w * 0.45, 420);
+      const quietRY = 240;
+      const add = (kind, x, y, scale) => {
+        const distance = Math.hypot((x - quietX) / quietRX, (y - quietY) / quietRY);
+        const quiet = 0.22 + 0.78 * clamp((distance - 0.6) / 0.5, 0, 1);
+        doodles.push({
+          kind, x, y,
+          size: size * scale,
+          color: pick(CHALK, r),
+          word: kind === 'text' ? pick(WORDS, r) : '',
+          rot: kind === 'text' ? span(r, -0.25, 0.25) : span(r, -0.55, 0.55),
+          alpha: span(r, 0.55, 0.85) * quiet,
+          quiet,
+          bob: span(r, 1.5, 3.5),
+          bobSpeed: span(r, 0.6, 1.3),
+          sway: span(r, 0.4, 0.9),
+          spin: span(r, 0.25, 0.55) * (r() < 0.5 ? 1 : -1),
+          phase: r() * TAU,
+          lightIn: span(r, 1, 9), // ampuller: bir sonraki yanışa kalan süre
+          lightT: 0,
+          light: 0,
+        });
+      };
+
+      doodles = [];
+      const cell = size * 3.3;
+      let row = 0;
+      for (let y = cell * 0.35; y < h + cell * 0.5; y += cell * 0.88, row++) {
+        for (let x = (row % 2) * cell * 0.5; x < w + cell * 0.5; x += cell) {
+          const jx = x + span(r, -0.28, 0.28) * cell;
+          const jy = y + span(r, -0.28, 0.28) * cell;
+          if (r() < 0.72) add(take(OBJECTS), jx, jy, span(r, 0.8, 1.15));
+          else add(take(SMALL), jx, jy, span(r, 0.4, 0.62));
+          if (r() < 0.3) add(take(SMALL), jx + cell * span(r, 0.35, 0.55), jy + cell * span(r, 0.3, 0.5), span(r, 0.3, 0.45));
+        }
+      }
+      for (const d of doodles) d.sprite = doodleSprite(d);
+
+      planeSprite = paperPlane(size * 0.75, ratio);
+      pencilSprite = pencil(size * 3.4, ratio);
+      plane = null;
+      nextPlane = rand(2, 5);
+      job = null;
+      nextJob = rand(1, 2);
+    }
+
+    /** Bir çizimi bir kez küçük bir resme çizer; sonra her karede yalnızca bu resim oynatılır. */
+    function doodleSprite(d) {
+      const s = d.size;
+      const text = d.kind === 'text';
+      return prerender(text ? s * 4.6 : s * 2.8, text ? s * 2 : s * 2.8, ratio, (c, W, H) => {
+        c.translate(W / 2, H / 2);
+        c.strokeStyle = d.color;
+        c.fillStyle = d.color;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        if (text) {
+          c.font = `700 ${s * 0.95}px ${FONT}`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(d.word, 0, 0);
+          c.globalAlpha = 0.35;
+          c.fillText(d.word, s * 0.05, -s * 0.04);
+          return;
+        }
+        const shape = DOODLES[d.kind](s);
+        if (shape.fill) {
+          c.globalAlpha = 0.16;
+          c.fill(shape.fill);
+          c.globalAlpha = 1;
+        }
+        chalkLine(c, shape.lines, clamp(s * 0.085, 1.3, 2.8));
+        for (const [x, y, radius] of shape.dots || []) {
+          c.beginPath();
+          c.arc(x, y, radius, 0, TAU);
+          c.fill();
+        }
+      });
+    }
+
+    function newPlane() {
+      return {
+        dir: Math.random() < 0.5 ? 1 : -1,
+        k: 0,
+        duration: rand(8, 12),
+        y0: rand(0.15, 0.85) * h,
+        amp: rand(0.04, 0.1) * h,
+        waves: rand(0.8, 1.6),
+        phase: rand(0, TAU),
+        trail: [],
+        x: 0,
+        y: 0,
+      };
+    }
+
+    function placePlane(p) {
+      const travel = w + 160;
+      p.x = p.dir > 0 ? -80 + travel * p.k : w + 80 - travel * p.k;
+      p.y = p.y0 + p.amp * Math.sin(p.k * TAU * p.waves + p.phase);
+    }
+
+    /** Kalemin yeni işi: kartlardan uzak boş bir yere bir şekil çizmek. */
+    function newJob() {
+      const R = clamp(Math.min(w, h) * 0.075, 26, 64);
+      const side = (w - 760) / 2; // kart sütununun yanındaki boşluk
+      let x;
+      let y;
+      if (side >= R * 2.6) {
+        const inset = rand(R * 1.3, side - R * 1.3);
+        x = Math.random() < 0.5 ? inset : w - inset;
+        y = rand(0.2, 0.85) * h;
+      } else {
+        x = rand(0.2, 0.8) * w;
+        y = rand(0.62, 0.86) * h;
+      }
+      const strokes = pick(PENCIL_SHAPES)().map((stroke) => densify(stroke).map(([px, py]) => [x + px * R, y + py * R]));
+      const total = strokes.reduce((n, stroke) => n + stroke.length, 0);
+      return { strokes, total, drawTime: clamp(total * 0.022, 1.4, 3.6), color: pick(CHALK), t: 0 };
+    }
+
+    function update(dt) {
+      for (const d of doodles) {
+        if (d.kind !== 'bulb') continue;
+        if (d.lightIn > 0) {
+          d.lightIn -= dt;
+          continue;
+        }
+        d.lightT += dt;
+        d.light = Math.sin(Math.PI * clamp(d.lightT / 1.8, 0, 1));
+        if (d.lightT >= 1.8) {
+          d.lightT = 0;
+          d.light = 0;
+          d.lightIn = rand(5, 12);
+        }
+      }
+
+      if (plane) {
+        plane.k += dt / plane.duration;
+        placePlane(plane);
+        plane.trail.push([plane.x, plane.y]);
+        if (plane.trail.length > 70) plane.trail.shift();
+        if (plane.k >= 1) {
+          plane = null;
+          nextPlane = rand(6, 12);
+        }
+      } else {
+        nextPlane -= dt;
+        if (nextPlane <= 0) {
+          plane = newPlane();
+          placePlane(plane);
+        }
+      }
+
+      if (job) {
+        job.t += dt;
+        if (job.t > job.drawTime + HOLD_TIME + FADE_TIME) {
+          job = null;
+          nextJob = rand(0.8, 2.5);
+        }
+      } else {
+        nextJob -= dt;
+        if (nextJob <= 0) job = newJob();
+      }
+    }
+
+    function draw(c, t) {
+      c.drawImage(backdrop.image, 0, 0, w, h);
+
+      for (const d of doodles) {
+        let y = d.y + Math.sin(t * d.bobSpeed + d.phase) * d.bob;
+        let angle = d.rot + Math.sin(t * d.sway + d.phase) * 0.06;
+        let scale = 1;
+        let alpha = d.alpha;
+        if (d.kind === 'gear') {
+          angle = d.rot + t * d.spin; // çarklar döner
+        } else if (d.kind === 'star' || d.kind === 'sparkle' || d.kind === 'heart') {
+          const k = Math.sin(t * d.bobSpeed * 2 + d.phase); // parlar
+          scale = 1 + 0.1 * k;
+          alpha *= 0.8 + 0.2 * k;
+        } else if (d.kind === 'question' || d.kind === 'exclaim') {
+          y = d.y - Math.abs(Math.sin(t * d.bobSpeed * 1.6 + d.phase)) * d.bob * 2; // zıplar
+        }
+        if (d.light > 0) { // ampul yandı: fikir geldi!
+          c.globalAlpha = d.light * 0.85 * d.quiet;
+          drawSprite(c, glow, d.x, y - d.size * 0.3, d.size * 4.4, d.size * 4.4);
+          alpha += (1 - alpha) * d.light * d.quiet;
+        }
+        const { image, width: sw, height: sh } = d.sprite;
+        c.globalAlpha = alpha;
+        c.save();
+        c.translate(d.x, y);
+        c.rotate(angle);
+        if (scale !== 1) c.scale(scale, scale);
+        c.drawImage(image, -sw / 2, -sh / 2, sw, sh);
+        c.restore();
+      }
+      c.globalAlpha = 1;
+
+      if (plane) {
+        if (plane.trail.length > 1) { // arkasında kesik çizgili bir iz
+          c.save();
+          c.setLineDash([5, 8]);
+          c.strokeStyle = '#f6f1e7';
+          c.globalAlpha = 0.3;
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(plane.trail[0][0], plane.trail[0][1]);
+          for (const [x, y] of plane.trail) c.lineTo(x, y);
+          c.stroke();
+          c.restore();
+        }
+        const climb = plane.amp * TAU * plane.waves * Math.cos(plane.k * TAU * plane.waves + plane.phase);
+        c.save();
+        c.translate(plane.x, plane.y);
+        if (plane.dir < 0) c.scale(-1, 1); // sola uçarken ters dönmesin, aynalansın
+        c.rotate(Math.atan2(climb, w + 160));
+        c.globalAlpha = 0.9;
+        drawSprite(c, planeSprite, 0, 0);
+        c.restore();
+      }
+
+      if (job) {
+        const progress = clamp(job.t / job.drawTime, 0, 1);
+        const fade = 1 - clamp((job.t - job.drawTime - HOLD_TIME) / FADE_TIME, 0, 1);
+        const path = new Path2D();
+        let budget = Math.max(2, Math.floor(progress * job.total));
+        let tip = null;
+        for (const stroke of job.strokes) {
+          if (budget <= 0) break;
+          const n = Math.min(stroke.length, budget);
+          path.moveTo(stroke[0][0], stroke[0][1]);
+          for (let i = 1; i < n; i++) path.lineTo(stroke[i][0], stroke[i][1]);
+          tip = stroke[n - 1];
+          budget -= n;
+        }
+        c.strokeStyle = job.color;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.globalAlpha = 0.85 * fade;
+        chalkLine(c, path, clamp(size * 0.1, 1.6, 3));
+        // kalem çizerken şeklin ucunda durur, bitince yavaşça kaybolur
+        const pencilAlpha = 1 - clamp((job.t - job.drawTime) / 0.5, 0, 1);
+        if (tip && pencilAlpha > 0) {
+          c.globalAlpha = pencilAlpha;
+          c.save();
+          c.translate(tip[0], tip[1]);
+          c.rotate(-0.85);
+          c.drawImage(pencilSprite.image, 0, -pencilSprite.height / 2, pencilSprite.width, pencilSprite.height);
+          c.restore();
+        }
+        c.globalAlpha = 1;
+      }
+    }
+
+    return { resize, update, draw };
+  }
+
+  /** Tebeşir çizgisi: yol iki kez çizilir, ikincisi hafif kaymış ve silik (elle çizilmiş gibi). */
+  function chalkLine(c, path, width) {
+    c.lineWidth = width;
+    c.stroke(path);
+    c.save();
+    c.globalAlpha *= 0.35;
+    c.translate(width * 0.45, -width * 0.3);
+    c.stroke(path);
+    c.restore();
+  }
+
+  /** Çizgiyi eşit aralıklı noktalara böler; kalem sabit hızla çizsin. */
+  function densify(stroke, step = 0.06) {
+    const out = [stroke[0]];
+    for (let i = 1; i < stroke.length; i++) {
+      const [x0, y0] = stroke[i - 1];
+      const [x1, y1] = stroke[i];
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
+      for (let k = 1; k <= n; k++) out.push([x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n]);
+    }
+    return out;
+  }
+
+  const circlePoints = (cx, cy, radius, count) => Array.from({ length: count + 1 }, (_, i) => {
+    const a = -Math.PI / 2 + (i / count) * TAU;
+    return [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+  });
+
+  // Kalemin boş bir yere çizdiği şekiller: çizgi listesi, noktalar -1..1 aralığında.
+  const PENCIL_SHAPES = [
+    () => [Array.from({ length: 64 }, (_, i) => { // kalp
+      const t = (i / 63) * TAU;
+      return [(16 * Math.sin(t) ** 3) / 17, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17];
+    })],
+    () => [Array.from({ length: 11 }, (_, i) => { // yıldız
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const radius = i % 2 ? 0.42 : 1;
+      return [Math.cos(a) * radius, Math.sin(a) * radius];
+    })],
+    () => [Array.from({ length: 72 }, (_, i) => { // sarmal
+      const a = i * 0.27;
+      const radius = 0.08 + (i / 71) * 0.92;
+      return [Math.cos(a) * radius, Math.sin(a) * radius];
+    })],
+    () => [ // gülen yüz
+      circlePoints(0, 0, 1, 48),
+      circlePoints(-0.35, -0.25, 0.08, 8),
+      circlePoints(0.35, -0.25, 0.08, 8),
+      Array.from({ length: 16 }, (_, i) => {
+        const a = 0.2 * Math.PI + (i / 15) * 0.6 * Math.PI;
+        return [Math.cos(a) * 0.55, Math.sin(a) * 0.55];
+      }),
+    ],
+    () => [Array.from({ length: 56 }, (_, i) => [-1 + (i / 55) * 2, Math.sin((i / 55) * TAU * 2) * 0.32])], // dalga
+    () => [ // güneş
+      circlePoints(0, 0, 0.45, 36),
+      ...Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * TAU;
+        return [[Math.cos(a) * 0.62, Math.sin(a) * 0.62], [Math.cos(a) * 0.95, Math.sin(a) * 0.95]];
+      }),
+    ],
+  ];
+
+  /** Kâğıt uçak (burnu sağda). */
+  function paperPlane(s, ratio) {
+    return prerender(s * 2.4, s * 1.6, ratio, (c, W, H) => {
+      c.translate(W / 2, H / 2);
+      const p = new Path2D();
+      p.moveTo(s, 0);
+      p.lineTo(-s, -s * 0.55);
+      p.lineTo(-s * 0.42, 0);
+      p.closePath();
+      p.moveTo(s, 0);
+      p.lineTo(-s * 0.42, 0);
+      p.lineTo(-s * 0.68, s * 0.5);
+      p.closePath();
+      c.fillStyle = '#f6f1e7';
+      c.strokeStyle = '#f6f1e7';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.globalAlpha = 0.22;
+      c.fill(p);
+      c.globalAlpha = 1;
+      chalkLine(c, p, clamp(s * 0.09, 1.3, 2.4));
+    });
+  }
+
+  /** Sarı kurşun kalem; ucu solda (x = 0), boyu L. */
+  function pencil(L, ratio) {
+    const T = L * 0.16; // kalınlık
+    return prerender(L + 2, T + 4, ratio, (c, W, H) => {
+      const m = H / 2;
+      const outline = '#2b2118';
+      c.lineJoin = 'round';
+      c.lineWidth = Math.max(1, L * 0.012);
+      c.strokeStyle = outline;
+      // açılmış tahta ve grafit uç
+      c.fillStyle = '#f0c995';
+      c.beginPath();
+      c.moveTo(1, m);
+      c.lineTo(L * 0.2, m - T / 2);
+      c.lineTo(L * 0.2, m + T / 2);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#3b3b3b';
+      c.beginPath();
+      c.moveTo(1, m);
+      c.lineTo(L * 0.07, m - T * 0.18);
+      c.lineTo(L * 0.07, m + T * 0.18);
+      c.closePath();
+      c.fill();
+      // gövde, üstünde iki ince yiv
+      c.fillStyle = '#ffcf3f';
+      c.fillRect(L * 0.2, m - T / 2, L * 0.64, T);
+      c.strokeRect(L * 0.2, m - T / 2, L * 0.64, T);
+      c.strokeStyle = 'rgba(160, 100, 0, 0.5)';
+      c.beginPath();
+      for (const dy of [-T / 6, T / 6]) {
+        c.moveTo(L * 0.2, m + dy);
+        c.lineTo(L * 0.84, m + dy);
+      }
+      c.stroke();
+      // metal bilezik ve pembe silgi
+      c.strokeStyle = outline;
+      c.fillStyle = '#c9cdd3';
+      c.fillRect(L * 0.84, m - T / 2, L * 0.07, T);
+      c.strokeRect(L * 0.84, m - T / 2, L * 0.07, T);
+      c.fillStyle = '#ff8fa8';
+      c.beginPath();
+      c.moveTo(L * 0.91, m - T / 2);
+      c.lineTo(L * 0.92, m - T / 2);
+      c.arc(L * 0.92, m, T / 2, -Math.PI / 2, Math.PI / 2);
+      c.lineTo(L * 0.91, m + T / 2);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    });
+  }
+
+  // Tahtadaki çizimler: her biri (0, 0) merkezli ve yaklaşık s yarıçaplı.
+  //   lines: tebeşir çizgisi   fill: hafif renkli dolgu   dots: dolu küçük daireler
+  const DOODLES = {
+    bulb(s) { // ampul
+      const glass = new Path2D();
+      glass.moveTo(-s * 0.3, s * 0.2);
+      glass.bezierCurveTo(-s * 0.78, -s * 0.18, -s * 0.58, -s * 0.92, 0, -s * 0.92);
+      glass.bezierCurveTo(s * 0.58, -s * 0.92, s * 0.78, -s * 0.18, s * 0.3, s * 0.2);
+      glass.lineTo(s * 0.28, s * 0.42);
+      glass.lineTo(-s * 0.28, s * 0.42);
+      glass.closePath();
+      const lines = new Path2D(glass);
+      for (const [y, half] of [[0.56, 0.26], [0.69, 0.22], [0.81, 0.12]]) {
+        lines.moveTo(-s * half, s * y);
+        lines.lineTo(s * half, s * y);
+      }
+      lines.moveTo(-s * 0.13, s * 0.42);
+      lines.lineTo(-s * 0.13, s * 0.06);
+      lines.lineTo(-s * 0.06, -s * 0.1);
+      lines.lineTo(0, s * 0.06);
+      lines.lineTo(s * 0.06, -s * 0.1);
+      lines.lineTo(s * 0.13, s * 0.06);
+      lines.lineTo(s * 0.13, s * 0.42);
+      for (const a of [-2.5, -1.57, -0.64]) { // ışık çizgileri
+        lines.moveTo(Math.cos(a) * s * 0.82, -s * 0.32 + Math.sin(a) * s * 0.82);
+        lines.lineTo(Math.cos(a) * s * 1.02, -s * 0.32 + Math.sin(a) * s * 1.02);
+      }
+      return { lines, fill: glass };
+    },
+
+    rocket(s) {
+      const body = new Path2D();
+      body.moveTo(0, -s);
+      body.bezierCurveTo(s * 0.45, -s * 0.6, s * 0.38, s * 0.2, s * 0.26, s * 0.46);
+      body.lineTo(-s * 0.26, s * 0.46);
+      body.bezierCurveTo(-s * 0.38, s * 0.2, -s * 0.45, -s * 0.6, 0, -s);
+      body.closePath();
+      const lines = new Path2D(body);
+      lines.moveTo(s * 0.15, -s * 0.32);
+      lines.arc(0, -s * 0.32, s * 0.15, 0, TAU);
+      for (const side of [-1, 1]) {
+        lines.moveTo(side * s * 0.33, s * 0.05);
+        lines.lineTo(side * s * 0.6, s * 0.55);
+        lines.lineTo(side * s * 0.27, s * 0.46);
+      }
+      lines.moveTo(-s * 0.15, s * 0.52);
+      lines.quadraticCurveTo(-s * 0.1, s * 0.86, 0, s * 1.02);
+      lines.quadraticCurveTo(s * 0.1, s * 0.86, s * 0.15, s * 0.52);
+      return { lines, fill: body };
+    },
+
+    atom(s) {
+      const lines = new Path2D();
+      for (const a of [0, Math.PI / 3, -Math.PI / 3]) {
+        lines.moveTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95);
+        lines.ellipse(0, 0, s * 0.95, s * 0.34, a, 0, TAU);
+      }
+      return { lines, dots: [[0, 0, s * 0.13]] };
+    },
+
+    magnifier(s) { // büyüteç
+      const lens = new Path2D();
+      lens.arc(-s * 0.2, -s * 0.2, s * 0.53, 0, TAU);
+      const lines = new Path2D(lens);
+      const n = s * 0.09; // sapın yarı kalınlığı
+      lines.moveTo(s * 0.2 - n, s * 0.2 + n);
+      lines.lineTo(s * 0.88 - n, s * 0.88 + n);
+      lines.lineTo(s * 0.88 + n, s * 0.88 - n);
+      lines.lineTo(s * 0.2 + n, s * 0.2 - n);
+      lines.moveTo(-s * 0.2 + s * 0.36 * Math.cos(3.6), -s * 0.2 + s * 0.36 * Math.sin(3.6));
+      lines.arc(-s * 0.2, -s * 0.2, s * 0.36, 3.6, 4.5);
+      return { lines, fill: lens };
+    },
+
+    planet(s) {
+      const ball = new Path2D();
+      ball.arc(0, 0, s * 0.55, 0, TAU);
+      const lines = new Path2D(ball);
+      lines.moveTo(Math.cos(-0.35) * s, Math.sin(-0.35) * s);
+      lines.ellipse(0, 0, s, s * 0.3, -0.35, 0, TAU);
+      return { lines, fill: ball, dots: [[-s * 0.18, -s * 0.22, s * 0.07], [s * 0.2, s * 0.18, s * 0.05]] };
+    },
+
+    globe(s) { // dünya küresi
+      const ball = new Path2D();
+      ball.arc(0, 0, s * 0.85, 0, TAU);
+      const lines = new Path2D(ball);
+      lines.moveTo(s * 0.85, 0);
+      lines.ellipse(0, 0, s * 0.85, s * 0.26, 0, 0, TAU);
+      lines.moveTo(s * 0.38, 0);
+      lines.ellipse(0, 0, s * 0.38, s * 0.85, 0, 0, TAU);
+      lines.moveTo(0, -s * 0.85);
+      lines.lineTo(0, s * 0.85);
+      return { lines, fill: ball };
+    },
+
+    flask(s) { // deney şişesi
+      const glass = new Path2D();
+      glass.moveTo(-s * 0.2, -s * 0.9);
+      glass.lineTo(-s * 0.2, -s * 0.32);
+      glass.lineTo(-s * 0.72, s * 0.82);
+      glass.lineTo(s * 0.72, s * 0.82);
+      glass.lineTo(s * 0.2, -s * 0.32);
+      glass.lineTo(s * 0.2, -s * 0.9);
+      const lines = new Path2D(glass);
+      lines.moveTo(-s * 0.3, -s * 0.9);
+      lines.lineTo(s * 0.3, -s * 0.9);
+      const liquid = new Path2D();
+      liquid.moveTo(-s * 0.47, s * 0.26);
+      liquid.quadraticCurveTo(-s * 0.2, s * 0.14, 0, s * 0.26);
+      liquid.quadraticCurveTo(s * 0.2, s * 0.38, s * 0.47, s * 0.26);
+      lines.addPath(liquid);
+      liquid.lineTo(s * 0.72, s * 0.82);
+      liquid.lineTo(-s * 0.72, s * 0.82);
+      liquid.closePath();
+      for (const [x, y, radius] of [[0.05, 0.02, 0.07], [-0.1, -0.16, 0.05], [0.08, -0.4, 0.04]]) {
+        lines.moveTo(s * (x + radius), s * y);
+        lines.arc(s * x, s * y, s * radius, 0, TAU);
+      }
+      return { lines, fill: liquid };
+    },
+
+    gear(s) { // çark
+      const outline = new Path2D();
+      const teeth = 8;
+      const step = TAU / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a = i * step;
+        const points = [[a - step * 0.5, 0.7], [a - step * 0.22, 0.7], [a - step * 0.16, 0.95], [a + step * 0.16, 0.95], [a + step * 0.22, 0.7]];
+        points.forEach(([angle, radius], j) => {
+          const x = Math.cos(angle) * s * radius;
+          const y = Math.sin(angle) * s * radius;
+          if (i === 0 && j === 0) outline.moveTo(x, y);
+          else outline.lineTo(x, y);
+        });
+      }
+      outline.closePath();
+      const lines = new Path2D(outline);
+      lines.moveTo(s * 0.26, 0);
+      lines.arc(0, 0, s * 0.26, 0, TAU);
+      return { lines, fill: outline };
+    },
+
+    dna(s) {
+      const lines = new Path2D();
+      const steps = 28;
+      for (const shift of [0, Math.PI]) {
+        for (let i = 0; i <= steps; i++) {
+          const k = i / steps;
+          const x = Math.sin(k * TAU * 1.25 + shift) * s * 0.42;
+          const y = (k * 2 - 1) * s * 0.95;
+          if (i === 0) lines.moveTo(x, y);
+          else lines.lineTo(x, y);
+        }
+      }
+      for (let i = 1; i < 10; i++) { // basamaklar
+        const k = i / 10;
+        const x = Math.sin(k * TAU * 1.25) * s * 0.42;
+        const y = (k * 2 - 1) * s * 0.95;
+        lines.moveTo(x, y);
+        lines.lineTo(-x, y);
+      }
+      return { lines };
+    },
+
+    book(s) { // açık kitap
+      const pages = new Path2D();
+      for (const side of [-1, 1]) {
+        pages.moveTo(0, -s * 0.5);
+        pages.quadraticCurveTo(side * s * 0.45, -s * 0.72, side * s * 0.95, -s * 0.56);
+        pages.lineTo(side * s * 0.95, s * 0.62);
+        pages.quadraticCurveTo(side * s * 0.45, s * 0.48, 0, s * 0.7);
+        pages.closePath();
+      }
+      const lines = new Path2D(pages);
+      for (const side of [-1, 1]) {
+        for (const y of [-0.25, -0.05, 0.15, 0.35]) {
+          lines.moveTo(side * s * 0.22, s * y);
+          lines.lineTo(side * s * 0.75, s * (y - 0.03));
+        }
+      }
+      return { lines, fill: pages };
+    },
+
+    cup(s) { // tabaklı kahve fincanı
+      const body = new Path2D();
+      body.moveTo(-s * 0.58, -s * 0.18);
+      body.lineTo(s * 0.58, -s * 0.18);
+      body.lineTo(s * 0.46, s * 0.62);
+      body.quadraticCurveTo(0, s * 0.82, -s * 0.46, s * 0.62);
+      body.closePath();
+      const lines = new Path2D(body);
+      lines.moveTo(s * 0.55, 0);
+      lines.bezierCurveTo(s * 0.95, -s * 0.05, s * 0.95, s * 0.45, s * 0.5, s * 0.42);
+      for (const x of [-0.22, 0.14]) { // buhar
+        lines.moveTo(s * x, -s * 0.32);
+        lines.bezierCurveTo(s * (x - 0.16), -s * 0.5, s * (x + 0.16), -s * 0.66, s * x, -s * 0.9);
+      }
+      lines.moveTo(-s * 0.8, s * 0.82);
+      lines.quadraticCurveTo(0, s * 0.98, s * 0.8, s * 0.82);
+      return { lines, fill: body };
+    },
+
+    clock(s) { // çalar saat
+      const face = new Path2D();
+      face.arc(0, s * 0.1, s * 0.68, 0, TAU);
+      const lines = new Path2D(face);
+      for (const side of [-1, 1]) { // ziller
+        const cx = side * s * 0.5;
+        const cy = -s * 0.62;
+        const start = side > 0 ? -0.75 * Math.PI : -1.25 * Math.PI;
+        lines.moveTo(cx + Math.cos(start) * s * 0.24, cy + Math.sin(start) * s * 0.24);
+        lines.arc(cx, cy, s * 0.24, start, start + Math.PI);
+        lines.closePath();
+        lines.moveTo(side * s * 0.42, s * 0.66); // ayaklar
+        lines.lineTo(side * s * 0.6, s * 0.95);
+      }
+      lines.moveTo(0, s * 0.1);
+      lines.lineTo(0, -s * 0.32);
+      lines.moveTo(0, s * 0.1);
+      lines.lineTo(s * 0.28, s * 0.24);
+      return { lines, fill: face, dots: [[0, s * 0.1, s * 0.06]] };
+    },
+
+    house(s) {
+      const walls = new Path2D();
+      walls.rect(-s * 0.6, -s * 0.1, s * 1.2, s * 0.92);
+      const lines = new Path2D(walls);
+      lines.moveTo(-s * 0.82, -s * 0.04); // çatı
+      lines.lineTo(0, -s * 0.86);
+      lines.lineTo(s * 0.82, -s * 0.04);
+      lines.rect(-s * 0.16, s * 0.36, s * 0.32, s * 0.46); // kapı
+      lines.rect(s * 0.24, s * 0.06, s * 0.24, s * 0.22); // pencere
+      lines.moveTo(s * 0.36, s * 0.06);
+      lines.lineTo(s * 0.36, s * 0.28);
+      lines.moveTo(s * 0.24, s * 0.17);
+      lines.lineTo(s * 0.48, s * 0.17);
+      lines.moveTo(s * 0.34, -s * 0.5); // baca ve duman
+      lines.lineTo(s * 0.34, -s * 0.8);
+      lines.lineTo(s * 0.52, -s * 0.8);
+      lines.lineTo(s * 0.52, -s * 0.32);
+      lines.moveTo(s * 0.43, -s * 0.9);
+      lines.bezierCurveTo(s * 0.3, -s * 1.02, s * 0.6, -s * 1.08, s * 0.5, -s * 1.22);
+      return { lines, fill: walls };
+    },
+
+    bicycle(s) {
+      const lines = new Path2D();
+      for (const x of [-0.55, 0.55]) {
+        lines.moveTo(s * (x + 0.4), s * 0.35);
+        lines.arc(s * x, s * 0.35, s * 0.4, 0, TAU);
+      }
+      lines.moveTo(-s * 0.55, s * 0.35);
+      lines.lineTo(-s * 0.02, s * 0.35);
+      lines.lineTo(-s * 0.2, -s * 0.2);
+      lines.lineTo(-s * 0.55, s * 0.35);
+      lines.moveTo(-s * 0.02, s * 0.35);
+      lines.lineTo(s * 0.4, -s * 0.22);
+      lines.lineTo(s * 0.55, s * 0.35);
+      lines.moveTo(-s * 0.2, -s * 0.2);
+      lines.lineTo(s * 0.4, -s * 0.22);
+      lines.moveTo(-s * 0.34, -s * 0.28); // sele
+      lines.lineTo(-s * 0.06, -s * 0.28);
+      lines.moveTo(s * 0.4, -s * 0.22); // gidon
+      lines.lineTo(s * 0.34, -s * 0.42);
+      lines.lineTo(s * 0.52, -s * 0.46);
+      return { lines };
+    },
+
+    sun(s) { // gülümseyen güneş
+      const disc = new Path2D();
+      disc.arc(0, 0, s * 0.46, 0, TAU);
+      const lines = new Path2D(disc);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU;
+        lines.moveTo(Math.cos(a) * s * 0.62, Math.sin(a) * s * 0.62);
+        lines.lineTo(Math.cos(a) * s * 0.92, Math.sin(a) * s * 0.92);
+      }
+      lines.moveTo(-s * 0.2, s * 0.1);
+      lines.quadraticCurveTo(0, s * 0.3, s * 0.2, s * 0.1);
+      return { lines, fill: disc, dots: [[-s * 0.15, -s * 0.1, s * 0.05], [s * 0.15, -s * 0.1, s * 0.05]] };
+    },
+
+    cloud(s) {
+      const shape = new Path2D();
+      shape.moveTo(-s * 0.78, s * 0.32);
+      shape.arc(-s * 0.52, s * 0.08, s * 0.3, Math.PI * 0.85, Math.PI * 1.6);
+      shape.arc(-s * 0.08, -s * 0.12, s * 0.42, Math.PI * 1.2, Math.PI * 1.88);
+      shape.arc(s * 0.48, s * 0.06, s * 0.32, Math.PI * 1.4, Math.PI * 0.45);
+      shape.closePath();
+      return { lines: shape, fill: shape };
+    },
+
+    pizza(s) { // pizza dilimi
+      const slice = new Path2D();
+      slice.moveTo(-s * 0.72, -s * 0.55);
+      slice.quadraticCurveTo(0, -s * 0.85, s * 0.72, -s * 0.55);
+      slice.lineTo(0, s * 0.92);
+      slice.closePath();
+      const lines = new Path2D(slice);
+      lines.moveTo(-s * 0.62, -s * 0.4);
+      lines.quadraticCurveTo(0, -s * 0.66, s * 0.62, -s * 0.4);
+      for (const [x, y, radius] of [[-0.24, -0.2, 0.12], [0.2, -0.24, 0.1], [0.02, 0.22, 0.1]]) {
+        lines.moveTo(s * (x + radius), s * y);
+        lines.arc(s * x, s * y, s * radius, 0, TAU);
+      }
+      return { lines, fill: slice };
+    },
+
+    cat(s) { // kedi
+      const head = new Path2D();
+      head.moveTo(-s * 0.62, -s * 0.05);
+      head.lineTo(-s * 0.55, -s * 0.72);
+      head.lineTo(-s * 0.2, -s * 0.38);
+      head.quadraticCurveTo(0, -s * 0.45, s * 0.2, -s * 0.38);
+      head.lineTo(s * 0.55, -s * 0.72);
+      head.lineTo(s * 0.62, -s * 0.05);
+      head.bezierCurveTo(s * 0.75, s * 0.55, -s * 0.75, s * 0.55, -s * 0.62, -s * 0.05);
+      head.closePath();
+      const lines = new Path2D(head);
+      lines.moveTo(-s * 0.06, s * 0.08); // burun ve ağız
+      lines.lineTo(s * 0.06, s * 0.08);
+      lines.lineTo(0, s * 0.15);
+      lines.closePath();
+      for (const side of [-1, 1]) {
+        lines.moveTo(0, s * 0.15);
+        lines.quadraticCurveTo(side * s * 0.06, s * 0.27, side * s * 0.15, s * 0.2);
+        for (const dy of [-0.06, 0.06]) { // bıyıklar
+          lines.moveTo(side * s * 0.28, s * (0.12 + dy * 0.4));
+          lines.lineTo(side * s * 0.8, s * (0.08 + dy * 1.6));
+        }
+      }
+      return { lines, fill: head, dots: [[-s * 0.22, -s * 0.1, s * 0.06], [s * 0.22, -s * 0.1, s * 0.06]] };
+    },
+
+    plant(s) { // saksıda çiçek
+      const pot = new Path2D();
+      pot.moveTo(-s * 0.42, s * 0.25);
+      pot.lineTo(s * 0.42, s * 0.25);
+      pot.lineTo(s * 0.32, s * 0.92);
+      pot.lineTo(-s * 0.32, s * 0.92);
+      pot.closePath();
+      const lines = new Path2D(pot);
+      lines.moveTo(-s * 0.48, s * 0.38);
+      lines.lineTo(s * 0.48, s * 0.38);
+      lines.moveTo(0, s * 0.25);
+      lines.quadraticCurveTo(-s * 0.08, -s * 0.2, 0, -s * 0.62);
+      for (const [x, y, a, len] of [[-0.03, -0.05, -2.5, 0.5], [-0.02, -0.28, -0.6, 0.48], [-0.02, -0.55, -2.1, 0.38]]) {
+        const bx = s * x;
+        const by = s * y;
+        const tx = bx + Math.cos(a) * s * len;
+        const ty = by + Math.sin(a) * s * len;
+        const nx = -Math.sin(a) * s * len * 0.35;
+        const ny = Math.cos(a) * s * len * 0.35;
+        lines.moveTo(bx, by);
+        lines.quadraticCurveTo((bx + tx) / 2 + nx, (by + ty) / 2 + ny, tx, ty);
+        lines.quadraticCurveTo((bx + tx) / 2 - nx, (by + ty) / 2 - ny, bx, by);
+      }
+      return { lines, fill: pot };
+    },
+
+    headphones(s) { // kulaklık
+      const lines = new Path2D();
+      lines.moveTo(-s * 0.66, s * 0.2);
+      lines.arc(0, s * 0.2, s * 0.66, Math.PI, 0);
+      const cups = new Path2D();
+      for (const side of [-1, 1]) {
+        cups.moveTo(side * s * 0.67 + s * 0.2, s * 0.35);
+        cups.ellipse(side * s * 0.67, s * 0.35, s * 0.2, s * 0.32, 0, 0, TAU);
+      }
+      lines.addPath(cups);
+      return { lines, fill: cups };
+    },
+
+    // küçük süsler
+    star(s) {
+      const p = new Path2D();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const radius = i % 2 ? s * 0.42 : s;
+        if (i === 0) p.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+        else p.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+      }
+      p.closePath();
+      return { lines: p, fill: p };
+    },
+
+    sparkle(s) {
+      const p = new Path2D();
+      p.moveTo(0, -s);
+      p.quadraticCurveTo(0, 0, s, 0);
+      p.quadraticCurveTo(0, 0, 0, s);
+      p.quadraticCurveTo(0, 0, -s, 0);
+      p.quadraticCurveTo(0, 0, 0, -s);
+      p.closePath();
+      return { lines: p, fill: p };
+    },
+
+    heart(s) {
+      const p = new Path2D();
+      p.moveTo(0, s * 0.85);
+      p.bezierCurveTo(-s * 1.1, s * 0.1, -s * 0.6, -s * 0.85, 0, -s * 0.35);
+      p.bezierCurveTo(s * 0.6, -s * 0.85, s * 1.1, s * 0.1, 0, s * 0.85);
+      p.closePath();
+      return { lines: p, fill: p };
+    },
+
+    question(s) {
+      const p = new Path2D();
+      p.moveTo(-s * 0.4, -s * 0.45);
+      p.bezierCurveTo(-s * 0.4, -s * 1.0, s * 0.45, -s * 1.0, s * 0.42, -s * 0.45);
+      p.bezierCurveTo(s * 0.4, -s * 0.1, 0, -s * 0.1, 0, s * 0.35);
+      return { lines: p, dots: [[0, s * 0.72, s * 0.11]] };
+    },
+
+    exclaim(s) {
+      const p = new Path2D();
+      p.moveTo(0, -s * 0.9);
+      p.lineTo(0, s * 0.35);
+      return { lines: p, dots: [[0, s * 0.72, s * 0.11]] };
+    },
+
+    spiral(s) {
+      const p = new Path2D();
+      for (let i = 0; i <= 40; i++) {
+        const a = i * 0.45;
+        const radius = s * 0.06 + (i / 40) * s * 0.85;
+        if (i === 0) p.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+        else p.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+      }
+      return { lines: p };
+    },
+
+    arrow(s) { // kıvrık ok
+      const p = new Path2D();
+      p.moveTo(-s * 0.9, s * 0.4);
+      p.quadraticCurveTo(-s * 0.1, -s * 0.7, s * 0.8, -s * 0.2);
+      p.moveTo(s * 0.45, -s * 0.5);
+      p.lineTo(s * 0.8, -s * 0.2);
+      p.lineTo(s * 0.4, -s * 0.02);
+      return { lines: p };
+    },
+
+    squiggle(s) { // zikzak
+      const p = new Path2D();
+      p.moveTo(-s, 0);
+      for (let i = 1; i <= 8; i++) {
+        p.quadraticCurveTo(-s + (i - 0.5) * s * 0.25, (i % 2 ? -1 : 1) * s * 0.35, -s + i * s * 0.25, 0);
+      }
+      return { lines: p };
+    },
+
+    note(s) { // nota
+      const p = new Path2D();
+      p.moveTo(s * 0.12, s * 0.55);
+      p.lineTo(s * 0.12, -s * 0.85);
+      p.quadraticCurveTo(s * 0.35, -s * 0.5, s * 0.62, -s * 0.45);
+      return { lines: p, dots: [[-s * 0.1, s * 0.6, s * 0.24]] };
+    },
+  };
+
+
   /* ================================================================ motor */
 
-  const SCENES = { space: createSpace, merge: createMerge, nature: createNature, history: createHistory };
+  const SCENES = { space: createSpace, merge: createMerge, nature: createNature, history: createHistory, doodle: createDoodle };
   const createScene = SCENES[canvas.dataset.scene];
   if (!createScene) return;
   const scene = createScene();
