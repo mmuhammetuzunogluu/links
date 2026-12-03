@@ -2,7 +2,7 @@
    Link sayfaları: stiller
    --------------------------------------------------------------------------
    1. Tasarım değişkenleri  (DÜZENLE: renkler, yazı tipi, boyutlar, boşluklar)
-   2. Temalar               (uzay / arcade / doğa / tarih / çizim; her sayfa <body class="theme-..."> ile seçer)
+   2. Temalar               (uzay / arcade / doğa / tarih / gündelik hayat; her sayfa <body class="theme-..."> ile seçer)
    3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
    4. Temel
    5. Ana menü
@@ -172,14 +172,19 @@
   --hover-shadow: 0 6px 20px rgb(233 183 95 / 0.25);
 }
 
-/* Çizim: Çizerek Anlatıyorum (kara tahta ve renkli tebeşir) */
-.theme-doodle {
-  --page-background: linear-gradient(#22272c, #181b1f);
-  --color-surface: rgb(30 34 39 / 0.9);
-  --color-border: rgb(255 255 255 / 0.14);
-  --color-accent: #ffd95a;
-  --color-text-muted: #ffe08a;
-  --hover-shadow: 0 6px 20px rgb(255 217 90 / 0.22);
+/* Gündelik hayat: Çizerek Anlatıyorum (güneşli bir gün; kartlar buzlu mavi cam) */
+.theme-day {
+  --page-background: linear-gradient(#2f80d8, #9fd3f7 60%, #86cc6c 60%, #5aa94b);
+  --color-surface: rgb(24 66 120 / 0.72);
+  --color-border: rgb(255 255 255 / 0.28);
+  --color-accent: #ffd24a;
+  --color-text-muted: #fffbe6;
+  --hover-shadow: 0 6px 20px rgb(255 210 74 / 0.3);
+}
+
+/* Açık gökyüzünde bölüm başlığı da okunsun */
+.theme-day .section-title {
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
 }
 
 

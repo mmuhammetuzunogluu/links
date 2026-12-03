@@ -11,7 +11,7 @@
   <meta property="og:title" content="Çizerek Anlatıyorum | Sosyal Medya">
   <meta property="og:description" content="Çizerek Anlatıyorum'un sosyal medya hesapları: gündelik hayatı ve keşifleri eğlenceli çizimlerle anlatan kanal.">
 
-  <meta name="theme-color" content="#1b1f23">
+  <meta name="theme-color" content="#2f80d8">
   <link rel="icon" href="assets/logos/cizerek-anlatiyorum-icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -19,9 +19,9 @@
   <script src="music.js" defer></script>
 </head>
 <!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
-<body class="theme-doodle" data-music="assets/audio/cizerek-anlatiyorum.mp3">
-  <!-- Arka plan: kara tahtada renkli tebeşirle çizilmiş eğlenceli çizimler (backgrounds.js çizer) -->
-  <canvas class="scene" data-scene="doodle" aria-hidden="true"></canvas>
+<body class="theme-day" data-music="assets/audio/cizerek-anlatiyorum.mp3">
+  <!-- Arka plan: güneşli bir günde kasaba, yürüyen insanlar, uçurtma (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="day" aria-hidden="true"></canvas>
 
   <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Geri düğmesi (kanallar listesine döner) -->
   <div class="top-bar">
@@ -41,24 +41,31 @@
 
     <!-- ================================================================
          LİNKLER
-         DÜZENLE: hesaplar açılınca "çok yakında" notunu sil, aşağıdaki
-         kalıptan her hesap için bir <li> ... </li> bloğu ekle; href'i ve
-         platform logosunu (instagram / youtube / tiktok / facebook) değiştir.
-
-           <ul class="link-list">
-             <li>
-               <a class="link" href="https://www.instagram.com/HESAP-ADI">
-                 <img class="link-icon" src="assets/icons/instagram-color.svg" alt="">
-                 <img class="link-pp" src="assets/logos/cizerek-anlatiyorum.webp" alt="">
-                 <span class="link-label">Instagram</span>
-               </a>
-             </li>
-           </ul>
+         DÜZENLE: link ekle, değiştir veya sil.
+           Yeni link:  bir <li> ... </li> bloğunu kopyala; href, ikonları ve yazıyı değiştir.
+           1. resim:   platformun renkli logosu (assets/icons/...-color.svg)
+           2. resim:   hesabın profil fotoğrafı (assets/logos/ veya assets/pp/)
+           Yeni bölüm: bütün bir <section> ... </section> bloğunu kopyala.
          ================================================================ -->
     <main>
       <section class="link-section">
         <h2 class="section-title">Sosyal Medya Hesapları</h2>
-        <p class="screen-note">Hesaplar çok yakında burada!</p>
+        <ul class="link-list">
+          <li>
+            <a class="link" href="https://www.youtube.com/@cizerek_anlatiyorum">
+              <img class="link-icon" src="assets/icons/youtube-color.svg" alt="">
+              <img class="link-pp" src="assets/logos/cizerek-anlatiyorum.webp" alt="">
+              <span class="link-label">YouTube</span>
+            </a>
+          </li>
+          <li>
+            <a class="link" href="https://www.instagram.com/cizerek_anlatiyorum">
+              <img class="link-icon" src="assets/icons/instagram-color.svg" alt="">
+              <img class="link-pp" src="assets/logos/cizerek-anlatiyorum.webp" alt="">
+              <span class="link-label">Instagram</span>
+            </a>
+          </li>
+        </ul>
       </section>
     </main>
   </div>
