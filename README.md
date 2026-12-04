@@ -49,7 +49,7 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Kanal daireleri | `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` bölümü |
 | Uygulama daireleri (The Collector, Superstar Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Şimdilik tıklanınca bir yere gitmezler; uygulamanın sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
 | "Henüz burada yer almıyor" yazısı | `index.html` → `GELİŞTİRDİĞİM OYUNLAR` bölümü |
-| Çeviriler ve diller | `i18n.js` → `TEXTS` listesi. Sayfaya yeni bir yazı eklersen ona `data-i18n="anahtar"` ver ve `TEXTS`'e 16 dildeki karşılığını yaz. Kanal (sosyal medya hesabı), uygulama, oyun ve kişi adları çevrilmez. |
+| Çeviriler ve diller | `i18n.js` → `TEXTS` listesi. Sayfaya yeni bir yazı eklersen ona `data-i18n="anahtar"` ver ve `TEXTS`'e 16 dildeki karşılığını yaz. Kanal (sosyal medya hesabı), uygulama, oyun ve kişi adları çevrilmez. Ana menüdeki üç dairenin adları her dilde iki satırdır: çeviride `\n` alt satıra geçilecek yeri gösterir. |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
 | Animasyonları kapatmak | `script.js` → `SETTINGS`; arka planın hızı `backgrounds.js` en üstte |
 

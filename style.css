@@ -628,8 +628,13 @@ img {
   animation: brand-float 6s ease-in-out infinite;
 }
 
-/* "Henüz burada yer almıyor" notu: yumuşak, buzlu cam kutu */
+/* "Henüz burada yer almıyor" notu: yumuşak, buzlu cam kutu. Her dilde iki satır yüksekliğinde
+   (kısa çeviride yazı ortada durur), böylece dil değişince üstteki daire kaymaz. */
 .screen-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(3em + 30px);
   max-width: 32ch;
   margin: 0;
   padding: 14px 20px;
@@ -692,11 +697,25 @@ img {
   text-shadow: 0 2px 10px rgb(0 0 0 / 0.8);
 }
 
-/* Ana menüdeki üç bölümün adları büyük harfle */
+/* Ana menüdeki üç bölümün adları büyük harfle ve her dilde iki satır (alt satıra geçilecek
+   yer i18n.js'teki çeviride \n ile belli); yükseklik hep aynı kalsın, daireler kaymasın. */
 .brands--menu .brand-name {
+  min-height: 2.6em;
   font-size: 1rem;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  white-space: pre-line;
+}
+
+/* Daireler ve iletişim ikonları her dilde aynı sırada durur (Arapça ve Urducada da);
+   yalnızca yazılar sağdan sola okunur. */
+.brands,
+.contact-icons {
+  direction: ltr;
+}
+
+[dir="rtl"] .brand-name {
+  direction: rtl;
 }
 
 /* Telefonda ana menünün üç dairesi alt alta dursun (kanallar ikişer ikişer dizilir) */

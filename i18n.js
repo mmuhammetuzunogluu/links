@@ -100,17 +100,40 @@
     myApps: {
       tr: 'Geliştirdiğim Uygulamalar', en: 'Apps I’ve Developed', ar: 'التطبيقات التي طورتها',
       zh: '我开发的应用', ko: '내가 개발한 앱', ja: '開発したアプリ', hi: 'मेरे बनाए ऐप्स',
-      fr: 'Applications que j’ai développées', es: 'Aplicaciones que he desarrollado',
-      it: 'App che ho sviluppato', bn: 'আমার তৈরি অ্যাপ', ru: 'Разработанные мной приложения',
-      pt: 'Aplicativos que desenvolvi', id: 'Aplikasi yang Saya Kembangkan', de: 'Von mir entwickelte Apps',
+      fr: 'Applications que j’ai créées', es: 'Aplicaciones que he creado',
+      it: 'App che ho sviluppato', bn: 'আমার তৈরি অ্যাপ', ru: 'Мои приложения',
+      pt: 'Aplicativos que desenvolvi', id: 'Aplikasi Buatan Saya', de: 'Meine Apps',
       ur: 'میری بنائی ہوئی ایپس',
     },
     myGames: {
       tr: 'Geliştirdiğim Oyunlar', en: 'Games I’ve Developed', ar: 'الألعاب التي طورتها',
       zh: '我开发的游戏', ko: '내가 개발한 게임', ja: '開発したゲーム', hi: 'मेरे बनाए गेम्स',
-      fr: 'Jeux que j’ai développés', es: 'Juegos que he desarrollado', it: 'Giochi che ho sviluppato',
-      bn: 'আমার তৈরি গেম', ru: 'Разработанные мной игры', pt: 'Jogos que desenvolvi',
-      id: 'Game yang Saya Kembangkan', de: 'Von mir entwickelte Spiele', ur: 'میرے بنائے ہوئے گیمز',
+      fr: 'Jeux que j’ai créés', es: 'Juegos que he creado', it: 'Giochi che ho sviluppato',
+      bn: 'আমার তৈরি গেম', ru: 'Мои игры', pt: 'Jogos que desenvolvi',
+      id: 'Game Buatan Saya', de: 'Meine Spiele', ur: 'میرے بنائے ہوئے گیمز',
+    },
+    // ana menüdeki üç dairenin adları: her dilde HEP İKİ SATIR (\n = alt satıra geç) ki dil
+    // değişince daireler yerinden oynamasın
+    menuContent: {
+      tr: 'İçerik Ürettiğim\nHesaplar', en: 'My Content\nAccounts', ar: 'حسابات المحتوى\nالخاصة بي',
+      zh: '我的\n内容账号', ko: '내 콘텐츠\n계정', ja: '私のコンテンツ\nアカウント', hi: 'मेरे कंटेंट\nअकाउंट',
+      fr: 'Mes comptes\nde contenu', es: 'Mis cuentas\nde contenido', it: 'I miei account\ndi contenuti',
+      bn: 'আমার কনটেন্ট\nঅ্যাকাউন্ট', ru: 'Мои контент-\nаккаунты', pt: 'Minhas contas\nde conteúdo',
+      id: 'Akun Konten\nSaya', de: 'Meine\nContent-Kanäle', ur: 'میرے مواد کے\nاکاؤنٹس',
+    },
+    menuApps: {
+      tr: 'Geliştirdiğim\nUygulamalar', en: 'Apps I’ve\nDeveloped', ar: 'التطبيقات\nالتي طورتها',
+      zh: '我开发的\n应用', ko: '내가 개발한\n앱', ja: '開発した\nアプリ', hi: 'मेरे बनाए\nऐप्स',
+      fr: 'Applications\nque j’ai créées', es: 'Aplicaciones\nque he creado', it: 'App che ho\nsviluppato',
+      bn: 'আমার তৈরি\nঅ্যাপ', ru: 'Мои\nприложения', pt: 'Aplicativos\nque desenvolvi',
+      id: 'Aplikasi\nBuatan Saya', de: 'Meine\nApps', ur: 'میری بنائی ہوئی\nایپس',
+    },
+    menuGames: {
+      tr: 'Geliştirdiğim\nOyunlar', en: 'Games I’ve\nDeveloped', ar: 'الألعاب\nالتي طورتها',
+      zh: '我开发的\n游戏', ko: '내가 개발한\n게임', ja: '開発した\nゲーム', hi: 'मेरे बनाए\nगेम्स',
+      fr: 'Jeux que\nj’ai créés', es: 'Juegos que\nhe creado', it: 'Giochi che ho\nsviluppato',
+      bn: 'আমার তৈরি\nগেম', ru: 'Мои\nигры', pt: 'Jogos que\ndesenvolvi',
+      id: 'Game\nBuatan Saya', de: 'Meine\nSpiele', ur: 'میرے بنائے ہوئے\nگیمز',
     },
     channels: {
       tr: 'Kanallar', en: 'Channels', ar: 'القنوات', zh: '频道', ko: '채널', ja: 'チャンネル', hi: 'चैनल',

@@ -32,7 +32,8 @@
     if (back) back.hidden = isHome;
     // sekme başlığı: "Bölümün başlığı | Ad | Linkler" (başlık, bölümdeki çevrilmiş yazıdan alınır)
     const sectionTitle = isHome ? null : screen.querySelector('.screen-title');
-    document.title = sectionTitle ? `${sectionTitle.textContent.trim()} | ${baseTitle}` : baseTitle;
+    const titleText = sectionTitle ? sectionTitle.textContent.replace(/\s+/g, ' ').trim() : '';
+    document.title = titleText ? `${titleText} | ${baseTitle}` : baseTitle;
 
     if (!animate) return;
     if (!reduceMotion.matches && typeof screen.animate === 'function') {
