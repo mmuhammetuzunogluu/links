@@ -4,8 +4,9 @@
    - Varsayılan dil Türkçe. Ziyaretçinin seçtiği dil hatırlanır ve bütün
      sayfalarda (kanal sayfaları dahil) kullanılır.
    - Dil seçici yalnızca ana menüde (uzay teması), sağ üstte durur:
-     TÜRKÇE · ENGLISH · DİĞER DİLLER (tıklanınca 14 dil daha açılır).
-     Telefonda tek bir düğmedir; açılan listede önce Türkçe ve English gelir.
+     Türk bayrağı · İngiliz bayrağı · (renkli dünya) DİĞER DİLLER; tıklanınca 14 dil
+     daha açılır, her biri bayrağı ve sağında kendi adıyla. Bayraklar assets/flags/.
+     Telefonda tek bir düğmedir (seçili dilin bayrağı); listede önce Türkçe ve English gelir.
    - Çevrilmeyenler: kanal (sosyal medya hesabı), uygulama ve oyun adları,
      kişi adı, platform adları (YouTube, Instagram...).
 
@@ -26,25 +27,27 @@
   const DEFAULT = 'tr';
   const MAIN = ['tr', 'en']; // dil seçicide her zaman görünenler
 
-  /* Diller: kod, kendi dilindeki adı, kısa yazılışı, sayfanın lang değeri, sağdan sola mı */
+  /* Diller: kod, kendi dilindeki adı, bayrağı (assets/flags/....svg), sayfanın lang değeri,
+     sağdan sola mı. DÜZENLE: bir dilin bayrağını değiştirmek için flag değerini değiştir. */
   const LANGUAGES = [
-    { code: 'tr', name: 'Türkçe', short: 'TR', html: 'tr' },
-    { code: 'en', name: 'English', short: 'EN', html: 'en' },
-    { code: 'ar', name: 'العربية', short: 'AR', html: 'ar', rtl: true },
-    { code: 'zh', name: '中文', short: 'ZH', html: 'zh-CN' },
-    { code: 'ko', name: '한국어', short: 'KO', html: 'ko' },
-    { code: 'ja', name: '日本語', short: 'JA', html: 'ja' },
-    { code: 'hi', name: 'हिन्दी', short: 'HI', html: 'hi' },
-    { code: 'fr', name: 'Français', short: 'FR', html: 'fr' },
-    { code: 'es', name: 'Español', short: 'ES', html: 'es' },
-    { code: 'it', name: 'Italiano', short: 'IT', html: 'it' },
-    { code: 'bn', name: 'বাংলা', short: 'BN', html: 'bn' },
-    { code: 'ru', name: 'Русский', short: 'RU', html: 'ru' },
-    { code: 'pt', name: 'Português', short: 'PT', html: 'pt-BR' },
-    { code: 'id', name: 'Bahasa Indonesia', short: 'ID', html: 'id' },
-    { code: 'de', name: 'Deutsch', short: 'DE', html: 'de' },
-    { code: 'ur', name: 'اردو', short: 'UR', html: 'ur', rtl: true },
+    { code: 'tr', name: 'Türkçe', flag: 'tr', html: 'tr' },
+    { code: 'en', name: 'English', flag: 'gb', html: 'en' },
+    { code: 'ar', name: 'العربية', flag: 'sa', html: 'ar', rtl: true },
+    { code: 'zh', name: '中文', flag: 'cn', html: 'zh-CN' },
+    { code: 'ko', name: '한국어', flag: 'kr', html: 'ko' },
+    { code: 'ja', name: '日本語', flag: 'jp', html: 'ja' },
+    { code: 'hi', name: 'हिन्दी', flag: 'in', html: 'hi' },
+    { code: 'fr', name: 'Français', flag: 'fr', html: 'fr' },
+    { code: 'es', name: 'Español', flag: 'es', html: 'es' },
+    { code: 'it', name: 'Italiano', flag: 'it', html: 'it' },
+    { code: 'bn', name: 'বাংলা', flag: 'bd', html: 'bn' },
+    { code: 'ru', name: 'Русский', flag: 'ru', html: 'ru' },
+    { code: 'pt', name: 'Português', flag: 'br', html: 'pt-BR' },
+    { code: 'id', name: 'Bahasa Indonesia', flag: 'id', html: 'id' },
+    { code: 'de', name: 'Deutsch', flag: 'de', html: 'de' },
+    { code: 'ur', name: 'اردو', flag: 'pk', html: 'ur', rtl: true },
   ];
+  const flagSrc = (l) => `assets/flags/${l.flag}.svg`;
 
   /* DÜZENLE: çeviriler. {name} = sayfadaki data-name değeri, {n} = sayı. */
   const TEXTS = {
@@ -272,23 +275,28 @@
   let menu = null;
 
   function buildPicker() {
-    const button = (l, cls) =>
-      `<button class="${cls}" type="button" data-lang="${l.code}" lang="${l.html}" dir="${l.rtl ? 'rtl' : 'ltr'}">` +
-      `<span class="lang-full">${l.name}</span><span class="lang-short" aria-hidden="true">${l.short}</span></button>`;
+    const flag = (l) => `<img class="lang-flag" src="${flagSrc(l)}" alt="" width="21" height="14">`;
+    // üstteki Türkçe ve English: yalnızca bayrak (adı fareyle üzerine gelince görünür)
+    const option = (l) =>
+      `<button class="lang-option lang-flag-option" type="button" data-lang="${l.code}" aria-label="${l.name}" title="${l.name}">${flag(l)}</button>`;
+    // listedekiler: bayrak, sağında dilin kendi adı
+    const item = (l, cls) =>
+      `<button class="lang-item ${cls}" type="button" data-lang="${l.code}">${flag(l)}` +
+      `<span lang="${l.html}" dir="${l.rtl ? 'rtl' : 'ltr'}">${l.name}</span></button>`;
     host.innerHTML = `
       <div class="lang-pill">
-        ${MAIN.map((code) => button(byCode[code], 'lang-option')).join('')}
+        ${MAIN.map((code) => option(byCode[code])).join('')}
         <button class="lang-option lang-more" type="button" aria-expanded="false" aria-controls="lang-menu">
-          <img class="lang-globe" src="assets/icons/globe.svg" alt="">
+          <img class="lang-globe" src="assets/icons/globe-color.svg" alt="" width="16" height="16">
+          <img class="lang-flag lang-more-flag" src="${flagSrc(byCode[current])}" alt="" width="21" height="14">
           <span class="lang-more-name"></span>
-          <span class="lang-more-code" aria-hidden="true"></span>
           <svg class="lang-caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <div class="lang-menu" id="lang-menu" hidden>
-        ${MAIN.map((code) => button(byCode[code], 'lang-item lang-item--main')).join('')}
+        ${MAIN.map((code) => item(byCode[code], 'lang-item--main')).join('')}
         <p class="lang-menu-title" data-i18n="otherLanguages"></p>
-        ${LANGUAGES.filter((l) => !MAIN.includes(l.code)).map((l) => button(l, 'lang-item')).join('')}
+        ${LANGUAGES.filter((l) => !MAIN.includes(l.code)).map((l) => item(l, '')).join('')}
       </div>`;
     pill = host.querySelector('.lang-pill');
     more = host.querySelector('.lang-more');
@@ -336,7 +344,7 @@
     name.textContent = other ? lang.name : t('otherLanguages');
     if (other) name.lang = lang.html;
     else name.removeAttribute('lang');
-    more.querySelector('.lang-more-code').textContent = lang.short;
+    more.querySelector('.lang-more-flag').src = flagSrc(lang); // başka dil seçiliyse dünyanın yerinde onun bayrağı
   }
 
 

@@ -22,6 +22,7 @@ assets/
 ├── merge/                   Satisfying Merge arka planındaki 8 meyve (oyunun 1. haritasından)
 ├── pp/                      Kartlardaki yuvarlak profil fotoğrafları
 ├── icons/                   İkonlar: renkli platform logoları (-color.svg) ve beyaz ikonlar
+├── flags/                   Dil seçicideki bayraklar (hangi dilin hangi bayrağı kullandığı i18n.js'te)
 ├── fonts/                   Marka yazı tipi (Modestic Sans, web için küçültülmüş)
 └── favicon.svg              Ana menünün sekme ikonu
 fonts/                       Yazı tiplerinin orijinalleri (site bunları kullanmaz, GitHub'a yükleme)

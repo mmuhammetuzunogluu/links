@@ -382,8 +382,9 @@ img {
   object-fit: contain;
 }
 
-/* Dil seçici: sağ üstte TÜRKÇE · ENGLISH · DİĞER DİLLER; "Diğer diller" altında 14 dil açılır
-   (i18n.js kurar). Orta genişlikte kısaltmalar (TR, EN), telefonda tek bir düğme. */
+/* Dil seçici: sağ üstte Türk bayrağı · İngiliz bayrağı · (renkli dünya) DİĞER DİLLER;
+   "Diğer diller"e tıklanınca 14 dil açılır, her biri bayrağı ve sağında kendi adıyla
+   (i18n.js kurar). Orta genişlikte "Diğer diller" yazısı gizlenir, telefonda tek düğme. */
 .lang {
   position: fixed;
   top: 14px;
@@ -408,7 +409,7 @@ img {
 .lang-option {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   height: 100%;
   padding: 0 12px;
   font-family: var(--brand-font);
@@ -423,23 +424,45 @@ img {
   cursor: pointer;
   transition:
     color var(--duration) var(--easing),
-    background-color var(--duration) var(--easing);
+    background-color var(--duration) var(--easing),
+    box-shadow var(--duration) var(--easing);
 }
 
-/* seçili dil: beyaz zeminde koyu yazı */
+.lang-flag-option {
+  padding: 0 9px;
+}
+
+/* seçili dil: açık bir zemin ve ince beyaz çerçeve */
 .lang-option[aria-pressed="true"] {
-  color: #15112b;
-  background-color: rgb(255 255 255 / 0.92);
+  color: var(--color-text);
+  background-color: rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+/* bayraklar: küçük, köşeleri yuvarlak; koyu bayraklar koyu zeminde kaybolmasın diye ince çerçeve */
+.lang-flag {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
 }
 
 .lang-globe {
-  width: 13px;
-  height: 13px;
-  opacity: 0.85;
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
-.lang-option[aria-pressed="true"] .lang-globe {
-  filter: invert(1);
+/* "Diğer diller" düğmesi: başka bir dil seçiliyse dünyanın yerinde o dilin bayrağı */
+.lang-more-flag,
+.is-other .lang-globe {
+  display: none;
+}
+
+.is-other .lang-more-flag {
+  display: block;
 }
 
 .lang-caret {
@@ -452,12 +475,7 @@ img {
   rotate: 180deg;
 }
 
-.lang-short,
-.lang-more-code {
-  display: none;
-}
-
-/* açılan liste: iki sütun, her dil kendi adıyla */
+/* açılan liste: iki sütun; her satırda bayrak ve sağında dilin kendi adı */
 .lang-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -465,7 +483,7 @@ img {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  width: 300px;
+  width: 360px;
   max-width: calc(100vw - 28px);
   padding: 8px;
   background-color: rgb(12 10 32 / 0.9);
@@ -489,11 +507,15 @@ img {
 }
 
 .lang-item {
-  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
   font: inherit;
   font-size: 0.9rem;
   color: var(--color-text);
-  text-align: start;
+  text-align: left;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -501,12 +523,19 @@ img {
   transition: background-color var(--duration) var(--easing);
 }
 
+.lang-item span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lang-item[aria-current="true"] {
   background-color: rgb(255 255 255 / 0.14);
   border-color: rgb(255 255 255 / 0.3);
 }
 
-/* Türkçe ve English yukarıdaki düğmelerde; listede yalnızca telefonda görünür */
+/* Türkçe ve English yukarıdaki bayraklarda; listede yalnızca telefonda görünür */
 .lang-item--main,
 .lang-menu-title {
   display: none;
@@ -522,51 +551,38 @@ img {
   color: var(--color-text-muted);
 }
 
-/* Orta genişlik: TR · EN · (küre) — başka bir dil seçiliyse kürenin yerinde onun kısaltması */
+/* Orta genişlik: iki bayrak ve yazısız dünya (ya da seçili dilin bayrağı) */
 @media (max-width: 900px) {
-  .lang-option {
-    padding: 0 10px;
-  }
-
-  .lang-pill .lang-full,
   .lang-more-name {
     display: none;
   }
 
-  .lang-pill .lang-short {
-    display: inline;
-  }
-
-  .is-other .lang-more-code {
-    display: inline;
-  }
-
-  .is-other .lang-globe {
-    display: none;
+  .lang-option {
+    padding: 0 9px;
   }
 }
 
-/* Telefon: tek düğme (küre + seçili dilin kısaltması); listede önce Türkçe ve English */
+/* Telefon: tek düğme, üstünde seçili dilin bayrağı; listede önce Türkçe ve English */
 @media (max-width: 480px) {
-  .lang-pill > .lang-option:not(.lang-more) {
+  .lang-flag-option,
+  .lang-globe,
+  .is-other .lang-globe {
     display: none;
   }
 
-  .lang-more-code,
-  .is-other .lang-globe {
-    display: inline;
+  .lang-more-flag {
+    display: block;
   }
 
   .lang-more[aria-pressed] {
-    color: var(--color-text-soft);
     background: transparent;
+    box-shadow: none;
   }
 
-  .lang-more[aria-pressed] .lang-globe {
-    filter: none;
+  .lang-item--main {
+    display: flex;
   }
 
-  .lang-item--main,
   .lang-menu-title {
     display: block;
   }
