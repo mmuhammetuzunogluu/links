@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
-  <title>Linkler</title>
+  <title>Muhammet Uzunoğlu | Linkler</title>
   <meta name="description" content="İçerik ürettiğim hesaplar, geliştirdiğim uygulamalar ve oyunlar tek yerde.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Linkler">
+  <meta property="og:title" content="Muhammet Uzunoğlu | Linkler">
   <meta property="og:description" content="İçerik ürettiğim hesaplar, geliştirdiğim uygulamalar ve oyunlar tek yerde.">
 
   <meta name="theme-color" content="#04050b">
@@ -31,6 +31,25 @@
       Geri
     </a>
   </div>
+
+  <!-- ================================================================
+       İLETİŞİM (üstte ortada, altında soldan sağa ince bir çizgi)
+       DÜZENLE: hesap linkleri ve e-posta adresi. Yeni ikon için bir
+       <a class="contact-link"> ... </a> bloğunu kopyala.
+       ================================================================ -->
+  <nav class="contact" aria-label="İletişim">
+    <div class="contact-icons">
+      <a class="contact-link" href="https://www.linkedin.com/in/muhammet-uzuno%C4%9Flu-36b945380/" title="LinkedIn">
+        <img src="assets/icons/linkedin-color.svg" alt="LinkedIn">
+      </a>
+      <a class="contact-link" href="https://www.instagram.com/mmuhammetuzunogluu" title="Instagram">
+        <img src="assets/icons/instagram-color.svg" alt="Instagram">
+      </a>
+      <a class="contact-link" href="mailto:mmuhammetuzunogluu@gmail.com" title="mmuhammetuzunogluu@gmail.com">
+        <img src="assets/icons/gmail-color.svg" alt="E-posta: mmuhammetuzunogluu@gmail.com">
+      </a>
+    </div>
+  </nav>
 
   <!-- Bölümlerin hepsi bu sayfada: geçişte arka plan ve müzik kesilmez (menu.js) -->
   <main class="screens">
@@ -90,12 +109,22 @@
 
     <!-- ================================================================
          GELİŞTİRDİĞİM UYGULAMALAR
-         DÜZENLE: uygulamalar hazır olunca bu yazının yerine onlar eklenebilir.
+         DÜZENLE: her daire bir uygulamadır. Şimdilik tıklanınca hiçbir yere
+         gitmezler (href="#uygulamalar" = bu bölümde kal). Uygulamanın sayfası
+         hazır olunca href'e onun adresini yaz (ör. href="the-collector.html").
          ================================================================ -->
     <section class="screen" id="uygulamalar" data-title="Geliştirdiğim Uygulamalar" aria-labelledby="uygulamalar-title">
-      <img class="screen-logo logo-uygulamalar" src="assets/logos/uygulamalar.webp" alt="" width="168" height="168">
       <h2 class="screen-title" id="uygulamalar-title">Geliştirdiğim Uygulamalar</h2>
-      <p class="screen-note">Henüz geliştirdiğim uygulamalar burada yer almıyor. Çok yakında!</p>
+      <nav class="brands" aria-label="Uygulamalar">
+        <a class="brand" href="#uygulamalar">
+          <img class="brand-logo logo-the-collector" src="assets/logos/the-collector.webp" alt="" width="168" height="168">
+          <span class="brand-name">The Collector</span>
+        </a>
+        <a class="brand" href="#uygulamalar">
+          <img class="brand-logo logo-superstar-notes" src="assets/logos/superstar-notes.webp" alt="" width="168" height="168">
+          <span class="brand-name">Superstar Notes</span>
+        </a>
+      </nav>
     </section>
 
     <!-- ================================================================

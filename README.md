@@ -43,8 +43,10 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Link eklemek, değiştirmek, silmek | Kanal sayfasında (`satisfying-merge.html` …) `LİNKLER` bölümü. Yeni link için bir `<li> … </li>` bloğunu kopyala. Kartta 1. resim platformun renkli logosu (`assets/icons/…-color.svg`), 2. resim hesabın profil fotoğrafı (`assets/logos/` veya `assets/pp/`). |
 | Kanal adı ve logo | Kanal sayfasındaki `<header class="profile">` kısmı |
 | Ana menüdeki üç daire | `index.html` → `ANA MENÜ` bölümü |
+| Üstte ortadaki iletişim ikonları (LinkedIn, Instagram, e-posta) | `index.html` → `İLETİŞİM` bölümü |
 | Kanal daireleri | `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` bölümü |
-| "Henüz burada yer almıyor" yazıları | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` / `OYUNLAR` bölümleri |
+| Uygulama daireleri (The Collector, Superstar Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Şimdilik tıklanınca bir yere gitmezler; uygulamanın sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
+| "Henüz burada yer almıyor" yazısı | `index.html` → `GELİŞTİRDİĞİM OYUNLAR` bölümü |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
 | Animasyonları kapatmak | `script.js` → `SETTINGS`; arka planın hızı `backgrounds.js` en üstte |
 
@@ -107,7 +109,7 @@ Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 ## Krediler
 
 - İkonlar: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Lisans notu her SVG dosyasının içinde.
-  Platform logoları (Instagram, YouTube, TikTok, Facebook) ilgili şirketlerin markalarıdır.
+  Platform logoları (Instagram, YouTube, TikTok, Facebook, LinkedIn, Gmail) ilgili şirketlerin markalarıdır.
 - Satisfying Merge arka planındaki meyveler ve birleşme efekti oyunun kendisinden.
 - Yazı tipi: Modestic Sans Bold ([Creative Fabrica](https://www.creativefabrica.com)).
 - Müzikler ([Pixabay Content License](https://pixabay.com/service/terms/)): "Space" (leberch),

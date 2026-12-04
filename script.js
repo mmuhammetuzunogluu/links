@@ -19,7 +19,7 @@
 
   const NEW_TAB_HINT = ' (yeni sekmede açılır)';
   // Logolar bilerek yok: sayfa geçişinde ana menüden kayarak gelirler.
-  const ANIMATED_ITEMS = '.back-link, .profile-name, .profile-bio, .section-title, .link-list > li, .brand-name, .screen-title, .screen-note';
+  const ANIMATED_ITEMS = '.back-link, .contact-link, .profile-name, .profile-bio, .section-title, .link-list > li, .brand-name, .screen-title, .screen-note';
 
   /** Başka sitelere giden linkler yeni sekmede açılır; site içi linkler aynı sekmede kalır. */
   function openExternalLinksInNewTab() {
