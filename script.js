@@ -32,7 +32,8 @@
 
       const hint = document.createElement('span');
       hint.className = 'visually-hidden';
-      hint.textContent = NEW_TAB_HINT;
+      hint.dataset.i18n = 'newTab'; // dil değişince i18n.js bunu da çevirir
+      hint.textContent = window.siteI18n ? window.siteI18n.t('newTab') : NEW_TAB_HINT;
       link.append(hint);
     }
   }

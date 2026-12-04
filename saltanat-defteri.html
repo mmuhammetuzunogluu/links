@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
-  <title>Saltanat Defteri | Sosyal Medya</title>
+  <title data-i18n="channelTitle" data-name="Saltanat Defteri">Saltanat Defteri | Sosyal Medya</title>
   <meta name="description" content="Saltanat Defteri'nin Instagram, YouTube ve Facebook hesapları.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Saltanat Defteri | Sosyal Medya">
@@ -14,6 +14,7 @@
   <meta name="theme-color" content="#0c0406">
   <link rel="icon" href="assets/logos/saltanat-defteri-icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer blocking="render"></script>
   <script src="script.js" defer></script>
   <script src="backgrounds.js" defer></script>
   <script src="music.js" defer></script>
@@ -27,15 +28,15 @@
   <div class="top-bar">
     <a class="back-link" href="index.html#icerik">
       <img src="assets/icons/arrow-left.svg" alt="">
-      Geri
+      <span data-i18n="back">Geri</span>
     </a>
   </div>
 
   <div class="page">
 
-    <!-- DÜZENLE: logo ve kanal adı -->
+    <!-- DÜZENLE: logo ve kanal adı (kanal adı çevrilmez; data-name de aynı ad olsun) -->
     <header class="profile">
-      <img class="profile-photo logo-saltanat-defteri" src="assets/logos/saltanat-defteri.webp" alt="Saltanat Defteri logosu" width="112" height="112">
+      <img class="profile-photo logo-saltanat-defteri" src="assets/logos/saltanat-defteri.webp" alt="Saltanat Defteri logosu" data-i18n-attr="alt:logoAlt" data-name="Saltanat Defteri" width="112" height="112">
       <h1 class="profile-name">Saltanat Defteri</h1>
     </header>
 
@@ -49,7 +50,7 @@
          ================================================================ -->
     <main>
       <section class="link-section">
-        <h2 class="section-title">Sosyal Medya Hesapları</h2>
+        <h2 class="section-title" data-i18n="socialAccounts">Sosyal Medya Hesapları</h2>
         <ul class="link-list">
           <li>
             <a class="link" href="https://www.instagram.com/saltanatdefteriofficial">

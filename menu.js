@@ -16,7 +16,7 @@
 
   const home = document.querySelector('.screen--home');
   const back = document.querySelector('[data-screen-back]');
-  const baseTitle = document.title;
+  let baseTitle = document.title; // i18n.js seçilen dile çevirmiş olur
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Adresteki #...'dan okunur (sayfa ilk açılırken tarayıcı :target'ı henüz işaretlememiş olabilir)
@@ -30,7 +30,9 @@
     const screen = activeScreen();
     const isHome = screen === home;
     if (back) back.hidden = isHome;
-    document.title = screen.dataset.title ? `${screen.dataset.title} | ${baseTitle}` : baseTitle;
+    // sekme başlığı: "Bölümün başlığı | Ad | Linkler" (başlık, bölümdeki çevrilmiş yazıdan alınır)
+    const sectionTitle = isHome ? null : screen.querySelector('.screen-title');
+    document.title = sectionTitle ? `${sectionTitle.textContent.trim()} | ${baseTitle}` : baseTitle;
 
     if (!animate) return;
     if (!reduceMotion.matches && typeof screen.animate === 'function') {
@@ -51,5 +53,10 @@
   }
 
   window.addEventListener('hashchange', () => update(true));
+  // dil değişince i18n.js <title>'ı yeni dildeki ana başlığa çevirir; bölüm adı yeniden eklenir
+  document.addEventListener('sitelanguagechange', () => {
+    baseTitle = document.title;
+    update(false);
+  });
   update(false);
 })();

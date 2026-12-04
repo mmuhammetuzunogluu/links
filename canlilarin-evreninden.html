@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
-  <title>Canlıların Evreninden | Sosyal Medya</title>
+  <title data-i18n="channelTitle" data-name="Canlıların Evreninden">Canlıların Evreninden | Sosyal Medya</title>
   <meta name="description" content="Canlıların Evreninden, Kedilerin Evreninden ve Köpeklerin Evreninden sosyal medya hesapları.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Canlıların Evreninden | Sosyal Medya">
@@ -14,6 +14,7 @@
   <meta name="theme-color" content="#04110b">
   <link rel="icon" href="assets/logos/canlilarin-evreninden-icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer blocking="render"></script>
   <script src="script.js" defer></script>
   <script src="backgrounds.js" defer></script>
   <script src="music.js" defer></script>
@@ -27,15 +28,15 @@
   <div class="top-bar">
     <a class="back-link" href="index.html#icerik">
       <img src="assets/icons/arrow-left.svg" alt="">
-      Geri
+      <span data-i18n="back">Geri</span>
     </a>
   </div>
 
   <div class="page">
 
-    <!-- DÜZENLE: logo ve kanal adı -->
+    <!-- DÜZENLE: logo ve kanal adı (kanal adı çevrilmez; data-name de aynı ad olsun) -->
     <header class="profile">
-      <img class="profile-photo logo-canlilarin-evreninden" src="assets/logos/canlilarin-evreninden.webp" alt="Canlıların Evreninden logosu" width="112" height="112">
+      <img class="profile-photo logo-canlilarin-evreninden" src="assets/logos/canlilarin-evreninden.webp" alt="Canlıların Evreninden logosu" data-i18n-attr="alt:logoAlt" data-name="Canlıların Evreninden" width="112" height="112">
       <h1 class="profile-name">Canlıların Evreninden</h1>
     </header>
 
@@ -49,7 +50,7 @@
          ================================================================ -->
     <main>
       <section class="link-section">
-        <h2 class="section-title">Sosyal Medya Hesapları</h2>
+        <h2 class="section-title" data-i18n="socialAccounts">Sosyal Medya Hesapları</h2>
         <ul class="link-list">
           <li>
             <a class="link" href="https://www.youtube.com/@canlilarinevreninden">

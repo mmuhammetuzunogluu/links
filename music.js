@@ -179,10 +179,13 @@
 
   /* ------------------------------------------------------------ ses ayarı */
 
+  // Yazılar seçilen dilde (i18n.js); o dosya yoksa Türkçe kalır.
+  const text = (key, fallback, params) => (window.siteI18n ? window.siteI18n.t(key, params) : fallback);
+
   const control = document.createElement('div');
   control.className = 'sound';
   control.setAttribute('role', 'group');
-  control.setAttribute('aria-label', 'Müzik');
+  control.setAttribute('aria-label', text('music', 'Müzik'));
   control.innerHTML = `
     <button class="sound-toggle" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -191,9 +194,10 @@
         <path class="sound-off" d="M16.5 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
-    <input class="sound-volume" type="range" min="0" max="100" step="1" aria-label="Müzik sesi">`;
+    <input class="sound-volume" type="range" min="0" max="100" step="1">`;
   const toggle = control.querySelector('.sound-toggle');
   const slider = control.querySelector('.sound-volume');
+  slider.setAttribute('aria-label', text('musicVolume', 'Müzik sesi'));
 
   let bar = document.querySelector('.top-bar');
   if (!bar) {
@@ -205,7 +209,9 @@
 
   function setState(state) {
     control.dataset.state = muted ? 'muted' : state;
-    const label = muted ? 'Müziği aç' : state === 'waiting' ? 'Müziği başlat' : 'Müziği kapat';
+    const label = muted
+      ? text('musicOn', 'Müziği aç')
+      : state === 'waiting' ? text('musicStart', 'Müziği başlat') : text('musicOff', 'Müziği kapat');
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
     toggle.setAttribute('aria-pressed', String(muted));
@@ -214,8 +220,16 @@
   function showVolume() {
     slider.value = String(Math.round(volume * 100));
     slider.style.setProperty('--fill', `${slider.value}%`);
-    slider.setAttribute('aria-valuetext', `%${slider.value}`);
+    slider.setAttribute('aria-valuetext', text('percent', `%${slider.value}`, { n: slider.value }));
   }
+
+  // Dil değişince düğmenin ve ses çubuğunun yazıları da değişsin
+  document.addEventListener('sitelanguagechange', () => {
+    control.setAttribute('aria-label', text('music', 'Müzik'));
+    slider.setAttribute('aria-label', text('musicVolume', 'Müzik sesi'));
+    setState(control.dataset.state);
+    showVolume();
+  });
 
   toggle.addEventListener('click', () => {
     // Müzik henüz başlamadıysa düğme onu başlatır (kapatmaz).

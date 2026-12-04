@@ -11,6 +11,7 @@ saltanat-defteri.html        Saltanat Defteri sayfası (tarih arka planı: gün 
 cizerek-anlatiyorum.html     Çizerek Anlatıyorum sayfası (güneşli bir günde kasaba, yürüyen insanlar, çizimli uçurtmalar)
 the-framed-mysteries.html    The Framed Mysteries sayfası (gizem arka planı: delil panosu, katilin halkası, dedektif gölgeleri)
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
+i18n.js                      Dil seçici (ana menüde sağ üst) ve 16 dildeki bütün çeviriler
 script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
 backgrounds.js               Hareketli arka planlar: uzay, meyve birleştirme, doğa, tarih, gündelik hayat, gizem
 music.js                     Arka plan müziği ve sol üstteki ses ayarı
@@ -47,6 +48,7 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Kanal daireleri | `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` bölümü |
 | Uygulama daireleri (The Collector, Superstar Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Şimdilik tıklanınca bir yere gitmezler; uygulamanın sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
 | "Henüz burada yer almıyor" yazısı | `index.html` → `GELİŞTİRDİĞİM OYUNLAR` bölümü |
+| Çeviriler ve diller | `i18n.js` → `TEXTS` listesi. Sayfaya yeni bir yazı eklersen ona `data-i18n="anahtar"` ver ve `TEXTS`'e 16 dildeki karşılığını yaz. Kanal (sosyal medya hesabı), uygulama, oyun ve kişi adları çevrilmez. |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
 | Animasyonları kapatmak | `script.js` → `SETTINGS`; arka planın hızı `backgrounds.js` en üstte |
 
@@ -69,6 +71,8 @@ Yeni logoyu `assets/logos/` klasörüne aynı adla koy (`satisfying-merge.webp` 
 ### Yeni kanal eklemek
 
 1. Bir kanal sayfasını kopyala (ör. `satisfying-merge.html` → `yeni-kanal.html`). Adı, logoyu ve linkleri değiştir.
+   `<title>` ve logo `<img>` satırlarındaki `data-name="..."` değerlerini de yeni kanalın adıyla değiştir
+   (sekme başlığı ve logo açıklaması seçilen dile çevrilirken bu ad kullanılır).
    Arka plan için `<body class="theme-…">` ve `data-scene="…"` ikilisinden birini seç:
    `theme-space` / `space`, `theme-merge` / `merge`, `theme-nature` / `nature`, `theme-history` / `history`,
    `theme-day` / `day`, `theme-mystery` / `mystery`.

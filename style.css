@@ -5,7 +5,7 @@
    2. Temalar               (uzay / arcade / doğa / tarih / gündelik hayat / gizem; her sayfa <body class="theme-..."> ile seçer)
    3. Logolar               (her kanalın parlama rengi ve sayfa geçişi)
    4. Temel
-   5. Ana menü (üstte ortadaki iletişim ikonları da burada)
+   5. Ana menü (üstte ortadaki iletişim ikonları ve sağ üstteki dil seçici de burada)
    6. Sol üst köşe (müzik ayarı, Ana Menü) ve kanal sayfası: logo, linkler
    7. Etkileşim: üzerine gelme, klavye odağı, basma
    8. Sayfa geçişi
@@ -380,6 +380,206 @@ img {
   width: 18px;
   height: 18px;
   object-fit: contain;
+}
+
+/* Dil seçici: sağ üstte TÜRKÇE · ENGLISH · DİĞER DİLLER; "Diğer diller" altında 14 dil açılır
+   (i18n.js kurar). Orta genişlikte kısaltmalar (TR, EN), telefonda tek bir düğme. */
+.lang {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  direction: ltr;
+}
+
+.lang-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  background-color: rgb(0 0 0 / 0.3);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.lang-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  font-family: var(--brand-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color var(--duration) var(--easing),
+    background-color var(--duration) var(--easing);
+}
+
+/* seçili dil: beyaz zeminde koyu yazı */
+.lang-option[aria-pressed="true"] {
+  color: #15112b;
+  background-color: rgb(255 255 255 / 0.92);
+}
+
+.lang-globe {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+}
+
+.lang-option[aria-pressed="true"] .lang-globe {
+  filter: invert(1);
+}
+
+.lang-caret {
+  width: 9px;
+  height: 6px;
+  transition: rotate var(--duration) var(--easing);
+}
+
+.lang-more[aria-expanded="true"] .lang-caret {
+  rotate: 180deg;
+}
+
+.lang-short,
+.lang-more-code {
+  display: none;
+}
+
+/* açılan liste: iki sütun, her dil kendi adıyla */
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 300px;
+  max-width: calc(100vw - 28px);
+  padding: 8px;
+  background-color: rgb(12 10 32 / 0.9);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: lang-menu-in 0.2s var(--easing);
+}
+
+.lang-menu[hidden] {
+  display: none;
+}
+
+@keyframes lang-menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.lang-item {
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  text-align: start;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--easing);
+}
+
+.lang-item[aria-current="true"] {
+  background-color: rgb(255 255 255 / 0.14);
+  border-color: rgb(255 255 255 / 0.3);
+}
+
+/* Türkçe ve English yukarıdaki düğmelerde; listede yalnızca telefonda görünür */
+.lang-item--main,
+.lang-menu-title {
+  display: none;
+}
+
+.lang-menu-title {
+  grid-column: 1 / -1;
+  margin: 6px 4px 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Orta genişlik: TR · EN · (küre) — başka bir dil seçiliyse kürenin yerinde onun kısaltması */
+@media (max-width: 900px) {
+  .lang-option {
+    padding: 0 10px;
+  }
+
+  .lang-pill .lang-full,
+  .lang-more-name {
+    display: none;
+  }
+
+  .lang-pill .lang-short {
+    display: inline;
+  }
+
+  .is-other .lang-more-code {
+    display: inline;
+  }
+
+  .is-other .lang-globe {
+    display: none;
+  }
+}
+
+/* Telefon: tek düğme (küre + seçili dilin kısaltması); listede önce Türkçe ve English */
+@media (max-width: 480px) {
+  .lang-pill > .lang-option:not(.lang-more) {
+    display: none;
+  }
+
+  .lang-more-code,
+  .is-other .lang-globe {
+    display: inline;
+  }
+
+  .lang-more[aria-pressed] {
+    color: var(--color-text-soft);
+    background: transparent;
+  }
+
+  .lang-more[aria-pressed] .lang-globe {
+    filter: none;
+  }
+
+  .lang-item--main,
+  .lang-menu-title {
+    display: block;
+  }
+}
+
+/* Sağdan sola yazılan dillerde (Arapça, Urduca) sol üstteki düğmeler yerinde kalır; bu
+   dillerde ve Hintçe, Bengalcede harf aralığı açılmaz (harfler birbirinden kopmasın). */
+.top-bar {
+  direction: ltr;
+}
+
+:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.screen-title, .brand-name, .section-title, .lang-option, .lang-menu-title) {
+  letter-spacing: 0;
 }
 
 /* Dar ekranda sol üstteki düğmelerin altına iner; bölümler de biraz aşağıdan başlar */
@@ -794,6 +994,12 @@ img {
     transform: translateY(var(--hover-lift)) scale(var(--hover-scale));
   }
 
+  .lang-option:not([aria-pressed="true"]):hover,
+  .lang-item:hover {
+    color: var(--color-text);
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
   .sound-toggle:hover {
     background-color: rgb(255 255 255 / 0.12);
   }
@@ -814,6 +1020,8 @@ img {
 .brand:focus-visible,
 .back-link:focus-visible,
 .contact-link:focus-visible,
+.lang-option:focus-visible,
+.lang-item:focus-visible,
 .sound-toggle:focus-visible,
 .sound-volume:focus-visible {
   outline: 2px solid var(--color-accent);
