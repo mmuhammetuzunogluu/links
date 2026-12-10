@@ -1129,6 +1129,7 @@ img {
   --sn-on-accent: #06142e;
   --sn-logo: #7fd6f7;
   --sn-logo-depth: #0a2452;
+  --sn-logo-shadow: rgb(0 0 0 / 0.42);
   --sn-circle: rgb(8 14 36 / 0.6);   /* girişteki üç dairenin içi */
   --sn-circle-ink: #ffffff;
   --color-accent: var(--sn-accent);
@@ -1160,6 +1161,7 @@ img {
   --sn-on-accent: #ffffff;
   --sn-logo: #4b5bdc;
   --sn-logo-depth: #1e2344;
+  --sn-logo-shadow: rgb(64 46 20 / 0.3);
   --sn-circle: rgb(255 255 255 / 0.6);
   --sn-circle-ink: #1b2030;
 }
@@ -1193,6 +1195,7 @@ img {
   --sn-on-accent: #ffffff;
   --sn-logo: #c2185b;
   --sn-logo-depth: #4a0b26;
+  --sn-logo-shadow: rgb(64 46 20 / 0.3);
   --sn-circle: rgb(255 255 255 / 0.55);
   --sn-circle-ink: #4a0b26;
 }
@@ -1267,86 +1270,104 @@ img {
   box-shadow: 0 0 28px var(--logo-glow);
 }
 
-/* "Superstarn Notes": kalın, 3 boyutlu yazı; küçük "Notes" sağ üstte */
+/* "Superstarn Notes": uygulamadaki logo. Harfler Becham 3D yazı tipinden bir kez çizime
+   dönüştürüldü (superstarn-notes.html içinde). Her harf: gölge, derinlik (koyu dış çizgi ve sağ
+   alta uzanan kalınlık), ön yüz ve harfin içindeki boşluklar. Renkler temadan. */
 .sn-logo {
   position: relative;
   z-index: 5;
-  direction: ltr; /* uygulamanın adı her dilde soldan sağa (Arapça, Urduca dahil) */
-  margin: 18px 0 4px;
-  font-family: var(--brand-font);
-  font-size: clamp(3rem, 10vw, 6.4rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--sn-logo);
-  text-shadow:
-    0 1px 0 var(--sn-logo-depth),
-    0 2px 0 var(--sn-logo-depth),
-    0 3px 0 var(--sn-logo-depth),
-    0 4px 0 var(--sn-logo-depth),
-    0 5px 0 var(--sn-logo-depth),
-    0 6px 0 var(--sn-logo-depth),
-    0 7px 0 var(--sn-logo-depth),
-    0 14px 26px rgb(0 0 0 / 0.35);
+  margin: 10px 0 0;
+  line-height: 0;
+  direction: ltr;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: color 0.6s var(--easing);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sn-logo-word {
-  display: inline-block;
+.sn-logo-svg {
+  display: block;
+  width: min(88vw, 600px);
+  height: auto;
+  overflow: visible;
 }
 
-.sn-logo-notes {
-  position: absolute;
-  top: -0.36em;
-  right: -0.06em;
-  font-size: 0.42em;
-  transform: rotate(-4deg);
+.sn-g-shadow {
+  fill: var(--sn-logo-shadow);
 }
 
-.sn-letter {
-  display: inline-block;
-  transition: transform 0.9s cubic-bezier(0.15, 0.9, 0.3, 1);
+.sn-g-depth,
+.sn-g-counter {
+  fill: var(--sn-logo-depth);
 }
 
-.sn-letter > span {
-  display: inline-block;
+/* küçük "Notes"un koyu dış çizgisi biraz daha kalın (uygulamadaki gibi) */
+.sn-glyph[data-word="1"] .sn-g-depth {
+  stroke: var(--sn-logo-depth);
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
 
-/* her tıklamada biraz daha sallanır (7. tıklamada patlar) */
-.sn-logo.is-shaking .sn-logo-word,
-.sn-logo.is-shaking .sn-logo-notes {
-  animation: sn-shake 0.35s ease;
+.sn-g-face {
+  fill: var(--sn-logo);
+  stroke: var(--sn-logo);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
 }
 
-@keyframes sn-shake {
-  25% { translate: calc(var(--shake, 1) * -1.2px) 0; rotate: calc(var(--shake, 1) * -0.4deg); }
-  75% { translate: calc(var(--shake, 1) * 1.2px) 0; rotate: calc(var(--shake, 1) * 0.4deg); }
+.sn-g-shadow,
+.sn-g-depth,
+.sn-g-counter,
+.sn-g-face {
+  transition:
+    fill 0.6s var(--easing),
+    stroke 0.6s var(--easing);
 }
 
-/* patladıktan sonra parçalar ekranda ağır ağır süzülür; tıklanan parça zıplar */
-.sn-logo.is-exploded .sn-letter > span {
-  animation: sn-float 3s ease-in-out infinite;
+/* tıklanan harf zıplayıp sallanır, gölgesi yerinde kalır */
+.sn-g-body,
+.sn-piece,
+.sn-piece-float {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sn-g-body.is-hop {
+  animation: sn-hop 0.46s ease-out;
+  animation-delay: var(--hop-delay, 0s);
+}
+
+@keyframes sn-hop {
+  28% { transform: translateY(-12px) rotate(-4deg); }
+  56% { transform: translateY(0) rotate(3deg); }
+  72% { transform: translateY(-2.5px) rotate(-1.5deg); }
+}
+
+/* 7 tıklamada her harf 2-3 parçaya ayrılıp savrulur, sonra olduğu yerde ağır ağır süzülür;
+   parçalara 7 tıklamada yerlerine döner (superstarn-notes.js) */
+.sn-piece {
+  transition: transform 1.1s cubic-bezier(0.15, 0.9, 0.3, 1);
+}
+
+.sn-piece.is-returning {
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.sn-logo.is-exploded .sn-piece-float {
+  animation: sn-float 3.4s ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
 }
 
-.sn-logo.is-exploded .sn-letter > span.is-hit {
+.sn-logo.is-exploded .sn-piece-float.is-hit {
   animation: sn-hit 0.3s ease;
 }
 
-.sn-logo.is-assembling .sn-letter {
-  transition-duration: 0.4s;
-  transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-}
-
 @keyframes sn-float {
-  50% { translate: 0 -10px; }
+  50% { transform: translate(0, -8px) rotate(3deg); }
 }
 
 @keyframes sn-hit {
-  40% { scale: 1.35; }
+  40% { transform: scale(1.25); }
 }
 
 .sn-spark {
@@ -1880,14 +1901,13 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sn-letter,
-  .sn-logo.is-assembling .sn-letter {
+  .sn-piece,
+  .sn-piece.is-returning {
     transition-duration: 0s;
   }
 
-  .sn-logo.is-shaking .sn-logo-word,
-  .sn-logo.is-shaking .sn-logo-notes,
-  .sn-logo.is-exploded .sn-letter > span {
+  .sn-g-body.is-hop,
+  .sn-logo.is-exploded .sn-piece-float {
     animation: none;
   }
 }
