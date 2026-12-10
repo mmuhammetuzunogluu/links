@@ -10,6 +10,7 @@
    7. Etkileşim: üzerine gelme, klavye odağı, basma
    8. Sayfa geçişi
    9. Yardımcılar
+  10. Superstarn Notes sayfası (uygulama tanıtımı: tema renkleri, 3 boyutlu logo, ekran görüntüleri)
    ========================================================================== */
 
 
@@ -1105,4 +1106,788 @@ img {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+
+/* 10. Superstarn Notes sayfası (superstarn-notes.html)
+   --------------------------------------------------------------------------
+   Uygulamanın kendi uzayı. <body data-notes-theme="..."> seçili temayı söyler;
+   renkler buradaki değişkenlerden gelir, arka planı backgrounds.js çizer.
+   ========================================================================== */
+
+/* Tema renkleri. ink: arka planın üstündeki yazı, panel: kartların zemini, accent: seçili
+   düğmeler, logo / logo-depth: "Superstarn Notes" yazısının yüzü ve 3 boyutlu gölgesi. */
+.theme-notes {
+  --page-background: linear-gradient(#0b2049, #0c2961);
+  --sn-ink: #ffffff;
+  --sn-ink-soft: rgb(255 255 255 / 0.82);
+  --sn-panel: rgb(6 10 28 / 0.5);
+  --sn-panel-ink: #ffffff;
+  --sn-line: rgb(255 255 255 / 0.14);
+  --sn-hover: rgb(255 255 255 / 0.08);
+  --sn-accent: #5ac8fa;
+  --sn-on-accent: #06142e;
+  --sn-logo: #7fd6f7;
+  --sn-logo-depth: #0a2452;
+  --sn-circle: rgb(8 14 36 / 0.6);   /* girişteki üç dairenin içi */
+  --sn-circle-ink: #ffffff;
+  --color-accent: var(--sn-accent);
+}
+
+.theme-notes[data-notes-theme="siyah"] {
+  --page-background: #000000;
+  --sn-accent: #e5e7eb;
+  --sn-logo: #f4f5f7;
+  --sn-logo-depth: #464a52;
+}
+
+.theme-notes[data-notes-theme="gri"] {
+  --page-background: linear-gradient(#393d46, #17191e);
+  --sn-accent: #cbd5e1;
+  --sn-logo: #f4f5f7;
+  --sn-logo-depth: #0d0d10;
+}
+
+.theme-notes[data-notes-theme="beyaz"] {
+  --page-background: linear-gradient(#f2f3f8, #e7eaf0);
+  --sn-ink: #1b2030;
+  --sn-ink-soft: rgb(27 32 48 / 0.78);
+  --sn-panel: rgb(255 255 255 / 0.62);
+  --sn-panel-ink: #1b2030;
+  --sn-line: rgb(20 30 60 / 0.12);
+  --sn-hover: rgb(20 30 60 / 0.06);
+  --sn-accent: #4b5bdc;
+  --sn-on-accent: #ffffff;
+  --sn-logo: #4b5bdc;
+  --sn-logo-depth: #1e2344;
+  --sn-circle: rgb(255 255 255 / 0.6);
+  --sn-circle-ink: #1b2030;
+}
+
+.theme-notes[data-notes-theme="mor"] {
+  --page-background: linear-gradient(#171634, #15102b);
+  --sn-accent: #a78bfa;
+  --sn-on-accent: #160b33;
+  --sn-logo: #f4f5f7;
+  --sn-logo-depth: #2b1b52;
+}
+
+.theme-notes[data-notes-theme="pembe"] {
+  --page-background: linear-gradient(#4b1539, #711b50);
+  --sn-panel: rgb(40 6 28 / 0.5);
+  --sn-accent: #ff9fcf;
+  --sn-on-accent: #3d0b2a;
+  --sn-logo: #ff9fcf;
+  --sn-logo-depth: #4d1035;
+}
+
+.theme-notes[data-notes-theme="toz-pembe"] {
+  --page-background: linear-gradient(#fcc3de, #f59fc7);
+  --sn-ink: #4a0b26;
+  --sn-ink-soft: rgb(74 11 38 / 0.8);
+  --sn-panel: rgb(255 255 255 / 0.55);
+  --sn-panel-ink: #4a0b26;
+  --sn-line: rgb(120 20 70 / 0.14);
+  --sn-hover: rgb(120 20 70 / 0.07);
+  --sn-accent: #c2185b;
+  --sn-on-accent: #ffffff;
+  --sn-logo: #c2185b;
+  --sn-logo-depth: #4a0b26;
+  --sn-circle: rgb(255 255 255 / 0.55);
+  --sn-circle-ink: #4a0b26;
+}
+
+.theme-notes[data-notes-theme="yesil"] {
+  --page-background: linear-gradient(#0c2514, #0e321f);
+  --sn-panel: rgb(4 20 10 / 0.5);
+  --sn-accent: #9fe69c;
+  --sn-on-accent: #0b2414;
+  --sn-logo: #9fe69c;
+  --sn-logo-depth: #0d2a17;
+}
+
+.theme-notes[data-notes-theme="vip"] {
+  --page-background: #000000;
+  --sn-panel: rgb(20 14 0 / 0.55);
+  --sn-accent: #ffad00;
+  --sn-on-accent: #241800;
+  --sn-logo: #ffad00;
+  --sn-logo-depth: #382600;
+}
+
+.theme-notes[data-notes-theme="yok"] {
+  --page-background: #16181d;
+  --sn-panel: rgb(255 255 255 / 0.05);
+  --sn-accent: #9aa4b2;
+  --sn-on-accent: #111318;
+  --sn-logo: #f4f5f7;
+  --sn-logo-depth: #3a3f4a;
+}
+
+.theme-notes {
+  color: var(--sn-ink);
+  transition: color 0.6s var(--easing);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.theme-notes) {
+    scroll-behavior: smooth;
+  }
+}
+
+.logo-superstar-notes,
+.logo-the-collector {
+  border-radius: 50%;
+}
+
+.sn-page {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 110px 20px 90px;
+}
+
+@media (max-width: 620px) {
+  .sn-page {
+    padding: 128px 14px 70px;
+  }
+}
+
+/* --- giriş: uygulamanın ana menüsü gibi --- */
+.sn-hero {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.sn-icon {
+  width: 104px;
+  height: 104px;
+  object-fit: cover;
+  box-shadow: 0 0 28px var(--logo-glow);
+}
+
+/* "Superstarn Notes": kalın, 3 boyutlu yazı; küçük "Notes" sağ üstte */
+.sn-logo {
+  position: relative;
+  z-index: 5;
+  direction: ltr; /* uygulamanın adı her dilde soldan sağa (Arapça, Urduca dahil) */
+  margin: 18px 0 4px;
+  font-family: var(--brand-font);
+  font-size: clamp(3rem, 10vw, 6.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--sn-logo);
+  text-shadow:
+    0 1px 0 var(--sn-logo-depth),
+    0 2px 0 var(--sn-logo-depth),
+    0 3px 0 var(--sn-logo-depth),
+    0 4px 0 var(--sn-logo-depth),
+    0 5px 0 var(--sn-logo-depth),
+    0 6px 0 var(--sn-logo-depth),
+    0 7px 0 var(--sn-logo-depth),
+    0 14px 26px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.6s var(--easing);
+}
+
+.sn-logo-word {
+  display: inline-block;
+}
+
+.sn-logo-notes {
+  position: absolute;
+  top: -0.36em;
+  right: -0.06em;
+  font-size: 0.42em;
+  transform: rotate(-4deg);
+}
+
+.sn-letter {
+  display: inline-block;
+  transition: transform 0.9s cubic-bezier(0.15, 0.9, 0.3, 1);
+}
+
+.sn-letter > span {
+  display: inline-block;
+}
+
+/* her tıklamada biraz daha sallanır (7. tıklamada patlar) */
+.sn-logo.is-shaking .sn-logo-word,
+.sn-logo.is-shaking .sn-logo-notes {
+  animation: sn-shake 0.35s ease;
+}
+
+@keyframes sn-shake {
+  25% { translate: calc(var(--shake, 1) * -1.2px) 0; rotate: calc(var(--shake, 1) * -0.4deg); }
+  75% { translate: calc(var(--shake, 1) * 1.2px) 0; rotate: calc(var(--shake, 1) * 0.4deg); }
+}
+
+/* patladıktan sonra parçalar ekranda ağır ağır süzülür; tıklanan parça zıplar */
+.sn-logo.is-exploded .sn-letter > span {
+  animation: sn-float 3s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+.sn-logo.is-exploded .sn-letter > span.is-hit {
+  animation: sn-hit 0.3s ease;
+}
+
+.sn-logo.is-assembling .sn-letter {
+  transition-duration: 0.4s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+@keyframes sn-float {
+  50% { translate: 0 -10px; }
+}
+
+@keyframes sn-hit {
+  40% { scale: 1.35; }
+}
+
+.sn-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  background: var(--sn-logo);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  pointer-events: none;
+  animation: sn-spark 0.9s ease-out forwards;
+}
+
+@keyframes sn-spark {
+  to {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    rotate: 140deg;
+  }
+}
+
+/* Yazıların yüksekliği her dilde aynı (masaüstünde 1 + 2 satır, telefonda 2 + 4 satır):
+   dil değişince alttaki daireler yerinden oynamasın. */
+.sn-tagline {
+  min-height: 1.3em;
+  margin: 0;
+  font-family: var(--brand-font);
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  line-height: 1.3;
+  color: var(--sn-ink);
+}
+
+.sn-intro {
+  min-height: 3.2em;
+  max-width: 58ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--sn-ink-soft);
+}
+
+@media (max-width: 620px) {
+  .sn-tagline {
+    min-height: 2.6em;
+  }
+
+  .sn-intro {
+    min-height: 6.4em;
+  }
+}
+
+/* uygulamadaki üç daire: Planlayıcı, Notlar, Temalar */
+.sn-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 26px;
+  direction: ltr; /* daireler her dilde aynı sırada */
+}
+
+[dir="rtl"] .sn-menu-item span {
+  direction: rtl;
+}
+
+.sn-menu-item {
+  --ring: #3b82f6;
+  --icon: #5aa9ff;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: 132px;
+  height: 132px;
+  padding: 10px;
+  font-size: 1rem;
+  color: var(--sn-circle-ink);
+  text-decoration: none;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--ring) 32%, transparent), var(--sn-circle) 70%);
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    scale var(--duration) var(--easing),
+    box-shadow var(--duration) var(--easing);
+}
+
+.sn-menu-item--notes {
+  --ring: #2dd4bf;
+  --icon: #2dd4bf;
+}
+
+.sn-menu-item--themes {
+  --ring: #cbd5e1;
+  --icon: #cbd5e1;
+}
+
+.sn-menu-item svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--icon);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sn-menu-item--themes svg {
+  stroke: none;
+}
+
+/* --- bölümler --- */
+.sn-section {
+  margin-top: 110px;
+  scroll-margin-top: 90px;
+}
+
+.sn-title {
+  margin: 0 0 12px;
+  font-family: var(--brand-font);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  text-align: center;
+  color: var(--sn-ink);
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.25);
+}
+
+.sn-text {
+  max-width: 68ch;
+  margin: 0 auto 30px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  text-align: center;
+  color: var(--sn-ink-soft);
+}
+
+/* ekran görüntüsü: pencere gibi çerçeve; numaralar resmin üstünde */
+.sn-shot {
+  margin: 0;
+}
+
+.sn-frame {
+  position: relative;
+  border: 1px solid var(--sn-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+
+.sn-frame img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  cursor: zoom-in;
+  transition: opacity 0.3s var(--easing);
+}
+
+.sn-frame img.is-loading {
+  opacity: 0.4;
+}
+
+.sn-hs,
+.sn-legend li::before {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-family: var(--brand-font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1a1300;
+  background: #ffcf3f;
+  border-radius: 50%;
+}
+
+.sn-hs {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  margin: -13px 0 0 -13px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+  transition:
+    scale 0.2s var(--easing),
+    box-shadow 0.2s var(--easing);
+}
+
+.sn-hs.is-active {
+  scale: 1.35;
+  box-shadow: 0 0 0 6px rgb(255 207 63 / 0.35), 0 2px 10px rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 640px) {
+  .sn-hs {
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    font-size: 0.58rem;
+    border-width: 1.5px;
+  }
+}
+
+.sn-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px 18px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sn-legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--sn-ink-soft);
+  border-radius: 10px;
+  outline: none;
+  transition: background-color 0.2s var(--easing);
+}
+
+.sn-legend li::before {
+  content: attr(data-hs);
+  flex: none;
+  width: 24px;
+  height: 24px;
+  font-size: 0.7rem;
+}
+
+.sn-legend li.is-active {
+  color: var(--sn-ink);
+  background-color: var(--sn-hover);
+}
+
+.sn-legend li:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--sn-accent);
+}
+
+/* küçük ekran görüntüleri: üçlü (dar ekranda alt alta) */
+.sn-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.sn-gallery--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .sn-gallery,
+  .sn-gallery--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sn-gallery figure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+/* resim kutuya her zaman sığar (uzun ya da geniş olsun), ortada durur */
+.sn-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-line);
+  border-radius: 14px;
+}
+
+.sn-thumb img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+
+.sn-gallery figcaption {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--sn-ink-soft);
+}
+
+/* --- temalar: uygulamadaki gibi yuvarlak tema seçenekleri --- */
+.sn-themes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 6px;
+  direction: ltr;
+}
+
+.sn-theme {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 9px;
+  width: 98px;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--sn-ink-soft);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sn-theme-name {
+  min-height: 2.6em;
+}
+
+.sn-theme-dot {
+  --dot-star: #ffffff;
+  --dot-sky: linear-gradient(#0b2049, #0c2961);
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 32%, var(--dot-star) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 66% 22%, var(--dot-star) 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 76% 62%, var(--dot-star) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 40% 74%, var(--dot-star) 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 54% 46%, var(--dot-star) 0 0.6px, transparent 1.1px),
+    var(--dot-sky);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 6px 16px rgb(0 0 0 / 0.35);
+  transition: transform var(--duration) var(--easing);
+}
+
+.sn-theme[data-theme="siyah"] .sn-theme-dot { --dot-sky: #000000; }
+.sn-theme[data-theme="gri"] .sn-theme-dot { --dot-sky: linear-gradient(#4a4f59, #1c1e24); }
+.sn-theme[data-theme="beyaz"] .sn-theme-dot { --dot-star: #1b2030; --dot-sky: linear-gradient(#ffffff, #e5e8ef); }
+.sn-theme[data-theme="mor"] .sn-theme-dot { --dot-sky: linear-gradient(#1d1a42, #14102a); }
+.sn-theme[data-theme="pembe"] .sn-theme-dot { --dot-sky: linear-gradient(#5a1844, #7a1e57); }
+.sn-theme[data-theme="toz-pembe"] .sn-theme-dot { --dot-star: #a0144f; --dot-sky: linear-gradient(#ffd3e7, #f6a3ca); }
+.sn-theme[data-theme="yesil"] .sn-theme-dot { --dot-star: #e6ff9a; --dot-sky: linear-gradient(#0d2b17, #0f3a22); }
+.sn-theme[data-theme="vip"] .sn-theme-dot { --dot-star: #3a2600; --dot-sky: linear-gradient(#ffbe2e, #ffa600); }
+.sn-theme[data-theme="yok"] .sn-theme-dot {
+  --dot-star: transparent;
+  --dot-sky: linear-gradient(135deg, transparent 47%, rgb(255 255 255 / 0.55) 48% 52%, transparent 53%), #2a2d33;
+}
+
+/* seçili tema: uygulamadaki gibi etrafında bir halka */
+.sn-theme[aria-pressed="true"] {
+  color: var(--sn-ink);
+}
+
+.sn-theme[aria-pressed="true"] .sn-theme-dot {
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.25), 0 0 0 5px var(--sn-ink), 0 6px 16px rgb(0 0 0 / 0.35);
+}
+
+.sn-views {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 26px 0 18px;
+}
+
+.sn-view {
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--sn-panel-ink);
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-line);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color var(--duration) var(--easing),
+    color var(--duration) var(--easing);
+}
+
+.sn-view[aria-pressed="true"] {
+  color: var(--sn-on-accent);
+  background: var(--sn-accent);
+  border-color: transparent;
+}
+
+/* --- ayarlar: kartlar --- */
+.sn-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.sn-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 10px;
+  padding: 20px;
+  color: var(--sn-panel-ink);
+  background: var(--sn-panel);
+  border: 1px solid var(--sn-line);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.sn-card h3 {
+  margin: 0;
+  font-family: var(--brand-font);
+  font-size: 1.2rem;
+}
+
+.sn-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.sn-card img {
+  align-self: center;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+
+/* --- gizli sürpriz --- */
+.sn-egg {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 30px 26px 6px;
+  background: var(--sn-panel);
+  border: 1px dashed var(--sn-accent);
+  border-radius: 20px;
+}
+
+.sn-egg .sn-text {
+  margin-bottom: 24px;
+}
+
+/* --- büyütülmüş ekran görüntüsü --- */
+.sn-lightbox {
+  width: min(96vw, 1600px);
+  max-width: none;
+  max-height: 94vh;
+  padding: 0;
+  overflow: visible;
+  color: #ffffff;
+  background: transparent;
+  border: 0;
+}
+
+.sn-lightbox::backdrop {
+  background: rgb(4 6 16 / 0.82);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sn-lightbox img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 86vh;
+  margin: 0 auto;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
+}
+
+.sn-lightbox-caption {
+  margin: 12px auto 0;
+  max-width: 70ch;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.sn-lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: #ffffff;
+  background: rgb(0 0 0 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sn-lightbox-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) {
+  .sn-menu-item:hover {
+    scale: var(--hover-scale);
+    box-shadow: 0 0 26px color-mix(in srgb, var(--ring) 55%, transparent);
+  }
+
+  .sn-theme:hover .sn-theme-dot {
+    transform: translateY(-3px);
+  }
+
+  .sn-view:not([aria-pressed="true"]):hover {
+    background-color: var(--sn-hover);
+  }
+}
+
+.sn-menu-item:focus-visible,
+.sn-theme:focus-visible,
+.sn-view:focus-visible,
+.sn-lightbox-close:focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-letter,
+  .sn-logo.is-assembling .sn-letter {
+    transition-duration: 0s;
+  }
+
+  .sn-logo.is-shaking .sn-logo-word,
+  .sn-logo.is-shaking .sn-logo-notes,
+  .sn-logo.is-exploded .sn-letter > span {
+    animation: none;
+  }
 }

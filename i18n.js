@@ -185,6 +185,18 @@
       ur: 'دیگر زبانیں',
     },
 
+    // uygulama sayfaları
+    appPageTitle: { // sekmede görünen başlık
+      tr: '{name} | Uygulama', en: '{name} | App', ar: '{name} | التطبيق', zh: '{name} | 应用', ko: '{name} | 앱',
+      ja: '{name} | アプリ', hi: '{name} | ऐप', fr: '{name} | Application', es: '{name} | Aplicación', it: '{name} | App',
+      bn: '{name} | অ্যাপ', ru: '{name} | Приложение', pt: '{name} | Aplicativo', id: '{name} | Aplikasi', de: '{name} | App',
+      ur: '{name} | ایپ',
+    },
+    close: {
+      tr: 'Kapat', en: 'Close', ar: 'إغلاق', zh: '关闭', ko: '닫기', ja: '閉じる', hi: 'बंद करें', fr: 'Fermer', es: 'Cerrar',
+      it: 'Chiudi', bn: 'বন্ধ করুন', ru: 'Закрыть', pt: 'Fechar', id: 'Tutup', de: 'Schließen', ur: 'بند کریں',
+    },
+
     // kanal sayfaları
     channelTitle: { // sekmede görünen başlık
       tr: '{name} | Sosyal Medya', en: '{name} | Social Media', ar: '{name} | وسائل التواصل الاجتماعي',
@@ -236,6 +248,11 @@
       es: '{n} %', it: '{n}%', bn: '{n}%', ru: '{n} %', pt: '{n}%', id: '{n}%', de: '{n} %', ur: '{n}%',
     },
   };
+
+
+  // Bir sayfanın kendine ait çevirileri ayrı bir dosyada olabilir (ör. superstarn-notes-texts.js);
+  // o dosya bu dosyadan önce yüklenir ve window.siteExtraTexts'e yazar.
+  Object.assign(TEXTS, window.siteExtraTexts || {});
 
 
   /* ------------------------------------------------------------ çeviri */

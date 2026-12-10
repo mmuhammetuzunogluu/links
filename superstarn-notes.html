@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması -->
+  <title data-i18n="appPageTitle" data-name="Superstarn Notes">Superstarn Notes | Uygulama</title>
+  <meta name="description" content="Superstarn Notes: haftalık planlayıcı ve not defteri bir arada. Dokuz uzay teması, yumuşak sesler, alarm ve 16 dil.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Superstarn Notes | Uygulama">
+  <meta property="og:description" content="Superstarn Notes: haftalık planlayıcı ve not defteri bir arada. Dokuz uzay teması, yumuşak sesler, alarm ve 16 dil.">
+
+  <meta name="theme-color" content="#0b2049">
+  <link rel="icon" href="assets/logos/superstar-notes-icon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="superstarn-notes-texts.js" defer blocking="render"></script>
+  <script src="i18n.js" defer blocking="render"></script>
+  <script src="script.js" defer></script>
+  <script src="superstarn-notes.js" defer></script>
+  <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
+</head>
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik; data-notes-theme = sayfa ilk açıldığında seçili tema -->
+<body class="theme-notes" data-notes-theme="mavi" data-music="assets/audio/ana-menu.mp3">
+  <!-- Arka plan: uygulamanın uzayı; seçilen temaya göre renk değiştirir (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="notes" aria-hidden="true"></canvas>
+
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve Geri düğmesi (uygulamalar listesine döner) -->
+  <div class="top-bar">
+    <a class="back-link" href="index.html#uygulamalar">
+      <img src="assets/icons/arrow-left.svg" alt="">
+      <span data-i18n="back">Geri</span>
+    </a>
+  </div>
+
+  <!-- Sağ üst köşe: dil seçici (i18n.js doldurur) -->
+  <nav class="lang" aria-label="Dil" data-i18n-attr="aria-label:language" data-lang-picker></nav>
+
+  <!-- Üstte ortada iletişim (ana menüdekiyle aynı) -->
+  <nav class="contact" aria-label="İletişim" data-i18n-attr="aria-label:contact">
+    <div class="contact-icons">
+      <a class="contact-link" href="https://www.linkedin.com/in/muhammet-uzuno%C4%9Flu-36b945380/" title="LinkedIn">
+        <img src="assets/icons/linkedin-color.svg" alt="LinkedIn">
+      </a>
+      <a class="contact-link" href="https://www.instagram.com/mmuhammetuzunogluu" title="Instagram">
+        <img src="assets/icons/instagram-color.svg" alt="Instagram">
+      </a>
+      <a class="contact-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=mmuhammetuzunogluu@gmail.com" title="mmuhammetuzunogluu@gmail.com">
+        <img src="assets/icons/gmail-color.svg" alt="E-posta: mmuhammetuzunogluu@gmail.com" data-i18n-attr="alt:emailAlt" data-name="mmuhammetuzunogluu@gmail.com">
+      </a>
+    </div>
+  </nav>
+
+  <main class="sn-page">
+
+    <!-- ================================================================
+         GİRİŞ: uygulamanın ana menüsü gibi. Yazıya 7 kez tıklanınca patlar,
+         parçalarına 7 kez tıklanınca geri toplanır (superstarn-notes.js).
+         ================================================================ -->
+    <header class="sn-hero">
+      <img class="sn-icon logo-superstar-notes" src="assets/logos/superstar-notes.webp" alt="Superstarn Notes logosu" data-i18n-attr="alt:logoAlt" data-name="Superstarn Notes" width="104" height="104">
+      <h1 class="sn-logo" aria-label="Superstarn Notes" data-sn-logo>
+        <span class="sn-logo-word" aria-hidden="true">Superstarn</span><span class="sn-logo-notes" aria-hidden="true">Notes</span>
+      </h1>
+      <p class="sn-tagline" data-i18n="snTagline">Haftanı planla, notlarını düzenle.</p>
+      <p class="sn-intro" data-i18n="snIntro">İster haftalık planlayıcı, ister not defteri olarak kullan. Dokuz uzay teması, yumuşak ses efektleri, alarm ve 16 dil.</p>
+      <nav class="sn-menu" aria-label="Bölümler" data-i18n-attr="aria-label:sections">
+        <a class="sn-menu-item sn-menu-item--planner" href="#planlayici">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg>
+          <span data-i18n="snPlanner">Planlayıcı</span>
+        </a>
+        <a class="sn-menu-item sn-menu-item--notes" href="#notlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4H7a2.5 2.5 0 0 0-2.5 2.5v12A2.5 2.5 0 0 0 7 21h9.5a2.5 2.5 0 0 0 2.5-2.5V11"/><path d="M4.5 9h2M4.5 13h2M4.5 17h2"/><path d="M18.5 3.5a1.8 1.8 0 0 1 2.5 2.5L14 13l-3.2.8.8-3.2z"/></svg>
+          <span data-i18n="snNotes">Notlar</span>
+        </a>
+        <a class="sn-menu-item sn-menu-item--themes" href="#temalar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="#a78bfa"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="#f472b6"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="#2dd4bf"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="#fbbf24"/></svg>
+          <span data-i18n="snThemes">Temalar</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- ================================================================
+         PLANLAYICI
+         Ekran görüntüsündeki numaralar: style="--x: ...%; --y: ...%" resmin
+         neresinde durduklarını gösterir; altındaki listede aynı numaralar.
+         ================================================================ -->
+    <section class="sn-section" id="planlayici" aria-labelledby="planlayici-title">
+      <h2 class="sn-title" id="planlayici-title" data-i18n="snPlanner">Planlayıcı</h2>
+      <p class="sn-text" data-i18n="snPlannerText">Bu haftayı ya da ileriki haftaları gün gün planla. Görevleri saatli ya da saatsiz ekle, bitirdikçe işaretle.</p>
+      <figure class="sn-shot">
+        <div class="sn-frame">
+          <img src="assets/apps/superstarn-notes/planner.webp" alt="Planlayıcı" data-i18n-attr="alt:snPlanner, title:snZoom" width="1600" height="867">
+          <span class="sn-hs" data-hs="1" style="--x: 20.6%; --y: 8.3%">1</span>
+          <span class="sn-hs" data-hs="2" style="--x: 44.2%; --y: 6%">2</span>
+          <span class="sn-hs" data-hs="3" style="--x: 81.9%; --y: 4.2%">3</span>
+          <span class="sn-hs" data-hs="4" style="--x: 85.4%; --y: 4.2%">4</span>
+          <span class="sn-hs" data-hs="5" style="--x: 92.3%; --y: 4.2%">5</span>
+          <span class="sn-hs" data-hs="6" style="--x: 31.6%; --y: 11.4%">6</span>
+          <span class="sn-hs" data-hs="7" style="--x: 37%; --y: 66.4%">7</span>
+          <span class="sn-hs" data-hs="8" style="--x: 11%; --y: 34%">8</span>
+          <span class="sn-hs" data-hs="9" style="--x: 48.6%; --y: 22.3%">9</span>
+          <span class="sn-hs" data-hs="10" style="--x: 95.6%; --y: 14.4%">10</span>
+        </div>
+      </figure>
+      <ol class="sn-legend">
+        <li data-hs="1"><span data-i18n="snHsProgress">İlerleme çubuğu: haftanın görevlerinden kaçının bittiğini gösterir.</span></li>
+        <li data-hs="2"><span data-i18n="snHsWeek">Tarih: baktığın hafta ve haftanın numarası.</span></li>
+        <li data-hs="3"><span data-i18n="snHsAlarm">Alarm: tek dokunuşla aç ya da kapat.</span></li>
+        <li data-hs="4"><span data-i18n="snHsSettings">Ayarlar: tema, sesler, alarm ve planlayıcı deneyimi.</span></li>
+        <li data-hs="5"><span data-i18n="snHsCalendar">Takvim: istediğin haftaya geç.</span></li>
+        <li data-hs="6"><span data-i18n="snHsToday">Bugün: içinde bulunduğun gün özel olarak işaretlenir.</span></li>
+        <li data-hs="7"><span data-i18n="snHsNow">Şu an: hangi saat aralığında olduğun çizgiyle görünür.</span></li>
+        <li data-hs="8"><span data-i18n="snHsDone">Görevleri biten günler koyulaşır, biten görevlerin üstü çizilir.</span></li>
+        <li data-hs="9"><span data-i18n="snHsOpen">Bekleyen görevler temanın renginde durur (Mavi Uzay’da turkuaz).</span></li>
+        <li data-hs="10"><span data-i18n="snHsSpecial">Özel: hafta boyunca yapacağın işler. Her temada kırmızı.</span></li>
+      </ol>
+      <div class="sn-gallery">
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/calendar.webp" alt="" data-i18n-attr="alt:snCapCalendar, title:snZoom" width="480" height="440" loading="lazy"></div>
+          <figcaption data-i18n="snCapCalendar">Takvimden istediğin haftayı seç.</figcaption>
+        </figure>
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/planner-all-done.webp" alt="" data-i18n-attr="alt:snCapAllDone, title:snZoom" width="1600" height="867" loading="lazy"></div>
+          <figcaption data-i18n="snCapAllDone">Bütün görevleri bitmiş bir hafta.</figcaption>
+        </figure>
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/planner-all-open.webp" alt="" data-i18n-attr="alt:snCapAllOpen, title:snZoom" width="1600" height="867" loading="lazy"></div>
+          <figcaption data-i18n="snCapAllOpen">Gelecek haftanın taslağı: bütün görevler açık.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ESTETİK YA DA SADE PLANLAYICI
+         ================================================================ -->
+    <section class="sn-section" id="deneyim" aria-labelledby="deneyim-title">
+      <h2 class="sn-title" id="deneyim-title" data-i18n="snExpTitle">İster estetik, ister sade</h2>
+      <p class="sn-text" data-i18n="snExpText">Estetik planlayıcı bütün haftayı yan yana gösterir; sade planlayıcı günleri tek tek, sakin bir liste olarak. Ayarlardan istediğin an değiştir.</p>
+      <div class="sn-gallery">
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/settings-experience.webp" alt="" data-i18n-attr="alt:snCapExperience, title:snZoom" width="649" height="276" loading="lazy"></div>
+          <figcaption data-i18n="snCapExperience">Ayarlar › Planlayıcı Deneyimi</figcaption>
+        </figure>
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/simple-done.webp" alt="" data-i18n-attr="alt:snCapSimpleDone, title:snZoom" width="1600" height="867" loading="lazy"></div>
+          <figcaption data-i18n="snCapSimpleDone">Sade planlayıcı: biten görevler altta toplanır.</figcaption>
+        </figure>
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/simple-open.webp" alt="" data-i18n-attr="alt:snCapSimpleOpen, title:snZoom" width="1600" height="867" loading="lazy"></div>
+          <figcaption data-i18n="snCapSimpleOpen">Sade planlayıcı, bekleyen görevlerle.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         NOTLAR
+         ================================================================ -->
+    <section class="sn-section" id="notlar" aria-labelledby="notlar-title">
+      <h2 class="sn-title" id="notlar-title" data-i18n="snNotes">Notlar</h2>
+      <p class="sn-text" data-i18n="snNotesText">Notlarını kategorilere ayır, istediğini sabitle. Yazının boyutunu, rengini ve yazı tipini seç; fotoğraf ekle ya da işaretlenebilir bir yapılacaklar listesi yap.</p>
+      <figure class="sn-shot">
+        <div class="sn-frame">
+          <img src="assets/apps/superstarn-notes/notes.webp" alt="Notlar" data-i18n-attr="alt:snNotes, title:snZoom" width="1600" height="867" loading="lazy">
+          <span class="sn-hs" data-hs="1" style="--x: 10.9%; --y: 13.4%">1</span>
+          <span class="sn-hs" data-hs="2" style="--x: 7.8%; --y: 20.6%">2</span>
+          <span class="sn-hs" data-hs="3" style="--x: 9.6%; --y: 95%">3</span>
+          <span class="sn-hs" data-hs="4" style="--x: 25.6%; --y: 16%">4</span>
+          <span class="sn-hs" data-hs="5" style="--x: 46.5%; --y: 18.6%">5</span>
+          <span class="sn-hs" data-hs="6" style="--x: 62%; --y: 18.6%">6</span>
+          <span class="sn-hs" data-hs="7" style="--x: 83.4%; --y: 18.6%">7</span>
+          <span class="sn-hs" data-hs="8" style="--x: 87.2%; --y: 8.2%">8</span>
+        </div>
+      </figure>
+      <ol class="sn-legend">
+        <li data-hs="1"><span data-i18n="snHsAllNotes">Tüm notlar ve sabitlenen notlar.</span></li>
+        <li data-hs="2"><span data-i18n="snHsCategories">Kategoriler: yeni kategori oluştur, notlarını istediğin kategoride topla.</span></li>
+        <li data-hs="3"><span data-i18n="snHsTrash">Çöp kutusu: silinen notlar burada bekler.</span></li>
+        <li data-hs="4"><span data-i18n="snHsNewNote">Yeni not oluştur, notlarının içinde ara.</span></li>
+        <li data-hs="5"><span data-i18n="snHsFormat">Yazı tipi, boyut, renk, vurgu; kalın, italik, altı ve üstü çizili.</span></li>
+        <li data-hs="6"><span data-i18n="snHsLists">Madde işaretli, numaralı ve işaretlenebilir listeler; fotoğraf ve daha fazlası.</span></li>
+        <li data-hs="7"><span data-i18n="snHsKeySound">Klavye sesi yumuşaktır; istersen buradan kapat.</span></li>
+        <li data-hs="8"><span data-i18n="snHsNoteActions">Notu sabitle, indir, sil ya da ayarları aç.</span></li>
+      </ol>
+      <div class="sn-gallery sn-gallery--two">
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/notes-trash.webp" alt="" data-i18n-attr="alt:snCapTrash, title:snZoom" width="1600" height="867" loading="lazy"></div>
+          <figcaption data-i18n="snCapTrash">Çöp kutusu: yanlışlıkla silineni geri getir ya da tamamen sil.</figcaption>
+        </figure>
+        <figure>
+          <div class="sn-thumb"><img src="assets/apps/superstarn-notes/notes-export.webp" alt="" data-i18n-attr="alt:snCapExport, title:snZoom" width="363" height="218" loading="lazy"></div>
+          <figcaption data-i18n="snCapExport">Notunu dört biçimde indir: TXT, Markdown, HTML, RTF.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TEMALAR: bir tema seçilince sayfanın arka planı ve renkleri de değişir,
+         altta o temanın ekran görüntüleri gösterilir (superstarn-notes.js).
+         Resimler: assets/apps/superstarn-notes/theme-TEMA-GÖRÜNÜM.webp
+         ================================================================ -->
+    <section class="sn-section" id="temalar" aria-labelledby="temalar-title">
+      <h2 class="sn-title" id="temalar-title" data-i18n="snThemes">Temalar</h2>
+      <p class="sn-text" data-i18n="snThemesText">Dokuz uzay teması ya da temasız, düz gri görünüm. Bir tema seç: bu sayfa da o temaya bürünsün.</p>
+      <div class="sn-themes" role="group" aria-label="Tema seç" data-i18n-attr="aria-label:snThemePick">
+        <button class="sn-theme" type="button" data-theme="siyah" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeSiyah">Siyah Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="gri" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeGri">Gri Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="beyaz" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeBeyaz">Beyaz Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="mor" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeMor">Mor Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="pembe" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemePembe">Pembe Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="toz-pembe" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeTozPembe">Toz Pembe Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="mavi" aria-pressed="true"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeMavi">Mavi Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="yesil" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeYesil">Yeşil Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="vip" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeVip">VIP Uzay</span></button>
+        <button class="sn-theme" type="button" data-theme="yok" aria-pressed="false"><span class="sn-theme-dot"></span><span class="sn-theme-name" data-i18n="snThemeYok">Yok</span></button>
+      </div>
+      <div class="sn-views">
+        <button class="sn-view" type="button" data-view="menu" aria-pressed="true" data-i18n="mainMenu">Ana Menü</button>
+        <button class="sn-view" type="button" data-view="planner" aria-pressed="false" data-i18n="snPlanner">Planlayıcı</button>
+        <button class="sn-view" type="button" data-view="notes" aria-pressed="false" data-i18n="snNotes">Notlar</button>
+        <button class="sn-view" type="button" data-view="simple" aria-pressed="false" data-i18n="snTabSimple">Sade planlayıcı</button>
+      </div>
+      <figure class="sn-shot">
+        <div class="sn-frame">
+          <img src="assets/apps/superstarn-notes/theme-mavi-menu.webp" alt="" data-theme-shot data-i18n-attr="title:snZoom" width="1280" height="693" loading="lazy">
+        </div>
+      </figure>
+    </section>
+
+    <!-- ================================================================
+         AYARLAR
+         ================================================================ -->
+    <section class="sn-section" id="ayarlar" aria-labelledby="ayarlar-title">
+      <h2 class="sn-title" id="ayarlar-title" data-i18n="snSettingsTitle">Ayarlar</h2>
+      <p class="sn-text" data-i18n="snSettingsText">Ayarlar çarkından temayı, sesleri, alarmı ve planlayıcı deneyimini değiştir; notlar ve planlayıcı için ayrı ayrı.</p>
+      <div class="sn-cards">
+        <article class="sn-card">
+          <h3 data-i18n="snThemes">Temalar</h3>
+          <p data-i18n="snCapThemeSettings">Notlarda ve planlayıcıda tema, ayarlardan da değişir.</p>
+          <img src="assets/apps/superstarn-notes/settings-themes.webp" alt="" data-i18n-attr="alt:snCapThemeSettings, title:snZoom" width="657" height="531" loading="lazy">
+        </article>
+        <article class="sn-card">
+          <h3 data-i18n="snSoundsTitle">Sesler</h3>
+          <p data-i18n="snSoundsText">Her şeye yumuşak bir ses atanmış. Ses seviyesini ayarla, istemediğin sesleri tek tek kapat.</p>
+          <img src="assets/apps/superstarn-notes/settings-sounds.webp" alt="" data-i18n-attr="alt:snSoundsTitle, title:snZoom" width="652" height="537" loading="lazy">
+        </article>
+        <article class="sn-card">
+          <h3 data-i18n="snAlarmTitle">Alarm</h3>
+          <p data-i18n="snAlarmText">Görev bildirimleri başta kapalıdır. Açarsan, belirlediğin süre kala görevin hatırlatması karşına çıkar.</p>
+          <img src="assets/apps/superstarn-notes/settings-alarm.webp" alt="" data-i18n-attr="alt:snAlarmTitle, title:snZoom" width="648" height="213" loading="lazy">
+        </article>
+        <article class="sn-card">
+          <h3 data-i18n="snLangTitle">16 dil</h3>
+          <p data-i18n="snLangText">Uygulama da bu site gibi 16 dilde. Dilini sağ üstteki bayraktan seç.</p>
+          <img src="assets/apps/superstarn-notes/languages-more.webp" alt="" data-i18n-attr="alt:snLangTitle, title:snZoom" width="369" height="362" loading="lazy">
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         GİZLİ SÜRPRİZ
+         ================================================================ -->
+    <section class="sn-section sn-egg" aria-labelledby="surpriz-title">
+      <h2 class="sn-title" id="surpriz-title" data-i18n="snEggTitle">Gizli bir sürpriz</h2>
+      <p class="sn-text" data-i18n="snEggText">Ana menüde Superstarn Notes yazısına 7 kez tıkla: patlar! Parçalarına 7 kez tıkla: hızla toparlanır. Bu sayfanın en üstündeki yazıda da dene.</p>
+    </section>
+
+  </main>
+
+  <!-- Büyütülmüş ekran görüntüsü (bir resme tıklanınca açılır) -->
+  <dialog class="sn-lightbox" data-sn-lightbox>
+    <button class="sn-lightbox-close" type="button" aria-label="Kapat" data-i18n-attr="aria-label:close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <img alt="">
+    <p class="sn-lightbox-caption"></p>
+  </dialog>
+</body>
+</html>

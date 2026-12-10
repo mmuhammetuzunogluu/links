@@ -10,6 +10,9 @@ canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı
 saltanat-defteri.html        Saltanat Defteri sayfası (tarih arka planı: gün batımında eski bir şehir)
 cizerek-anlatiyorum.html     Çizerek Anlatıyorum sayfası (güneşli bir günde kasaba, yürüyen insanlar, çizimli uçurtmalar)
 the-framed-mysteries.html    The Framed Mysteries sayfası (gizem arka planı: delil panosu, katilin halkası, dedektif gölgeleri)
+superstarn-notes.html        Superstarn Notes uygulamasının tanıtım sayfası (uygulamanın uzayı, canlı tema seçici)
+superstarn-notes.js          O sayfanın etkileşimleri: temalar, numaralı işaretler, büyütme, logonun patlaması
+superstarn-notes-texts.js    O sayfanın 16 dildeki yazıları
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
 i18n.js                      Dil seçici (ana menüde sağ üst) ve 16 dildeki bütün çeviriler
 script.js                    Küçük ekstralar: yeni sekme, açılış animasyonu
@@ -20,6 +23,7 @@ assets/
 ├── audio/                   Sayfaların müzikleri (web için hazırlanmış kopyalar)
 ├── logos/                   Bölüm ve kanal logoları (.webp), sekme ikonları (-icon.png)
 ├── merge/                   Satisfying Merge arka planındaki 8 meyve (oyunun 1. haritasından)
+├── apps/superstarn-notes/   Superstarn Notes ekran görüntüleri (web için küçültülmüş; temaların her biri dahil)
 ├── pp/                      Kartlardaki yuvarlak profil fotoğrafları
 ├── icons/                   İkonlar: renkli platform logoları (-color.svg) ve beyaz ikonlar
 ├── flags/                   Dil seçicideki bayraklar (hangi dilin hangi bayrağı kullandığı i18n.js'te)
@@ -27,6 +31,7 @@ assets/
 └── favicon.svg              Ana menünün sekme ikonu
 fonts/                       Yazı tiplerinin orijinalleri (site bunları kullanmaz, GitHub'a yükleme)
 audios/                      Müziklerin orijinalleri (site bunları kullanmaz, GitHub'a yükleme)
+depo/                        Ekran görüntülerinin orijinalleri (39 MB; site kullanmaz, GitHub'a yükleme)
 ```
 
 ## Bilgisayarında açmak
@@ -47,7 +52,8 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Ana menüdeki üç daire | `index.html` → `ANA MENÜ` bölümü |
 | Üstte ortadaki iletişim ikonları (LinkedIn, Instagram, e-posta) | `index.html` → `İLETİŞİM` bölümü |
 | Kanal daireleri | `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` bölümü |
-| Uygulama daireleri (The Collector, Superstar Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Şimdilik tıklanınca bir yere gitmezler; uygulamanın sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
+| Uygulama daireleri (The Collector, Superstarn Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Superstarn Notes kendi sayfasını açar; The Collector şimdilik bir yere gitmez, sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
+| Superstarn Notes sayfası | Yazılar `superstarn-notes-texts.js` içinde (16 dil). Ekran görüntüleri `assets/apps/superstarn-notes/`. Resimlerin üstündeki numaraların yeri `superstarn-notes.html` içinde `style="--x: …%; --y: …%"` (soldan ve yukarıdan yüzde). Yeni bir ekran görüntüsü eklersen önce küçült: haber ver, ben hazırlayayım. |
 | "Henüz burada yer almıyor" yazısı | `index.html` → `GELİŞTİRDİĞİM OYUNLAR` bölümü |
 | Çeviriler ve diller | `i18n.js` → `TEXTS` listesi. Sayfaya yeni bir yazı eklersen ona `data-i18n="anahtar"` ver ve `TEXTS`'e 16 dildeki karşılığını yaz. Kanal (sosyal medya hesabı), uygulama, oyun ve kişi adları çevrilmez. Ana menüdeki üç dairenin adları her dilde iki satırdır: çeviride `\n` alt satıra geçilecek yeri gösterir. |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |
@@ -91,7 +97,7 @@ Yeni logoyu `assets/logos/` klasörüne aynı adla koy (`satisfying-merge.webp` 
 ## GitHub'da güncellemek
 
 1. github.com/mmuhammetuzunogluu/links → **Add file** → **Upload files**.
-2. Bu klasörün **içindekilerin hepsini** seç, `fonts` ve `audios` klasörlerini seçimden çıkar
+2. Bu klasörün **içindekilerin hepsini** seç, `fonts`, `audios` ve `depo` klasörlerini seçimden çıkar
    (Ctrl'ye basılı tutup tıkla), sonra sürükleyip bırak. Aynı isimli dosyalar yenileriyle değişir.
 3. **Commit changes**'e bas. Birkaç dakika sonra site güncellenir.
 4. Siteye bakarken **Ctrl+F5** ile yenile: tarayıcı sayfaları 10 dakika kadar hafızasında tutar.
@@ -108,6 +114,7 @@ Bilgisayarında sildiğin dosyalar GitHub'dan kendiliğinden silinmez. Silmek i�
 - Saltanat Defteri: https://mmuhammetuzunogluu.github.io/links/saltanat-defteri.html
 - Çizerek Anlatıyorum: https://mmuhammetuzunogluu.github.io/links/cizerek-anlatiyorum.html
 - The Framed Mysteries: https://mmuhammetuzunogluu.github.io/links/the-framed-mysteries.html
+- Superstarn Notes: https://mmuhammetuzunogluu.github.io/links/superstarn-notes.html
 
 Kanal sayfası adreslerini doğrudan o kanalın biyografisine koyabilirsin.
 

@@ -10,6 +10,7 @@
                (defter yaprakları; üstlerindeki resimler sayfa açılınca kalemle çizilir)
      mystery -> The Framed Mysteries: loş bir odada delil panosu, kırmızı ipler, sallanan lamba;
                katilin etrafına durmadan çizilen halka, gelip panoyu inceleyen dedektiflerin gölgeleri
+     notes  -> Superstarn Notes: uygulamanın uzay arka planı; renkleri sayfada seçilen temayı izler
    - Bu dosya olmasa da sayfalar çalışır (CSS düz bir renk geçişi gösterir).
    - Sekme arka plandayken durur; "hareketi azalt" açıksa sabit bir resim çizer.
    ========================================================================== */
@@ -3825,6 +3826,154 @@
   }
 
 
+  /* ======================================================== SUPERSTARN NOTES */
+
+  /* Superstarn Notes sayfası: uygulamanın kendi uzay arka planı. Koyu bir gökyüzü, yumuşak
+     bulutsular, irili ufaklı yıldızlar; parlak dört köşeli yıldızlar ağır ağır parıldar, ara
+     sıra bir yıldız kayar. Renkler, sayfada seçilen temayı izler (<body data-notes-theme="...">);
+     tema değişince yeni gökyüzü eskisinin üstüne yavaşça açılır. */
+  const NOTES_THEMES = {
+    // sky: yukarıdan aşağı renkler, glow: bulutsu rengi ve koyuluğu, star: yıldız rengi
+    siyah: { sky: ['#000000', '#000000'], glow: ['60, 60, 70', 0.06], star: '255, 255, 255' },
+    gri: { sky: ['#393d46', '#292c33', '#17191e'], glow: ['140, 146, 160', 0.08], star: '255, 255, 255' },
+    beyaz: { sky: ['#f2f3f8', '#eef0f5', '#e7eaf0'], glow: ['255, 255, 255', 0.5], star: '22, 26, 44' },
+    mor: { sky: ['#171634', '#15122e', '#15102b'], glow: ['110, 70, 200', 0.12], star: '255, 255, 255' },
+    pembe: { sky: ['#4b1539', '#5b1743', '#711b50'], glow: ['230, 80, 160', 0.12], star: '255, 235, 246' },
+    'toz-pembe': { sky: ['#fcc3de', '#f9b3d4', '#f59fc7'], glow: ['255, 255, 255', 0.3], star: '150, 20, 75' },
+    mavi: { sky: ['#0b2049', '#0c2353', '#0c2961'], glow: ['50, 110, 230', 0.14], star: '255, 255, 255' },
+    yesil: { sky: ['#0c2514', '#0d2a19', '#0e321f'], glow: ['60, 170, 90', 0.1], star: '230, 255, 170' },
+    vip: { sky: ['#000000', '#000000'], glow: ['255, 170, 0', 0.05], star: '255, 196, 60' },
+    yok: { sky: ['#16181d', '#16181d'], glow: null, star: null }, // temasız: düz gri, yıldız yok
+  };
+
+  function createNotes() {
+    let w = 0;
+    let h = 0;
+    let ratio = 1;
+    let themeId = '';
+    let sky = null;      // şu anki gökyüzü (bulutsular ve küçük yıldızlar dahil)
+    let oldSky = null;   // tema değişirken altta kalan eski gökyüzü
+    let fade = 1;        // 0 -> 1: yeni gökyüzü açılıyor
+    let sparkles = [];
+    let shot = null;
+    let nextShot = 6;
+
+    const wanted = () => (document.body.dataset.notesTheme in NOTES_THEMES ? document.body.dataset.notesTheme : 'mavi');
+
+    /** Değişmeyen gökyüzü: renk geçişi, bulutsular, binlerce küçük yıldız (her temada aynı yerlerde). */
+    function paintSky(id) {
+      const t = NOTES_THEMES[id];
+      return prerender(w, h, ratio, (c) => {
+        const g = c.createLinearGradient(0, 0, 0, h);
+        t.sky.forEach((color, i) => g.addColorStop(i / (t.sky.length - 1), color));
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+        if (!t.star) return;
+        const r = seeded(29);
+        for (let i = 0; i < 7; i++) {
+          softGlow(c, r() * w, r() * h, span(r, 160, 420), t.glow[0], t.glow[1] * span(r, 0.6, 1.2));
+        }
+        const count = Math.round((w * h) / 2600);
+        for (let i = 0; i < count; i++) {
+          const size = r() < 0.9 ? span(r, 0.35, 0.9) : span(r, 0.9, 1.5);
+          c.fillStyle = `rgba(${t.star}, ${span(r, 0.25, 0.85)})`;
+          c.beginPath();
+          c.arc(r() * w, r() * h, size, 0, TAU);
+          c.fill();
+        }
+      });
+    }
+
+    function resize(width, height, r) {
+      w = width;
+      h = height;
+      ratio = r;
+      themeId = wanted();
+      sky = paintSky(themeId);
+      oldSky = null;
+      fade = 1;
+      const rnd = seeded(41);
+      const count = clamp(Math.round((w * h) / 45000), 14, 40);
+      sparkles = Array.from({ length: count }, () => ({
+        x: rnd() * w,
+        y: rnd() * h,
+        size: rnd() < 0.8 ? span(rnd, 2.5, 4.5) : span(rnd, 5, 8),
+        speed: span(rnd, 0.5, 1.3),
+        phase: rnd() * TAU,
+      }));
+      shot = null;
+      nextShot = rand(4, 8);
+    }
+
+    function update(dt) {
+      if (wanted() !== themeId) { // tema değişti: eskisinin üstüne yenisi açılsın
+        themeId = wanted();
+        oldSky = sky;
+        sky = paintSky(themeId);
+        fade = reducedMotion.matches ? 1 : 0;
+      }
+      if (fade < 1) fade = Math.min(1, fade + dt / 0.8);
+
+      if (shot) {
+        shot.t += dt;
+        if (shot.t > shot.life) {
+          shot = null;
+          nextShot = rand(8, 15);
+        }
+      } else if ((nextShot -= dt) <= 0) {
+        const fromLeft = Math.random() < 0.5;
+        shot = {
+          x: fromLeft ? rand(0.05, 0.45) * w : rand(0.55, 0.95) * w,
+          y: rand(0.04, 0.35) * h,
+          vx: (fromLeft ? 1 : -1) * Math.max(w, 600) * 0.55,
+          vy: Math.max(h, 500) * 0.22,
+          t: 0,
+          life: 0.9,
+        };
+      }
+    }
+
+    function draw(c, t) {
+      if (oldSky && fade < 1) c.drawImage(oldSky.image, 0, 0, w, h);
+      c.globalAlpha = oldSky && fade < 1 ? fade : 1;
+      c.drawImage(sky.image, 0, 0, w, h);
+      c.globalAlpha = 1;
+      if (fade >= 1) oldSky = null;
+
+      const star = NOTES_THEMES[themeId].star;
+      if (!star) return;
+      c.fillStyle = `rgb(${star})`;
+      for (const s of sparkles) { // dört köşeli parlak yıldızlar ağır ağır parlayıp söner
+        const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase)) ** 2;
+        c.globalAlpha = glow * (oldSky ? fade : 1);
+        sparklePath(c, s.x, s.y, s.size * (0.75 + 0.25 * glow));
+        c.fill();
+      }
+      c.globalAlpha = 1;
+
+      if (shot) { // kayan yıldız: parlak baş, arkasında kısa bir iz
+        const k = shot.t / shot.life;
+        const x = shot.x + shot.vx * shot.t;
+        const y = shot.y + shot.vy * shot.t;
+        const len = 0.12;
+        const alpha = Math.sin(Math.PI * k);
+        const trail = c.createLinearGradient(x, y, x - shot.vx * len, y - shot.vy * len);
+        trail.addColorStop(0, `rgba(${star}, ${0.85 * alpha})`);
+        trail.addColorStop(1, `rgba(${star}, 0)`);
+        c.strokeStyle = trail;
+        c.lineWidth = 1.6;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x - shot.vx * len, y - shot.vy * len);
+        c.stroke();
+      }
+    }
+
+    return { resize, update, draw };
+  }
+
+
   /* ================================================================ motor */
 
   const SCENES = {
@@ -3834,6 +3983,7 @@
     history: createHistory,
     day: createDay,
     mystery: createMystery,
+    notes: createNotes,
   };
   const createScene = SCENES[canvas.dataset.scene];
   if (!createScene) return;
