@@ -1624,13 +1624,68 @@ img {
   outline: none;
 }
 
+/* listedeki bir açıklamaya tıklanınca o numara bir kez ışıldar, sonra kendi rengine döner */
+.sn-hs.is-flash {
+  z-index: 3;
+  animation: sn-hs-flash 1.3s ease-out;
+}
+
+@keyframes sn-hs-flash {
+  30% {
+    scale: 1.45;
+    background: #fff1a8;
+    box-shadow: 0 0 0 7px rgb(255 207 63 / 0.45), 0 0 26px 8px rgb(255 214 90 / 0.85);
+  }
+}
+
+/* açıklamalar: 3 sütun, bütün satırlar aynı yükseklikte (numaralar arası mesafe eşit) */
 .sn-legend {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 6px 18px;
   margin: 22px 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* son satırda tek madde kalırsa ortada durur (ör. planlayıcıdaki 10) */
+.sn-legend li:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+
+@media (max-width: 900px) {
+  .sn-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sn-legend li:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+
+  .sn-legend li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 9px);
+  }
+}
+
+@media (max-width: 600px) {
+  .sn-legend {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .sn-legend li:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
+  }
+}
+
+/* açıklamaların altındaki küçük resimlerle arada biraz boşluk */
+.sn-legend + .sn-gallery {
+  margin-top: 60px;
 }
 
 .sn-legend li {
@@ -1661,8 +1716,29 @@ img {
   letter-spacing: -0.03em;
 }
 
-.sn-legend li > span {
-  padding-top: 2px;
+.sn-legend li {
+  cursor: pointer;
+}
+
+/* açıklamanın kendisi bir düğme (resimde numarayı gösterir); görünüşü düz yazı */
+.sn-legend-btn {
+  padding: 2px 0 0;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sn-legend-btn:focus-visible {
+  outline: none;
+}
+
+.sn-legend li:has(.sn-legend-btn:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--sn-accent);
 }
 
 .sn-legend li {
@@ -1899,17 +1975,23 @@ img {
 }
 
 .sn-egg-title {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: var(--brand-font);
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   color: var(--sn-ink);
 }
 
 .sn-egg-text {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.6;
   color: var(--sn-ink-soft);
+}
+
+/* Arap harfli dillerde yatık yazı ters yöne eğilir: onlarda düz */
+:is(:lang(ar), :lang(ur)) .sn-egg-text {
+  font-style: normal;
 }
 
 /* --- büyütülmüş ekran görüntüsü --- */
@@ -2009,8 +2091,18 @@ img {
   }
 
   .sn-g-body.is-hop,
-  .sn-logo.is-exploded .sn-piece-float,
-  .sn-legend li.is-flash {
+  .sn-logo.is-exploded .sn-piece-float {
     animation: none;
+  }
+
+  .sn-hs.is-flash {
+    animation-name: sn-hs-glow; /* büyümeden, yalnızca ışıldar */
+  }
+
+  @keyframes sn-hs-glow {
+    30% {
+      background: #fff1a8;
+      box-shadow: 0 0 0 7px rgb(255 207 63 / 0.45), 0 0 26px 8px rgb(255 214 90 / 0.85);
+    }
   }
 }

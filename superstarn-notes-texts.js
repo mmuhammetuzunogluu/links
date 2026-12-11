@@ -10,40 +10,40 @@
 window.siteExtraTexts = {
   // ------------------------------------------------------------ giriş
   snTagline: {
-    tr: 'Haftanı premium atmosferde planla.',
-    en: 'Plan your week in a premium atmosphere.',
-    ar: 'خطّط لأسبوعك في أجواء فاخرة.',
-    zh: '在高级质感的氛围中规划你的一周。',
-    ko: '프리미엄 분위기 속에서 한 주를 계획하세요.',
-    ja: 'プレミアムな雰囲気で1週間を計画しよう。',
-    hi: 'अपने हफ़्ते की योजना प्रीमियम माहौल में बनाएँ।',
-    fr: 'Planifie ta semaine dans une ambiance premium.',
-    es: 'Planifica tu semana en un ambiente premium.',
-    it: 'Pianifica la tua settimana in un’atmosfera premium.',
-    bn: 'প্রিমিয়াম আবহে আপনার সপ্তাহের পরিকল্পনা করুন।',
-    ru: 'Планируйте неделю в премиальной атмосфере.',
-    pt: 'Planeje sua semana em uma atmosfera premium.',
-    id: 'Rencanakan minggumu dalam suasana premium.',
-    de: 'Plane deine Woche in Premium-Atmosphäre.',
-    ur: 'اپنے ہفتے کی منصوبہ بندی پریمیم ماحول میں کریں۔',
+    tr: 'Haftanı premium uzay atmosferinde planla.',
+    en: 'Plan your week in a premium space atmosphere.',
+    ar: 'خطّط لأسبوعك في أجواء فضائية فاخرة.',
+    zh: '在高级的太空氛围中规划你的一周。',
+    ko: '프리미엄 우주 분위기 속에서 한 주를 계획하세요.',
+    ja: 'プレミアムな宇宙の雰囲気で1週間を計画しよう。',
+    hi: 'अपने हफ़्ते की योजना प्रीमियम अंतरिक्ष माहौल में बनाएँ।',
+    fr: 'Planifie ta semaine dans une ambiance spatiale premium.',
+    es: 'Planifica tu semana en un ambiente espacial premium.',
+    it: 'Pianifica la tua settimana in un’atmosfera spaziale premium.',
+    bn: 'প্রিমিয়াম মহাকাশ আবহে আপনার সপ্তাহের পরিকল্পনা করুন।',
+    ru: 'Планируйте неделю в премиум-атмосфере космоса.',
+    pt: 'Planeje sua semana em uma atmosfera espacial premium.',
+    id: 'Rencanakan minggumu dalam suasana antariksa premium.',
+    de: 'Plane deine Woche in Premium-Weltraumatmosphäre.',
+    ur: 'اپنے ہفتے کی منصوبہ بندی پریمیم خلائی ماحول میں کریں۔',
   },
   snIntro: {
-    tr: 'Hem haftanızı planlayın, hem de uzay atmosferini hissederek notlarınızı alın.\n9 Farklı uzay teması, 16 alternatif dil seçeneği ve soft ses efektleri.',
-    en: 'Plan your week and take notes while feeling the atmosphere of space.\n9 different space themes, 16 language options and soft sound effects.',
-    ar: 'خطّط لأسبوعك ودوّن ملاحظاتك وأنت تشعر بأجواء الفضاء.\n9 سمات فضائية مختلفة، و16 خيارًا للغة، ومؤثرات صوتية هادئة.',
-    zh: '规划你的一周，在太空氛围中记下你的笔记。\n9 款不同的太空主题、16 种语言选择和柔和的音效。',
-    ko: '한 주를 계획하고, 우주의 분위기를 느끼며 노트를 적어 보세요.\n9가지 우주 테마, 16개 언어 선택, 부드러운 효과음.',
-    ja: '1週間を計画しながら、宇宙の雰囲気を感じてノートを取ろう。\n9種類の宇宙テーマ、16の言語、やさしい効果音。',
-    hi: 'अपने हफ़्ते की योजना बनाएँ और अंतरिक्ष का माहौल महसूस करते हुए नोट्स लिखें।\n9 अलग अंतरिक्ष थीम, 16 भाषा विकल्प और हल्के साउंड इफ़ेक्ट।',
-    fr: 'Planifie ta semaine et prends tes notes en ressentant l’ambiance de l’espace.\n9 thèmes spatiaux différents, 16 langues au choix et des effets sonores doux.',
-    es: 'Planifica tu semana y toma tus notas sintiendo el ambiente del espacio.\n9 temas espaciales diferentes, 16 idiomas a elegir y efectos de sonido suaves.',
-    it: 'Pianifica la tua settimana e prendi appunti respirando l’atmosfera dello spazio.\n9 temi spaziali diversi, 16 lingue a scelta ed effetti sonori delicati.',
-    bn: 'আপনার সপ্তাহের পরিকল্পনা করুন, মহাকাশের আবহ অনুভব করতে করতে নোট নিন।\n৯টি ভিন্ন মহাকাশ থিম, ১৬টি ভাষার বিকল্প আর কোমল সাউন্ড ইফেক্ট।',
-    ru: 'Планируйте неделю и делайте заметки, ощущая атмосферу космоса.\n9 разных космических тем, 16 языков на выбор и мягкие звуковые эффекты.',
-    pt: 'Planeje sua semana e faça suas anotações sentindo a atmosfera do espaço.\n9 temas espaciais diferentes, 16 opções de idioma e efeitos sonoros suaves.',
-    id: 'Rencanakan minggumu dan catat semuanya sambil merasakan suasana antariksa.\n9 tema antariksa berbeda, 16 pilihan bahasa, dan efek suara yang lembut.',
-    de: 'Plane deine Woche und mach Notizen im Flair des Weltalls.\n9 verschiedene Weltraum-Designs, 16 Sprachen und sanfte Soundeffekte.',
-    ur: 'اپنے ہفتے کی منصوبہ بندی کریں اور خلا کا ماحول محسوس کرتے ہوئے نوٹس لیں۔\n9 مختلف خلائی تھیمز، 16 زبانوں کے انتخاب اور نرم صوتی اثرات۔',
+    tr: 'Hem haftanı planla, hem de notlarını al.\n9 Farklı uzay teması, 16 alternatif dil seçeneği ve soft ses efektleri.',
+    en: 'Plan your week and take your notes.\n9 different space themes, 16 language options and soft sound effects.',
+    ar: 'خطّط لأسبوعك ودوّن ملاحظاتك أيضًا.\n9 سمات فضائية مختلفة، و16 خيارًا للغة، ومؤثرات صوتية هادئة.',
+    zh: '既能规划你的一周，也能记下你的笔记。\n9 款不同的太空主题、16 种语言选择和柔和的音效。',
+    ko: '한 주를 계획하고, 노트도 적어 보세요.\n9가지 우주 테마, 16개 언어 선택, 부드러운 효과음.',
+    ja: '1週間を計画して、ノートも取ろう。\n9種類の宇宙テーマ、16の言語、やさしい効果音。',
+    hi: 'अपने हफ़्ते की योजना बनाएँ और अपने नोट्स भी लिखें।\n9 अलग अंतरिक्ष थीम, 16 भाषा विकल्प और हल्के साउंड इफ़ेक्ट।',
+    fr: 'Planifie ta semaine et prends aussi tes notes.\n9 thèmes spatiaux différents, 16 langues au choix et des effets sonores doux.',
+    es: 'Planifica tu semana y toma también tus notas.\n9 temas espaciales diferentes, 16 idiomas a elegir y efectos de sonido suaves.',
+    it: 'Pianifica la tua settimana e prendi anche i tuoi appunti.\n9 temi spaziali diversi, 16 lingue a scelta ed effetti sonori delicati.',
+    bn: 'আপনার সপ্তাহের পরিকল্পনা করুন, নোটও নিন।\n৯টি ভিন্ন মহাকাশ থিম, ১৬টি ভাষার বিকল্প আর কোমল সাউন্ড ইফেক্ট।',
+    ru: 'Планируйте неделю и делайте заметки.\n9 разных космических тем, 16 языков на выбор и мягкие звуковые эффекты.',
+    pt: 'Planeje sua semana e faça também suas anotações.\n9 temas espaciais diferentes, 16 opções de idioma e efeitos sonoros suaves.',
+    id: 'Rencanakan minggumu sekaligus buat catatanmu.\n9 tema antariksa berbeda, 16 pilihan bahasa, dan efek suara yang lembut.',
+    de: 'Plane deine Woche und mach dir Notizen.\n9 verschiedene Weltraum-Designs, 16 Sprachen und sanfte Soundeffekte.',
+    ur: 'اپنے ہفتے کی منصوبہ بندی کریں اور اپنے نوٹس بھی لیں۔\n9 مختلف خلائی تھیمز، 16 زبانوں کے انتخاب اور نرم صوتی اثرات۔',
   },
   snPlanner: {
     tr: 'Planlayıcı',
@@ -120,7 +120,7 @@ window.siteExtraTexts = {
 
   // ------------------------------------------------------------ planlayıcı (ekran görüntüsündeki numaralar: snPlan1 ... snPlan10)
   snPlannerText: {
-    tr: 'Bu haftayı ya da bir sonraki haftaları gün gün planlayın.',
+    tr: 'Bu haftayı ya da bir sonraki haftaları gün gün planla.',
     en: 'Plan this week or the weeks after it, day by day.',
     ar: 'خطّط لهذا الأسبوع أو للأسابيع التالية يومًا بيوم.',
     zh: '按天规划本周或接下来的几周。',
@@ -138,7 +138,7 @@ window.siteExtraTexts = {
     ur: 'اس ہفتے یا اگلے ہفتوں کی منصوبہ بندی دن بہ دن کریں۔',
   },
   snPlan1: {
-    tr: 'Görev ekle\'ye basarak, istediğiniz saate veya saatsiz olarak görev ekleyin.',
+    tr: 'Görev ekle\'ye basarak, istediğin saate veya saatsiz olarak görev ekle.',
     en: 'Click “Add task” to add a task at any time you like, or without a time.',
     ar: 'اضغط «إضافة مهمة» لتضيف مهمة في الوقت الذي تريده أو بدون وقت.',
     zh: '点击“添加任务”，可以把任务放在任意时间，也可以不设时间。',
@@ -156,7 +156,7 @@ window.siteExtraTexts = {
     ur: '“کام شامل کریں” دبا کر اپنی پسند کے وقت پر یا بغیر وقت کے کام شامل کریں۔',
   },
   snPlan2: {
-    tr: 'Bitirdiğiniz görevlerin üzerini çizerek işaretleyin.',
+    tr: 'Bitirdiğin görevlerin üzerini çizerek işaretle.',
     en: 'Mark finished tasks by crossing them out.',
     ar: 'علّم على المهام التي أنهيتها بشطبها.',
     zh: '把完成的任务划掉，标记为已完成。',
@@ -174,7 +174,7 @@ window.siteExtraTexts = {
     ur: 'مکمل کیے گئے کاموں پر لکیر کھینچ کر نشان لگائیں۔',
   },
   snPlan3: {
-    tr: 'Bir gün içinde tüm görevleri bitirirseniz, görev paneli temanıza uygun renge bürünür.',
+    tr: 'Bir gün içinde tüm görevleri bitirirsen, görev paneli temana uygun renge bürünür.',
     en: 'If you finish all of a day’s tasks, that day’s panel takes on a color that matches your theme.',
     ar: 'إذا أنهيت كل مهام اليوم، تكتسي لوحة ذلك اليوم لونًا يناسب سمتك.',
     zh: '一天的任务全部完成后，当天的面板会换成与主题相配的颜色。',
@@ -192,7 +192,7 @@ window.siteExtraTexts = {
     ur: 'اگر آپ ایک دن کے سارے کام مکمل کر لیں تو اس دن کا پینل آپ کی تھیم کے مطابق رنگ اختیار کر لیتا ہے۔',
   },
   snPlan4: {
-    tr: 'Bulunduğunuz günün görev paneli özel kırmızı konturla gösterilir. Ayrıca bulunduğunuz saat panel üzerinde gözükür.',
+    tr: 'Bulunduğun günün görev paneli özel kırmızı konturla gösterilir. Ayrıca bulunduğun saat panel üzerinde gözükür.',
     en: 'Today’s panel has a special red outline, and the current time is shown on it.',
     ar: 'تظهر لوحة اليوم الحالي بإطار أحمر خاص، ويظهر عليها الوقت الحالي أيضًا.',
     zh: '今天的面板带有特别的红色边框，当前时间也会显示在面板上。',
@@ -210,7 +210,7 @@ window.siteExtraTexts = {
     ur: 'آج کے دن کا پینل خاص سرخ کنارے کے ساتھ دکھایا جاتا ہے، اور موجودہ وقت بھی پینل پر نظر آتا ہے۔',
   },
   snPlan5: {
-    tr: 'Bulunduğunuz hafta içinde toplam kaç görev tamamladığınızı gösteren bar bulunur.',
+    tr: 'Bulunduğun hafta içinde toplam kaç görev tamamladığını gösteren bar bulunur.',
     en: 'A bar shows how many tasks you have completed in the current week.',
     ar: 'يوجد شريط يُظهر عدد المهام التي أنجزتها خلال الأسبوع الحالي.',
     zh: '进度条显示你本周一共完成了多少任务。',
@@ -228,7 +228,7 @@ window.siteExtraTexts = {
     ur: 'ایک پٹی دکھاتی ہے کہ موجودہ ہفتے میں آپ نے کل کتنے کام مکمل کیے۔',
   },
   snPlan6: {
-    tr: 'Henüz görevleri bitirmediğiniz günün görev paneli, temanıza uygun renktedir.',
+    tr: 'Henüz görevleri bitirmediğin günün görev paneli, temana uygun renktedir.',
     en: 'Panels of days whose tasks aren’t finished yet use your theme’s color.',
     ar: 'لوحة اليوم الذي لم تُنهِ مهامه بعد تكون بلون يناسب سمتك.',
     zh: '任务还没完成的日子，面板会使用你的主题色。',
@@ -246,7 +246,7 @@ window.siteExtraTexts = {
     ur: 'جس دن کے کام ابھی مکمل نہیں ہوئے، اس کا پینل آپ کی تھیم کے رنگ میں ہوتا ہے۔',
   },
   snPlan7: {
-    tr: 'O hafta yapacağınız özel/ekstra görevleri "ÖZEL" panelinde ekleyebilirsiniz.',
+    tr: 'O hafta yapacağın özel/ekstra görevleri "ÖZEL" panelinde ekleyebilirsin.',
     en: 'Add special or extra tasks for the week in the “SPECIAL” panel.',
     ar: 'يمكنك إضافة المهام الخاصة أو الإضافية لهذا الأسبوع في لوحة «خاص».',
     zh: '本周的特别或额外任务，可以添加到“特别”面板里。',
@@ -264,7 +264,7 @@ window.siteExtraTexts = {
     ur: 'اس ہفتے کے خاص یا اضافی کام “خاص” پینل میں شامل کر سکتے ہیں۔',
   },
   snPlan8: {
-    tr: 'Tarih bölümünden istediğiniz aralığı kolayca seçebilir veya haftalar arasında geçiş yapabilirsiniz.',
+    tr: 'Tarih bölümünden istediğin aralığı kolayca seçebilir veya haftalar arasında geçiş yapabilirsin.',
     en: 'Use the date section to easily pick any range or move between weeks.',
     ar: 'من قسم التاريخ يمكنك اختيار الفترة التي تريدها بسهولة أو التنقل بين الأسابيع.',
     zh: '在日期区域，你可以轻松选择任意时间段，或在各周之间切换。',
@@ -282,7 +282,7 @@ window.siteExtraTexts = {
     ur: 'تاریخ والے حصے سے آسانی سے کوئی بھی دورانیہ چنیں یا ہفتوں کے درمیان جائیں۔',
   },
   snPlan9: {
-    tr: 'Alarm özelliğini kolayca aç/kapat yapmanızı sağlar.',
+    tr: 'Alarm özelliğini kolayca aç/kapat yapmanı sağlar.',
     en: 'Turns the alarm on or off in one easy step.',
     ar: 'يتيح لك تشغيل المنبّه أو إيقافه بسهولة.',
     zh: '轻松开启或关闭提醒功能。',
@@ -374,7 +374,7 @@ window.siteExtraTexts = {
 
   // ------------------------------------------------------------ estetik / sade
   snExpTitle: {
-    tr: 'İster estetik, ister sade kullanın.',
+    tr: 'İster estetik, ister sade kullan.',
     en: 'Aesthetic or simple: use it your way.',
     ar: 'استخدمه بأسلوب جمالي أو بسيط.',
     zh: '精美或简洁，随你使用。',
@@ -392,7 +392,7 @@ window.siteExtraTexts = {
     ur: 'خوب صورت یا سادہ، جیسے چاہیں استعمال کریں۔',
   },
   snExpText: {
-    tr: 'Ayarlar kısmından uygulamayı nasıl kullanmak istediğinizi seçebilirsiniz.',
+    tr: 'Ayarlar kısmından uygulamayı nasıl kullanmak istediğini seçebilirsin.',
     en: 'In Settings, choose how you want to use the app.',
     ar: 'من قسم الإعدادات يمكنك اختيار الطريقة التي تريد استخدام التطبيق بها.',
     zh: '在设置中选择你想如何使用这款应用。',
@@ -466,7 +466,7 @@ window.siteExtraTexts = {
 
   // ------------------------------------------------------------ notlar (ekran görüntüsündeki numaralar: snNote1 ... snNote11; 12 = snPlan10)
   snNotesText: {
-    tr: 'Notlarını kategorilere ayırabilir, istediğin şekilde özelleştirebilirsiniz.',
+    tr: 'Notlarını kategorilere ayırabilir, istediğin şekilde özelleştirebilirsin.',
     en: 'Sort your notes into categories and customize them however you like.',
     ar: 'يمكنك تقسيم ملاحظاتك إلى فئات وتخصيصها كما تشاء.',
     zh: '把笔记分门别类，并按你的喜好自定义。',
@@ -484,7 +484,7 @@ window.siteExtraTexts = {
     ur: 'اپنے نوٹس کو زمروں میں بانٹیں اور اپنی مرضی کے مطابق ڈھالیں۔',
   },
   snNote1: {
-    tr: 'Yeni not oluşturun.',
+    tr: 'Yeni not oluştur.',
     en: 'Create a new note.',
     ar: 'أنشئ ملاحظة جديدة.',
     zh: '新建笔记。',
@@ -502,7 +502,7 @@ window.siteExtraTexts = {
     ur: 'نیا نوٹ بنائیں۔',
   },
   snNote2: {
-    tr: 'Notlarınızı bu kısımda görüntüleyebilirsiniz.',
+    tr: 'Notlarını bu kısımda görüntüleyebilirsin.',
     en: 'Your notes are listed here.',
     ar: 'تظهر ملاحظاتك في هذا القسم.',
     zh: '你的笔记会显示在这里。',
@@ -520,7 +520,7 @@ window.siteExtraTexts = {
     ur: 'آپ کے نوٹس یہاں نظر آتے ہیں۔',
   },
   snNote3: {
-    tr: 'Yeni kategori oluşturabilir, notlarınızı kategorilere dağıtabilirsiniz.',
+    tr: 'Yeni kategori oluşturabilir, notlarını kategorilere dağıtabilirsin.',
     en: 'Create new categories and sort your notes into them.',
     ar: 'أنشئ فئات جديدة ووزّع ملاحظاتك عليها.',
     zh: '新建分类，把笔记分到各个分类里。',
@@ -538,7 +538,7 @@ window.siteExtraTexts = {
     ur: 'نئے زمرے بنائیں اور اپنے نوٹس ان میں بانٹیں۔',
   },
   snNote4: {
-    tr: 'Tüm notlarınızı görüntülemenizi sağlar.',
+    tr: 'Tüm notlarını görüntülemeni sağlar.',
     en: 'Shows all of your notes.',
     ar: 'يعرض كل ملاحظاتك.',
     zh: '查看你的全部笔记。',
@@ -556,7 +556,7 @@ window.siteExtraTexts = {
     ur: 'آپ کے تمام نوٹس دکھاتا ہے۔',
   },
   snNote5: {
-    tr: 'O an açık olan notunuzu sabitlemenizi sağlar.',
+    tr: 'O an açık olan notunu sabitlemeni sağlar.',
     en: 'Pins the note that’s currently open.',
     ar: 'يثبّت الملاحظة المفتوحة حاليًا.',
     zh: '置顶当前打开的笔记。',
@@ -574,7 +574,7 @@ window.siteExtraTexts = {
     ur: 'اس وقت کھلے نوٹ کو پن کرتا ہے۔',
   },
   snNote6: {
-    tr: 'Sabitlediğiniz notları görüntülemenizi sağlar.',
+    tr: 'Sabitlediğin notları görüntülemeni sağlar.',
     en: 'Shows your pinned notes.',
     ar: 'يعرض الملاحظات التي ثبّتّها.',
     zh: '查看你置顶的笔记。',
@@ -592,7 +592,7 @@ window.siteExtraTexts = {
     ur: 'آپ کے پن کیے گئے نوٹس دکھاتا ہے۔',
   },
   snNote7: {
-    tr: 'İstediğiniz gibi özelleştirip notlarınızı yazabilirsiniz.',
+    tr: 'İstediğin gibi özelleştirip notlarını yazabilirsin.',
     en: 'Write your notes and style them any way you like.',
     ar: 'اكتب ملاحظاتك وخصّصها كما تشاء.',
     zh: '按你的喜好排版，写下你的笔记。',
@@ -610,7 +610,7 @@ window.siteExtraTexts = {
     ur: 'اپنی مرضی سے سجا کر نوٹس لکھیں۔',
   },
   snNote8: {
-    tr: 'Yazdığınız notu istediğiniz formatta indirebilirsiniz.',
+    tr: 'Yazdığın notu istediğin formatta indirebilirsin.',
     en: 'Download your note in the format you want.',
     ar: 'نزّل ملاحظتك بالصيغة التي تريدها.',
     zh: '把笔记下载为你想要的格式。',
@@ -628,7 +628,7 @@ window.siteExtraTexts = {
     ur: 'لکھا ہوا نوٹ اپنی پسند کے فارمیٹ میں ڈاؤن لوڈ کریں۔',
   },
   snNote9: {
-    tr: 'Notu bu kısımdan silebilirsiniz.',
+    tr: 'Notu bu kısımdan silebilirsin.',
     en: 'Delete the note from here.',
     ar: 'احذف الملاحظة من هنا.',
     zh: '在这里删除笔记。',
@@ -646,7 +646,7 @@ window.siteExtraTexts = {
     ur: 'یہاں سے نوٹ حذف کریں۔',
   },
   snNote10: {
-    tr: 'Çöp kutusundan sildiğiniz nota ulaşabilir, geri yükleyebilir ya da kalıcı olarak silebilirsiniz.',
+    tr: 'Çöp kutusundan sildiğin nota ulaşabilir, geri yükleyebilir ya da kalıcı olarak silebilirsin.',
     en: 'Find deleted notes in the trash, then restore them or delete them for good.',
     ar: 'من سلة المهملات تصل إلى الملاحظات المحذوفة، فتستعيدها أو تحذفها نهائيًا.',
     zh: '在回收站找到删除的笔记，可以恢复，也可以永久删除。',
@@ -664,7 +664,7 @@ window.siteExtraTexts = {
     ur: 'ردی کی ٹوکری میں حذف شدہ نوٹس ملیں گے؛ انہیں واپس لائیں یا ہمیشہ کے لیے مٹا دیں۔',
   },
   snNote11: {
-    tr: 'Klavye ses efektini kapatmanızı sağlar.',
+    tr: 'Klavye ses efektini kapatmanı sağlar.',
     en: 'Turns off the keyboard sound effect.',
     ar: 'يوقف المؤثر الصوتي للوحة المفاتيح.',
     zh: '关闭键盘音效。',
@@ -682,7 +682,7 @@ window.siteExtraTexts = {
     ur: 'کی بورڈ کا صوتی اثر بند کرتا ہے۔',
   },
   snCapTrash: {
-    tr: 'Yanlışlıkla sildiğiniz notları geri getirebilir veya tamamen silebilirsiniz.',
+    tr: 'Yanlışlıkla sildiğin notları geri getirebilir veya tamamen silebilirsin.',
     en: 'Bring back notes you deleted by mistake, or delete them for good.',
     ar: 'يمكنك استعادة الملاحظات التي حذفتها بالخطأ أو حذفها نهائيًا.',
     zh: '误删的笔记可以恢复，也可以彻底删除。',
@@ -700,7 +700,7 @@ window.siteExtraTexts = {
     ur: 'غلطی سے حذف کیے گئے نوٹس واپس لائیں یا ہمیشہ کے لیے مٹا دیں۔',
   },
   snCapExport: {
-    tr: 'Notunuzu istediğiniz formatta indirebilirsiniz.',
+    tr: 'Notunu istediğin formatta indirebilirsin.',
     en: 'Download your note in any format you like.',
     ar: 'نزّل ملاحظتك بأي صيغة تريدها.',
     zh: '笔记可以下载为你喜欢的任意格式。',
@@ -956,7 +956,7 @@ window.siteExtraTexts = {
     ur: 'ترتیبات',
   },
   snSettingsText: {
-    tr: 'Ayarlar bölümünden uygulamayı kişisel deneyiminize göre özelleştirebilirsiniz.',
+    tr: 'Ayarlar bölümünden uygulamayı kişisel deneyimine göre özelleştirebilirsin.',
     en: 'In Settings, tailor the app to your personal experience.',
     ar: 'من قسم الإعدادات يمكنك تخصيص التطبيق حسب تجربتك الشخصية.',
     zh: '在设置中，按你的个人习惯自定义这款应用。',
@@ -1046,7 +1046,7 @@ window.siteExtraTexts = {
     ur: 'الارم',
   },
   snAlarmText: {
-    tr: 'Alarm varsayılan olarak kapalıdır.\nAktif ederek görevlerinizi kaçırmamak için önlem alabilirsiniz.',
+    tr: 'Alarm varsayılan olarak kapalıdır.\nAktif ederek görevlerini kaçırmamak için önlem alabilirsin.',
     en: 'The alarm is off by default.\nTurn it on so you never miss a task.',
     ar: 'المنبّه متوقف افتراضيًا.\nشغّله حتى لا تفوتك أي مهمة.',
     zh: '提醒默认关闭。\n开启后，就不会错过任何任务。',
@@ -1082,7 +1082,7 @@ window.siteExtraTexts = {
     ur: 'زبان کے اختیارات',
   },
   snLangText: {
-    tr: 'Farklı dil seçenekleri ile istediğiniz dilde kullanabilirsiniz.',
+    tr: 'Farklı dil seçenekleri ile istediğin dilde kullanabilirsin.',
     en: 'Use the app in the language you prefer, with many language options.',
     ar: 'مع خيارات لغة متعددة، استخدم التطبيق باللغة التي تريدها.',
     zh: '多种语言可选，用你喜欢的语言使用应用。',

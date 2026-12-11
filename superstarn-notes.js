@@ -5,6 +5,8 @@
       geçer; sayfanın kendi renkleri ve arka planı değişmez.
    2. Ekran görüntüsündeki numaralar: üzerine gelince listedeki maddeyle
       birlikte parlar; tıklanınca sayfa o maddeye kayar ve madde yanıp söner.
+      Listedeki bir maddeye tıklanınca da sayfa ekran görüntüsüne kayar ve
+      o numara bir kez ışıldar.
    3. Bir ekran görüntüsüne tıklanınca büyük hâli açılır.
    4. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına hızlı
       hızlı 7 kez tıklanınca harfler parçalanıp ekrana saçılır; parçalara
@@ -95,7 +97,48 @@
         item.classList.add('is-flash');
       });
     }
-    for (const item of items) item.addEventListener('animationend', () => item.classList.remove('is-flash'));
+    for (const item of items) {
+      const marker = markers.find((m) => m.dataset.hs === item.dataset.hs);
+      if (!marker) continue;
+      // madde bir düğmenin içine alınır: klavyeyle de seçilebilsin (numara dairesi dışarıda kalır)
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sn-legend-btn';
+      button.append(...item.childNodes);
+      item.append(button);
+      item.addEventListener('click', () => showMarker(frame, marker));
+      item.addEventListener('animationend', () => item.classList.remove('is-flash'));
+      marker.addEventListener('animationend', () => marker.classList.remove('is-flash'));
+    }
+  }
+
+  /** Sayfayı ekran görüntüsüne kaydırır (sığıyorsa ortalar), sonra numarayı bir kez ışıldatır. */
+  function showMarker(frame, marker) {
+    const vh = window.innerHeight;
+    const box = frame.getBoundingClientRect();
+    const target = box.height + 140 <= vh
+      ? window.scrollY + box.top - Math.max(90, (vh - box.height) / 2) // resim ekranın ortasında
+      : window.scrollY + marker.getBoundingClientRect().top - vh / 2; // resim uzunsa numara ortada
+    const glow = () => {
+      marker.classList.remove('is-flash');
+      void marker.offsetWidth; // animasyon baştan başlasın
+      marker.classList.add('is-flash');
+    };
+    const top = Math.max(0, Math.round(target));
+    if (Math.abs(top - window.scrollY) < 4) {
+      glow();
+      return;
+    }
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('scrollend', once);
+      glow();
+    };
+    window.addEventListener('scrollend', once);
+    window.setTimeout(once, reduceMotion.matches ? 0 : 1100); // scrollend olmayan tarayıcılar için
+    window.scrollTo({ top, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
   }
 
 
