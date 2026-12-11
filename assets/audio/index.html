@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- DÜZENLE: sekme başlığı ve arama/paylaşım açıklaması.
+       data-name = sekmedeki ad (çevrilmez); "| Linkler" kısmı seçilen dile çevrilir (i18n.js) -->
+  <title data-i18n="siteTitle" data-name="Muhammet Uzunoğlu">Muhammet Uzunoğlu | Linkler</title>
+  <meta name="description" content="İçerik ürettiğim hesaplar, geliştirdiğim uygulamalar ve oyunlar tek yerde.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Muhammet Uzunoğlu | Linkler">
+  <meta property="og:description" content="İçerik ürettiğim hesaplar, geliştirdiğim uygulamalar ve oyunlar tek yerde.">
+
+  <meta name="theme-color" content="#04050b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer blocking="render"></script>
+  <script src="script.js" defer></script>
+  <script src="backgrounds.js" defer></script>
+  <script src="music.js" defer></script>
+  <script src="menu.js" defer></script>
+</head>
+<!-- DÜZENLE: data-music = bu sayfada çalan müzik -->
+<body class="theme-space" data-music="assets/audio/ana-menu.mp3">
+  <!-- Hareketli uzay arka planı (backgrounds.js çizer) -->
+  <canvas class="scene" data-scene="space" aria-hidden="true"></canvas>
+
+  <!-- Sol üst köşe: müzik ayarı (music.js ekler) ve alt bölümlerde Geri düğmesi -->
+  <div class="top-bar">
+    <a class="back-link" href="#ana-menu" data-screen-back hidden>
+      <img src="assets/icons/arrow-left.svg" alt="">
+      <span data-i18n="back">Geri</span>
+    </a>
+  </div>
+
+  <!-- Sağ üst köşe: dil seçici. i18n.js doldurur; bütün çeviriler i18n.js dosyasında. -->
+  <nav class="lang" aria-label="Dil" data-i18n-attr="aria-label:language" data-lang-picker></nav>
+
+  <!-- ================================================================
+       İLETİŞİM (üstte ortada, altında soldan sağa ince bir çizgi)
+       DÜZENLE: hesap linkleri ve e-posta adresi. Yeni ikon için bir
+       <a class="contact-link"> ... </a> bloğunu kopyala.
+       ================================================================ -->
+  <nav class="contact" aria-label="İletişim" data-i18n-attr="aria-label:contact">
+    <div class="contact-icons">
+      <a class="contact-link" href="https://www.linkedin.com/in/muhammet-uzuno%C4%9Flu-36b945380/" title="LinkedIn">
+        <img src="assets/icons/linkedin-color.svg" alt="LinkedIn">
+      </a>
+      <a class="contact-link" href="https://www.instagram.com/mmuhammetuzunogluu" title="Instagram">
+        <img src="assets/icons/instagram-color.svg" alt="Instagram">
+      </a>
+      <a class="contact-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=mmuhammetuzunogluu@gmail.com" title="mmuhammetuzunogluu@gmail.com">
+        <img src="assets/icons/gmail-color.svg" alt="E-posta: mmuhammetuzunogluu@gmail.com" data-i18n-attr="alt:emailAlt" data-name="mmuhammetuzunogluu@gmail.com">
+      </a>
+    </div>
+  </nav>
+
+  <!-- Bölümlerin hepsi bu sayfada: geçişte arka plan ve müzik kesilmez (menu.js) -->
+  <main class="screens">
+
+    <!-- ================================================================
+         ANA MENÜ
+         DÜZENLE: her daire bir bölümü açar (#icerik, #uygulamalar, #oyunlar).
+         data-i18n="..." olan yazılar seçilen dile çevrilir (çeviriler i18n.js'te);
+         kanal, uygulama ve oyun adları çevrilmez.
+         ================================================================ -->
+    <section class="screen screen--home" id="ana-menu" aria-labelledby="ana-menu-title">
+      <h1 class="visually-hidden" id="ana-menu-title" data-i18n="mainMenu">Ana Menü</h1>
+      <nav class="brands brands--menu" aria-label="Bölümler" data-i18n-attr="aria-label:sections">
+        <a class="brand" href="#icerik">
+          <img class="brand-logo logo-icerik" src="assets/logos/icerik.webp" alt="" width="168" height="168">
+          <span class="brand-name" data-i18n="menuContent">İçerik Ürettiğim
+Hesaplar</span>
+        </a>
+        <a class="brand" href="#uygulamalar">
+          <img class="brand-logo logo-uygulamalar" src="assets/logos/uygulamalar.webp" alt="" width="168" height="168">
+          <span class="brand-name" data-i18n="menuApps">Geliştirdiğim
+Uygulamalar</span>
+        </a>
+        <a class="brand" href="#oyunlar">
+          <img class="brand-logo logo-oyunlar" src="assets/logos/oyunlar.webp" alt="" width="168" height="168">
+          <span class="brand-name" data-i18n="menuGames">Geliştirdiğim
+Oyunlar</span>
+        </a>
+      </nav>
+    </section>
+
+    <!-- ================================================================
+         İÇERİK ÜRETTİĞİM HESAPLAR
+         DÜZENLE: her daire bir kanalın sayfasını açar. Yeni kanal için bir
+         <a class="brand"> ... </a> bloğunu kopyala (adımlar README.md'de).
+         ================================================================ -->
+    <section class="screen" id="icerik" aria-labelledby="icerik-title">
+      <h2 class="screen-title" id="icerik-title" data-i18n="contentAccounts">İçerik Ürettiğim Hesaplar</h2>
+      <nav class="brands brands--channels" aria-label="Kanallar" data-i18n-attr="aria-label:channels">
+        <a class="brand" href="satisfying-merge.html">
+          <img class="brand-logo logo-satisfying-merge" src="assets/logos/satisfying-merge.webp" alt="" width="168" height="168">
+          <span class="brand-name">Satisfying Merge</span>
+        </a>
+        <a class="brand" href="canlilarin-evreninden.html">
+          <img class="brand-logo logo-canlilarin-evreninden" src="assets/logos/canlilarin-evreninden.webp" alt="" width="168" height="168">
+          <span class="brand-name">Canlıların Evreninden</span>
+        </a>
+        <a class="brand" href="saltanat-defteri.html">
+          <img class="brand-logo logo-saltanat-defteri" src="assets/logos/saltanat-defteri.webp" alt="" width="168" height="168">
+          <span class="brand-name">Saltanat Defteri</span>
+        </a>
+        <a class="brand" href="cizerek-anlatiyorum.html">
+          <img class="brand-logo logo-cizerek-anlatiyorum" src="assets/logos/cizerek-anlatiyorum.webp" alt="" width="168" height="168">
+          <span class="brand-name">Çizerek Anlatıyorum</span>
+        </a>
+        <a class="brand" href="the-framed-mysteries.html">
+          <img class="brand-logo logo-the-framed-mysteries" src="assets/logos/the-framed-mysteries.webp" alt="" width="168" height="168">
+          <span class="brand-name">The Framed Mysteries</span>
+        </a>
+      </nav>
+    </section>
+
+    <!-- ================================================================
+         GELİŞTİRDİĞİM UYGULAMALAR
+         DÜZENLE: her daire bir uygulamadır ve tanıtım sayfasını açar
+         (Superstarn Notes -> superstarn-notes.html). The Collector şimdilik
+         hiçbir yere gitmez (href="#uygulamalar" = bu bölümde kal); sayfası
+         hazır olunca href'e onun adresini yaz (ör. href="the-collector.html").
+         ================================================================ -->
+    <section class="screen" id="uygulamalar" aria-labelledby="uygulamalar-title">
+      <h2 class="screen-title" id="uygulamalar-title" data-i18n="myApps">Geliştirdiğim Uygulamalar</h2>
+      <nav class="brands" aria-label="Uygulamalar" data-i18n-attr="aria-label:apps">
+        <a class="brand" href="#uygulamalar">
+          <img class="brand-logo logo-the-collector" src="assets/logos/the-collector.webp" alt="" width="168" height="168">
+          <span class="brand-name">The Collector</span>
+        </a>
+        <a class="brand" href="superstarn-notes.html" data-prefetch="superstarn-notes-texts.js superstarn-notes.js assets/logos/superstar-notes-icon.png">
+          <img class="brand-logo logo-superstar-notes" src="assets/logos/superstar-notes.webp" alt="" width="168" height="168">
+          <span class="brand-name">Superstarn Notes</span>
+        </a>
+      </nav>
+    </section>
+
+    <!-- ================================================================
+         GELİŞTİRDİĞİM OYUNLAR
+         DÜZENLE: oyunlar hazır olunca bu yazının yerine onlar eklenebilir.
+         ================================================================ -->
+    <section class="screen" id="oyunlar" aria-labelledby="oyunlar-title">
+      <img class="screen-logo logo-oyunlar" src="assets/logos/oyunlar.webp" alt="" width="168" height="168">
+      <h2 class="screen-title" id="oyunlar-title" data-i18n="myGames">Geliştirdiğim Oyunlar</h2>
+      <p class="screen-note" data-i18n="gamesSoon">Henüz geliştirdiğim oyunlar burada yer almıyor. Çok yakında!</p>
+    </section>
+
+  </main>
+</body>
+</html>
