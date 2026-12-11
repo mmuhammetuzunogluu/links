@@ -1685,7 +1685,7 @@ img {
 
 /* açıklamaların altındaki küçük resimlerle arada biraz boşluk */
 .sn-legend + .sn-gallery {
-  margin-top: 60px;
+  margin-top: 34px;
 }
 
 .sn-legend li {
