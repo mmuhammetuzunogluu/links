@@ -595,7 +595,7 @@ img {
   direction: ltr;
 }
 
-:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.screen-title, .brand-name, .section-title, .lang-option, .lang-menu-title) {
+:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.screen-title, .brand-name, .section-title, .lang-option, .lang-menu-title, .sn-title) {
   letter-spacing: 0;
 }
 
@@ -1301,10 +1301,10 @@ img {
   fill: var(--sn-logo-depth);
 }
 
-/* küçük "Notes"un koyu dış çizgisi biraz daha kalın (uygulamadaki gibi) */
+/* küçük "Notes"un koyu dış çizgisi (uygulamadaki gibi ince; kalın olursa harfler birbirine yapışır) */
 .sn-glyph[data-word="1"] .sn-g-depth {
   stroke: var(--sn-logo-depth);
-  stroke-width: 5;
+  stroke-width: 3;
   stroke-linejoin: round;
 }
 
@@ -1391,7 +1391,7 @@ img {
   }
 }
 
-/* Yazıların yüksekliği her dilde aynı (masaüstünde 1 + 2 satır, telefonda 2 + 4 satır):
+/* Yazıların yüksekliği her dilde aynı (masaüstünde 1 + 2 satır, tablette 1 + 3, telefonda 2 + 4):
    dil değişince alttaki daireler yerinden oynamasın. */
 .sn-tagline {
   min-height: 1.3em;
@@ -1404,11 +1404,18 @@ img {
 
 .sn-intro {
   min-height: 3.2em;
-  max-width: 58ch;
+  max-width: 74ch;
   margin: 0;
+  white-space: pre-line; /* metindeki satır sonu korunur */
   font-size: 1rem;
   line-height: 1.6;
   color: var(--sn-ink-soft);
+}
+
+@media (max-width: 700px) {
+  .sn-intro {
+    min-height: 4.8em;
+  }
 }
 
 @media (max-width: 620px) {
@@ -1488,13 +1495,52 @@ img {
   scroll-margin-top: 90px;
 }
 
+/* bölümler arasındaki yumuşak beyaz çizgi: iki ucu kaybolur */
+.sn-divider {
+  width: min(100%, 860px);
+  height: 1px;
+  margin: 90px auto 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5) 25%, rgb(255 255 255 / 0.5) 75%, transparent);
+  border: 0;
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.25);
+}
+
+.sn-divider + .sn-section,
+.sn-divider + .sn-egg {
+  margin-top: 80px;
+}
+
+@media (max-width: 620px) {
+  .sn-divider {
+    margin-top: 64px;
+  }
+
+  .sn-divider + .sn-section,
+  .sn-divider + .sn-egg {
+    margin-top: 56px;
+  }
+}
+
 .sn-title {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-family: var(--brand-font);
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--sn-ink);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.3);
+}
+
+/* "İster estetik, ister sade kullanın." gibi ara başlıklar */
+.sn-subtitle {
+  margin: 80px 0 10px;
+  font-family: var(--brand-font);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.25;
   text-align: center;
   color: var(--sn-ink);
-  text-shadow: 0 2px 14px rgb(0 0 0 / 0.25);
 }
 
 .sn-text {
@@ -1513,6 +1559,7 @@ img {
 
 .sn-frame {
   position: relative;
+  container-type: inline-size; /* numaraların boyu resmin genişliğine göre */
   border: 1px solid var(--sn-line);
   border-radius: 14px;
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
@@ -1530,45 +1577,51 @@ img {
   opacity: 0.4;
 }
 
+/* sarı numaralar: rakam dairenin tam ortasında (düz bir yazı tipiyle) */
 .sn-hs,
 .sn-legend li::before {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  font-family: var(--brand-font);
-  font-size: 0.75rem;
-  font-weight: 700;
+  box-sizing: border-box;
+  padding: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: #1a1300;
   background: #ffcf3f;
   border-radius: 50%;
 }
 
 .sn-hs {
+  --hs: clamp(15px, 2.5cqw, 29px); /* DÜZENLE: numaraların büyüklüğü */
   position: absolute;
   top: var(--y);
   left: var(--x);
-  margin: -13px 0 0 -13px;
-  border: 2px solid #ffffff;
+  width: var(--hs);
+  height: var(--hs);
+  margin: calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2);
+  font-size: calc(var(--hs) * 0.5);
+  border: max(1.5px, calc(var(--hs) * 0.07)) solid #ffffff;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     scale 0.2s var(--easing),
     box-shadow 0.2s var(--easing);
 }
 
-.sn-hs.is-active {
-  scale: 1.35;
-  box-shadow: 0 0 0 6px rgb(255 207 63 / 0.35), 0 2px 10px rgb(0 0 0 / 0.5);
+.sn-hs:is([data-hs="10"], [data-hs="11"], [data-hs="12"]) {
+  font-size: calc(var(--hs) * 0.42);
+  letter-spacing: -0.03em;
 }
 
-@media (max-width: 640px) {
-  .sn-hs {
-    width: 18px;
-    height: 18px;
-    margin: -9px 0 0 -9px;
-    font-size: 0.58rem;
-    border-width: 1.5px;
-  }
+.sn-hs.is-active,
+.sn-hs:focus-visible {
+  z-index: 2;
+  scale: 1.3;
+  box-shadow: 0 0 0 6px rgb(255 207 63 / 0.35), 0 2px 10px rgb(0 0 0 / 0.5);
+  outline: none;
 }
 
 .sn-legend {
@@ -1596,9 +1649,24 @@ img {
 .sn-legend li::before {
   content: attr(data-hs);
   flex: none;
-  width: 24px;
-  height: 24px;
-  font-size: 0.7rem;
+  width: 28px;
+  height: 28px;
+  font-size: 0.82rem;
+}
+
+.sn-legend li[data-hs="10"]::before,
+.sn-legend li[data-hs="11"]::before,
+.sn-legend li[data-hs="12"]::before {
+  font-size: 0.72rem;
+  letter-spacing: -0.03em;
+}
+
+.sn-legend li > span {
+  padding-top: 2px;
+}
+
+.sn-legend li {
+  scroll-margin-block: 120px;
 }
 
 .sn-legend li.is-active {
@@ -1606,8 +1674,22 @@ img {
   background-color: var(--sn-hover);
 }
 
-.sn-legend li:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--sn-accent);
+/* bir numaraya tıklanınca açıklaması iki kez yumuşakça parlar */
+.sn-legend li.is-flash {
+  animation: sn-flash 1.6s ease-out;
+}
+
+@keyframes sn-flash {
+  0%, 50% {
+    color: var(--sn-ink);
+    background-color: rgb(255 207 63 / 0.28);
+    box-shadow: inset 0 0 0 1.5px rgb(255 207 63 / 0.75);
+  }
+
+  25%, 100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px transparent;
+  }
 }
 
 /* küçük ekran görüntüleri: üçlü (dar ekranda alt alta) */
@@ -1790,6 +1872,7 @@ img {
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.55;
+  white-space: pre-line; /* metindeki satır sonu korunur */
   opacity: 0.85;
 }
 
@@ -1802,18 +1885,31 @@ img {
   cursor: zoom-in;
 }
 
-/* --- gizli sürpriz --- */
+/* --- ipucu (gizli sürpriz): küçük bir not kutusu --- */
 .sn-egg {
-  max-width: 760px;
-  margin-inline: auto;
-  padding: 30px 26px 6px;
+  max-width: 540px;
+  margin: 110px auto 0;
+  padding: 16px 22px 18px;
+  text-align: center;
   background: var(--sn-panel);
   border: 1px dashed var(--sn-accent);
-  border-radius: 20px;
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-.sn-egg .sn-text {
-  margin-bottom: 24px;
+.sn-egg-title {
+  margin: 0 0 6px;
+  font-family: var(--brand-font);
+  font-size: 1.05rem;
+  color: var(--sn-ink);
+}
+
+.sn-egg-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sn-ink-soft);
 }
 
 /* --- büyütülmüş ekran görüntüsü --- */
@@ -1892,6 +1988,12 @@ img {
   }
 }
 
+@media (hover: hover) {
+  .sn-hs:hover {
+    z-index: 2;
+  }
+}
+
 .sn-menu-item:focus-visible,
 .sn-theme:focus-visible,
 .sn-view:focus-visible,
@@ -1907,7 +2009,8 @@ img {
   }
 
   .sn-g-body.is-hop,
-  .sn-logo.is-exploded .sn-piece-float {
+  .sn-logo.is-exploded .sn-piece-float,
+  .sn-legend li.is-flash {
     animation: none;
   }
 }

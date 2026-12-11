@@ -10,8 +10,8 @@ canlilarin-evreninden.html   Canlıların Evreninden sayfası (doğa arka planı
 saltanat-defteri.html        Saltanat Defteri sayfası (tarih arka planı: gün batımında eski bir şehir)
 cizerek-anlatiyorum.html     Çizerek Anlatıyorum sayfası (güneşli bir günde kasaba, yürüyen insanlar, çizimli uçurtmalar)
 the-framed-mysteries.html    The Framed Mysteries sayfası (gizem arka planı: delil panosu, katilin halkası, dedektif gölgeleri)
-superstarn-notes.html        Superstarn Notes uygulamasının tanıtım sayfası (uygulamanın uzayı, canlı tema seçici)
-superstarn-notes.js          O sayfanın etkileşimleri: temalar, numaralı işaretler, büyütme, logonun patlaması
+superstarn-notes.html        Superstarn Notes uygulamasının tanıtım sayfası (uygulamanın uzayı, tema önizlemesi)
+superstarn-notes.js          O sayfanın etkileşimleri: tema önizlemesi, tıklanabilir numaralar, büyütme, logonun patlaması
 superstarn-notes-texts.js    O sayfanın 16 dildeki yazıları
 style.css                    Görünüm: renkler, boyutlar, temalar (değişkenler en üstte)
 i18n.js                      Dil seçici (ana menüde sağ üst) ve 16 dildeki bütün çeviriler
@@ -53,7 +53,7 @@ veya Live Server'da görünür. Dosyaya çift tıklayınca sayfa normal açılı
 | Üstte ortadaki iletişim ikonları (LinkedIn, Instagram, e-posta) | `index.html` → `İLETİŞİM` bölümü |
 | Kanal daireleri | `index.html` → `İÇERİK ÜRETTİĞİM HESAPLAR` bölümü |
 | Uygulama daireleri (The Collector, Superstarn Notes) | `index.html` → `GELİŞTİRDİĞİM UYGULAMALAR` bölümü. Superstarn Notes kendi sayfasını açar; The Collector şimdilik bir yere gitmez, sayfası hazır olunca `href="#uygulamalar"` yerine sayfanın adresini yaz. |
-| Superstarn Notes sayfası | Yazılar `superstarn-notes-texts.js` içinde (16 dil). Ekran görüntüleri `assets/apps/superstarn-notes/`. Resimlerin üstündeki numaraların yeri `superstarn-notes.html` içinde `style="--x: …%; --y: …%"` (soldan ve yukarıdan yüzde). Yeni bir ekran görüntüsü eklersen önce küçült: haber ver, ben hazırlayayım. Baştaki "Superstarn Notes" yazısı, uygulamadaki gibi `fonts/` içindeki Becham 3D yazı tipinden çizime dönüştürüldü (site yazı tipi dosyasını yüklemez); yazıyı değiştirmek istersen haber ver. |
+| Superstarn Notes sayfası | Yazılar `superstarn-notes-texts.js` içinde (16 dil). Ekran görüntüleri `assets/apps/superstarn-notes/`. Resimlerin üstündeki numaraların yeri `superstarn-notes.html` içinde `style="--x: …%; --y: …%"` (soldan ve yukarıdan yüzde); bir numaraya tıklanınca alttaki listede aynı numaralı açıklamaya gidilir. Temalar bölümünde seçilen tema yalnızca oradaki ekran görüntüsünü değiştirir; sayfanın kendi teması `<body data-notes-theme="mavi">`. Ana menüde "Geliştirdiğim Uygulamalar" açılınca bu sayfa önceden indirilir (`menu.js`), tıklanınca hemen açılır. Yeni bir ekran görüntüsü eklersen önce küçült: haber ver, ben hazırlayayım. Baştaki "Superstarn Notes" yazısı, uygulamadaki gibi `fonts/` içindeki Becham 3D yazı tipinden çizime dönüştürüldü (site yazı tipi dosyasını yüklemez); yazıyı değiştirmek istersen haber ver. |
 | "Henüz burada yer almıyor" yazısı | `index.html` → `GELİŞTİRDİĞİM OYUNLAR` bölümü |
 | Çeviriler ve diller | `i18n.js` → `TEXTS` listesi. Sayfaya yeni bir yazı eklersen ona `data-i18n="anahtar"` ver ve `TEXTS`'e 16 dildeki karşılığını yaz. Kanal (sosyal medya hesabı), uygulama, oyun ve kişi adları çevrilmez. Ana menüdeki üç dairenin adları her dilde iki satırdır: çeviride `\n` alt satıra geçilecek yeri gösterir. |
 | Renkler ve boyutlar | `style.css` en üstteki değişkenler; tema renkleri "2. Temalar" bölümünde |

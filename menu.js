@@ -5,7 +5,9 @@
    "Geliştirdiğim Oyunlar" aynı sayfadadır (index.html). Hangisinin görüneceğini
    adres çubuğundaki #... seçer (CSS :target), bu yüzden geçişte sayfa yenilenmez:
    arka plan ve müzik kesintisiz devam eder. Tarayıcının geri tuşu da çalışır.
-   Bu dosya yalnızca geçişe yumuşak bir animasyon ekler ve "Geri" düğmesini yönetir.
+   Bu dosya geçişe yumuşak bir animasyon ekler ve "Geri" düğmesini yönetir. Bir bölüm
+   açılınca, oradaki dairelerin götürdüğü sayfaları önceden indirir: tıklanınca
+   sayfa beklemeden açılır.
    ========================================================================== */
 
 (() => {
@@ -26,10 +28,31 @@
     return screen && screen.classList.contains('screen') ? screen : home;
   };
 
+  // Önceden indirme. Dairenin data-prefetch'i: o sayfanın ayrıca ihtiyaç duyduğu dosyalar.
+  const fetched = new Set();
+  const saveData = navigator.connection && navigator.connection.saveData; // "veri tasarrufu" açıksa indirme
+  function prefetch(url) {
+    if (!url || saveData || fetched.has(url)) return;
+    fetched.add(url);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    document.head.append(link);
+  }
+  function prefetchPages(screen) {
+    for (const a of screen.querySelectorAll('a.brand[href]')) {
+      const href = a.getAttribute('href');
+      if (href.startsWith('#') || /^[a-z]+:/i.test(href)) continue; // aynı sayfa ya da dış bağlantı
+      prefetch(href);
+      for (const file of (a.dataset.prefetch || '').split(/\s+/)) prefetch(file);
+    }
+  }
+
   function update(animate) {
     const screen = activeScreen();
     const isHome = screen === home;
     if (back) back.hidden = isHome;
+    if (!isHome) prefetchPages(screen);
     // sekme başlığı: "Bölümün başlığı | Ad | Linkler" (başlık, bölümdeki çevrilmiş yazıdan alınır)
     const sectionTitle = isHome ? null : screen.querySelector('.screen-title');
     const titleText = sectionTitle ? sectionTitle.textContent.replace(/\s+/g, ' ').trim() : '';

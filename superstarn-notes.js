@@ -1,31 +1,24 @@
 /* ==========================================================================
    Superstarn Notes sayfası: etkileşimler
    --------------------------------------------------------------------------
-   1. Temalar: bir tema seçilince sayfanın arka planı ve renkleri o temaya
-      döner, altta o temanın ekran görüntüsü gösterilir. Seçim hatırlanır.
-   2. Ekran görüntüsündeki numaralar: listedeki maddeyle birlikte parlar.
+   1. Temalar: bir tema seçilince yalnızca alttaki ekran görüntüsü o temaya
+      geçer; sayfanın kendi renkleri ve arka planı değişmez.
+   2. Ekran görüntüsündeki numaralar: üzerine gelince listedeki maddeyle
+      birlikte parlar; tıklanınca sayfa o maddeye kayar ve madde yanıp söner.
    3. Bir ekran görüntüsüne tıklanınca büyük hâli açılır.
-   4. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına 7 kez
-      tıklanınca harfler parçalanıp ekrana saçılır; parçalara 7 kez tıklanınca
-      yerlerine döner.
+   4. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına hızlı
+      hızlı 7 kez tıklanınca harfler parçalanıp ekrana saçılır; parçalara
+      hızlı hızlı 7 kez tıklanınca yerlerine döner.
    ========================================================================== */
 
 (() => {
   'use strict';
 
   const SHOTS = 'assets/apps/superstarn-notes/';
-  const THEME_KEY = 'superstarn-theme';
   const CLICKS = 7; // DÜZENLE: patlatmak ve toplamak için kaç tıklama gerekir
+  const CLICK_GAP = 400; // DÜZENLE: ms; iki tıklama arası bundan uzunsa sayım baştan başlar (uygulamada 350)
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const t = (key, fallback) => (window.siteI18n ? window.siteI18n.t(key) : fallback);
-  const store = {
-    get(key) {
-      try { return window.localStorage.getItem(key); } catch { return null; }
-    },
-    set(key, value) {
-      try { window.localStorage.setItem(key, value); } catch { /* gizli sekme vb. */ }
-    },
-  };
 
 
   /* ------------------------------------------------------------ 1. temalar */
@@ -38,7 +31,8 @@
     'toz-pembe': 'snThemeTozPembe', mavi: 'snThemeMavi', yesil: 'snThemeYesil', vip: 'snThemeVip', yok: 'snThemeYok',
   };
   const VIEW_NAMES = { menu: 'mainMenu', planner: 'snPlanner', notes: 'snNotes', simple: 'snTabSimple' };
-  let theme = THEME_NAMES[store.get(THEME_KEY)] ? store.get(THEME_KEY) : document.body.dataset.notesTheme || 'mavi';
+  const pressed = themeButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
+  let theme = pressed ? pressed.dataset.theme : 'mavi';
   let view = 'menu';
 
   function showThemeShot() {
@@ -51,11 +45,9 @@
     themeShot.alt = `${t(THEME_NAMES[theme], theme)} · ${t(VIEW_NAMES[view], view)}`;
   }
 
-  function setTheme(id, remember) {
-    theme = id;
-    document.body.dataset.notesTheme = id; // CSS renkleri ve arka plan (backgrounds.js) bunu izler
+  function setTheme(id) {
+    theme = id; // yalnızca ekran görüntüsü değişir, sayfanın teması aynı kalır
     for (const b of themeButtons) b.setAttribute('aria-pressed', String(b.dataset.theme === id));
-    if (remember) store.set(THEME_KEY, id);
     showThemeShot();
   }
 
@@ -65,32 +57,45 @@
     showThemeShot();
   }
 
-  for (const b of themeButtons) b.addEventListener('click', () => setTheme(b.dataset.theme, true));
+  for (const b of themeButtons) b.addEventListener('click', () => setTheme(b.dataset.theme));
   for (const b of viewButtons) b.addEventListener('click', () => setView(b.dataset.view));
   if (themeShot) themeShot.addEventListener('load', () => themeShot.classList.remove('is-loading'));
   document.addEventListener('sitelanguagechange', showThemeShot);
-  setTheme(theme, false);
+  setTheme(theme);
 
 
   /* ------------------------------------------- 2. ekran görüntüsündeki numaralar */
 
-  for (const section of document.querySelectorAll('.sn-section')) {
-    const markers = section.querySelectorAll('.sn-hs');
-    const items = section.querySelectorAll('.sn-legend li');
-    if (!markers.length) continue;
+  // Aynı data-hs-group değerini taşıyan resim (numaralar) ve liste birbirine bağlıdır.
+  for (const list of document.querySelectorAll('.sn-legend[data-hs-group]')) {
+    const group = list.dataset.hsGroup;
+    const frame = document.querySelector(`.sn-frame[data-hs-group="${group}"]`);
+    if (!frame) continue;
+    const markers = [...frame.querySelectorAll('.sn-hs')];
+    const items = [...list.querySelectorAll('li[data-hs]')];
+    const itemFor = (n) => items.find((li) => li.dataset.hs === n);
     const light = (n, on) => {
       for (const el of [...markers, ...items]) if (el.dataset.hs === n) el.classList.toggle('is-active', on);
     };
+    for (const item of items) item.id = `sn-${group}-${item.dataset.hs}`;
     for (const el of [...markers, ...items]) {
       el.addEventListener('pointerenter', () => light(el.dataset.hs, true));
       el.addEventListener('pointerleave', () => light(el.dataset.hs, false));
     }
-    for (const item of items) { // klavyeyle de gezilebilsin
-      item.tabIndex = 0;
-      item.addEventListener('focus', () => light(item.dataset.hs, true));
-      item.addEventListener('blur', () => light(item.dataset.hs, false));
+    for (const marker of markers) {
+      const item = itemFor(marker.dataset.hs);
+      if (!item) continue;
+      marker.setAttribute('aria-describedby', item.id); // ekran okuyucu numarayla birlikte açıklamayı da okur
+      marker.addEventListener('focus', () => light(marker.dataset.hs, true));
+      marker.addEventListener('blur', () => light(marker.dataset.hs, false));
+      marker.addEventListener('click', () => { // açıklamaya kay ve yanıp sönsün
+        item.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+        item.classList.remove('is-flash');
+        void item.offsetWidth; // animasyon baştan başlasın
+        item.classList.add('is-flash');
+      });
     }
-    for (const marker of markers) marker.setAttribute('aria-hidden', 'true'); // aynı bilgi listede var
+    for (const item of items) item.addEventListener('animationend', () => item.classList.remove('is-flash'));
   }
 
 
@@ -130,6 +135,17 @@
   const glyphs = [...art.querySelectorAll('.sn-glyph')];
   let state = 'intact'; // intact: bütün, broken: dağınık, returning: yerine dönüyor
   let clicks = 0;
+  let lastClick = 0;
+
+  /** Tıklamayı sayar (yalnızca hızlı tıklamalar); 7'ye ulaşınca true. */
+  function count() {
+    const now = performance.now();
+    clicks = now - lastClick <= CLICK_GAP ? clicks + 1 : 1;
+    lastClick = now;
+    if (clicks < CLICKS) return false;
+    clicks = 0;
+    return true;
+  }
   let pieces = [];
 
   const svgEl = (name, attrs) => {
@@ -269,15 +285,13 @@
     if (state === 'intact') {
       const glyph = event.target.closest('.sn-glyph');
       if (!glyph) return; // yalnızca harflerin üstüne tıklamak sayılır
-      clicks += 1;
-      if (clicks >= CLICKS) explode();
+      if (count()) explode();
       else hop(glyph);
     } else if (state === 'broken') {
       const piece = event.target.closest('.sn-piece');
       if (!piece) return;
-      clicks += 1;
       bounce(piece.querySelector('.sn-piece-float'), 'is-hit');
-      if (clicks >= CLICKS) assemble();
+      if (count()) assemble();
     }
   });
 })();
