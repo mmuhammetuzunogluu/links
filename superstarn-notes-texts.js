@@ -117,6 +117,12 @@ window.siteExtraTexts = {
     de: 'Zum Vergrößern klicken',
     ur: 'بڑا کرنے کے لیے کلک کریں',
   },
+  snScrollDown: {
+    tr: 'Aşağı kaydır', en: 'Scroll down', ar: 'مرّر للأسفل', zh: '向下滚动', ko: '아래로 스크롤', ja: '下へスクロール',
+    hi: 'नीचे स्क्रॉल करें', fr: 'Faire défiler vers le bas', es: 'Desplazarse hacia abajo', it: 'Scorri verso il basso',
+    bn: 'নিচে স্ক্রল করুন', ru: 'Прокрутить вниз', pt: 'Rolar para baixo', id: 'Gulir ke bawah', de: 'Nach unten scrollen',
+    ur: 'نیچے اسکرول کریں',
+  },
 
   // ------------------------------------------------------------ planlayıcı (ekran görüntüsündeki numaralar: snPlan1 ... snPlan10)
   snPlannerText: {

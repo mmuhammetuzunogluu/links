@@ -3,12 +3,12 @@
    --------------------------------------------------------------------------
    1. Temalar: bir tema seçilince yalnızca alttaki ekran görüntüsü o temaya
       geçer; sayfanın kendi renkleri ve arka planı değişmez.
-   2. Ekran görüntüsündeki numaralar: üzerine gelince listedeki maddeyle
-      birlikte parlar; tıklanınca sayfa o maddeye kayar ve madde yanıp söner.
-      Listedeki bir maddeye tıklanınca da sayfa ekran görüntüsüne kayar ve
-      o numara bir kez ışıldar.
+   2. Ekran görüntüsündeki numaralar: üzerine gelince (klavyeyle seçilince,
+      telefonda dokununca) açıklaması küçük bir balonda çıkar.
    3. Bir ekran görüntüsüne tıklanınca büyük hâli açılır.
-   4. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına hızlı
+   4. Ekran ekran kaydırma: geniş ekranda fare tekerleği her seferinde bir
+      sonraki ya da önceki ekrana kaydırır.
+   5. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına hızlı
       hızlı 7 kez tıklanınca harfler parçalanıp ekrana saçılır; parçalara
       hızlı hızlı 7 kez tıklanınca yerlerine döner.
    ========================================================================== */
@@ -68,77 +68,66 @@
 
   /* ------------------------------------------- 2. ekran görüntüsündeki numaralar */
 
-  // Aynı data-hs-group değerini taşıyan resim (numaralar) ve liste birbirine bağlıdır.
-  for (const list of document.querySelectorAll('.sn-legend[data-hs-group]')) {
-    const group = list.dataset.hsGroup;
-    const frame = document.querySelector(`.sn-frame[data-hs-group="${group}"]`);
-    if (!frame) continue;
-    const markers = [...frame.querySelectorAll('.sn-hs')];
-    const items = [...list.querySelectorAll('li[data-hs]')];
-    const itemFor = (n) => items.find((li) => li.dataset.hs === n);
-    const light = (n, on) => {
-      for (const el of [...markers, ...items]) if (el.dataset.hs === n) el.classList.toggle('is-active', on);
-    };
-    for (const item of items) item.id = `sn-${group}-${item.dataset.hs}`;
-    for (const el of [...markers, ...items]) {
-      el.addEventListener('pointerenter', () => light(el.dataset.hs, true));
-      el.addEventListener('pointerleave', () => light(el.dataset.hs, false));
-    }
-    for (const marker of markers) {
-      const item = itemFor(marker.dataset.hs);
-      if (!item) continue;
-      marker.setAttribute('aria-describedby', item.id); // ekran okuyucu numarayla birlikte açıklamayı da okur
-      marker.addEventListener('focus', () => light(marker.dataset.hs, true));
-      marker.addEventListener('blur', () => light(marker.dataset.hs, false));
-      marker.addEventListener('click', () => { // açıklamaya kay ve yanıp sönsün
-        item.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
-        item.classList.remove('is-flash');
-        void item.offsetWidth; // animasyon baştan başlasın
-        item.classList.add('is-flash');
-      });
-    }
-    for (const item of items) {
-      const marker = markers.find((m) => m.dataset.hs === item.dataset.hs);
-      if (!marker) continue;
-      // madde bir düğmenin içine alınır: klavyeyle de seçilebilsin (numara dairesi dışarıda kalır)
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'sn-legend-btn';
-      button.append(...item.childNodes);
-      item.append(button);
-      item.addEventListener('click', () => showMarker(frame, marker));
-      item.addEventListener('animationend', () => item.classList.remove('is-flash'));
-      marker.addEventListener('animationend', () => marker.classList.remove('is-flash'));
-    }
-  }
+  // Açıklamalar, resimle aynı data-hs-group'u taşıyan gizli listede (.sn-tips; çevirileri
+  // i18n.js yapar). Balon numaranın üstünde çıkar; yer yoksa altında. Resmin dışına taşmaz.
+  for (const frame of document.querySelectorAll('.sn-frame[data-hs-group]')) {
+    const group = frame.dataset.hsGroup;
+    const list = document.querySelector(`.sn-tips[data-hs-group="${group}"]`);
+    if (!list) continue;
+    const tip = document.createElement('div');
+    tip.className = 'sn-tip';
+    tip.setAttribute('aria-hidden', 'true'); // ekran okuyucu aynı açıklamayı aria-describedby ile okur
+    frame.append(tip);
+    let current = null;
 
-  /** Sayfayı ekran görüntüsüne kaydırır (sığıyorsa ortalar), sonra numarayı bir kez ışıldatır. */
-  function showMarker(frame, marker) {
-    const vh = window.innerHeight;
-    const box = frame.getBoundingClientRect();
-    const target = box.height + 140 <= vh
-      ? window.scrollY + box.top - Math.max(90, (vh - box.height) / 2) // resim ekranın ortasında
-      : window.scrollY + marker.getBoundingClientRect().top - vh / 2; // resim uzunsa numara ortada
-    const glow = () => {
-      marker.classList.remove('is-flash');
-      void marker.offsetWidth; // animasyon baştan başlasın
-      marker.classList.add('is-flash');
+    const hide = () => {
+      if (current) current.classList.remove('is-active');
+      current = null;
+      tip.classList.remove('is-shown');
     };
-    const top = Math.max(0, Math.round(target));
-    if (Math.abs(top - window.scrollY) < 4) {
-      glow();
-      return;
+    const show = (marker) => {
+      const item = list.querySelector(`li[data-hs="${marker.dataset.hs}"]`);
+      if (!item) return;
+      if (current && current !== marker) current.classList.remove('is-active');
+      current = marker;
+      marker.classList.add('is-active');
+      tip.textContent = item.textContent.trim();
+      const f = frame.getBoundingClientRect();
+      const m = marker.getBoundingClientRect();
+      const mx = m.left + m.width / 2 - f.left;
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const left = Math.min(Math.max(mx - w / 2, 8), f.width - w - 8);
+      const above = m.top - f.top - h - 12;
+      const below = above < 6;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${below ? m.bottom - f.top + 12 : above}px`;
+      tip.style.setProperty('--arrow', `${mx - left}px`);
+      tip.classList.toggle('is-below', below);
+      tip.classList.add('is-shown');
+    };
+
+    for (const marker of frame.querySelectorAll('.sn-hs')) {
+      const item = list.querySelector(`li[data-hs="${marker.dataset.hs}"]`);
+      if (item) {
+        item.id = `sn-${group}-${marker.dataset.hs}`;
+        marker.setAttribute('aria-describedby', item.id);
+      }
+      marker.addEventListener('pointerenter', () => show(marker));
+      marker.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse' && document.activeElement !== marker) hide();
+      });
+      marker.addEventListener('focus', () => show(marker));
+      marker.addEventListener('blur', hide);
+      marker.addEventListener('click', () => show(marker));
     }
-    let done = false;
-    const once = () => {
-      if (done) return;
-      done = true;
-      window.removeEventListener('scrollend', once);
-      glow();
-    };
-    window.addEventListener('scrollend', once);
-    window.setTimeout(once, reduceMotion.matches ? 0 : 1100); // scrollend olmayan tarayıcılar için
-    window.scrollTo({ top, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+    document.addEventListener('pointerdown', (event) => {
+      if (current && !event.target.closest('.sn-hs')) hide();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') hide();
+    });
+    document.addEventListener('sitelanguagechange', hide);
   }
 
 
@@ -165,7 +154,123 @@
   }
 
 
-  /* ------------------------------------------------------------ 4. gizli sürpriz */
+  /* ------------------------------------------------------- 4. ekran ekran kaydırma */
+
+  // Geniş ekranda fareyle: her tekerlek hareketi bir sonraki ya da önceki ekrana kaydırır (bir
+  // hareket = bir ekran). Ok tuşları, Page Up/Down, boşluk, Home/End de aynı işi görür. Bir ekran
+  // pencereye sığmıyorsa (kısa pencere) o ekranın içinde de adım adım iner. Telefonda ve dokunmatik
+  // ekranda sayfa normal kayar.
+  const screens = [...document.querySelectorAll('.sn-screen')];
+  const paging = window.matchMedia('(min-width: 900px) and (min-height: 560px) and (hover: hover) and (pointer: fine)');
+  const PAGE_MS = 800; // DÜZENLE: bir ekrandan ötekine geçiş süresi (ms)
+  const WHEEL_PAUSE = 160; // ms: tekerlek bu kadar durursa yeni bir hareket sayılır
+  let stops = [];
+  let animating = false;
+  let lastWheel = 0;
+
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+  const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+  const topOf = (el) => el.getBoundingClientRect().top + window.scrollY;
+  const blocked = () => Boolean(document.querySelector('dialog[open]'));
+
+  /** Durulacak yerler: her ekranın başı; pencereden uzun ekranlarda ara duraklar da. */
+  function measure() {
+    const vh = window.innerHeight;
+    const limit = maxScroll();
+    const list = [];
+    for (const screen of screens) {
+      const top = topOf(screen);
+      const bottom = top + screen.offsetHeight;
+      list.push(top);
+      if (bottom - top <= vh + 40) continue; // birkaç piksel taşma için ara durak gerekmez
+      for (let y = top + vh * 0.8; y < bottom - vh; y += vh * 0.8) list.push(y);
+      list.push(bottom - vh);
+    }
+    stops = [...new Set(list.map((y) => Math.round(Math.min(Math.max(y, 0), limit))))].sort((a, b) => a - b);
+  }
+
+  function scrollToY(target) {
+    const from = window.scrollY;
+    const distance = target - from;
+    if (Math.abs(distance) < 2) return;
+    if (reduceMotion.matches) {
+      window.scrollTo({ top: target, behavior: 'instant' });
+      return;
+    }
+    animating = true;
+    const start = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / PAGE_MS);
+      window.scrollTo({ top: from + distance * ease(k), behavior: 'instant' });
+      if (k < 1) requestAnimationFrame(step);
+      else animating = false;
+    };
+    requestAnimationFrame(step);
+  }
+
+  function go(direction) {
+    measure();
+    const y = window.scrollY;
+    const target = direction > 0 ? stops.find((s) => s > y + 2) : [...stops].reverse().find((s) => s < y - 2);
+    if (target !== undefined) scrollToY(target);
+  }
+
+  window.addEventListener('wheel', (event) => {
+    if (!paging.matches || event.ctrlKey || blocked()) return;
+    if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return; // yana kaydırma tarayıcıda kalsın
+    if (event.target.closest && event.target.closest('.lang')) return; // dil listesi kendi içinde kayar
+    event.preventDefault();
+    const now = performance.now();
+    const fresh = now - lastWheel > WHEEL_PAUSE; // dokunmatik yüzeyin süzülmesi tek hareket sayılır
+    lastWheel = now;
+    if (animating || !fresh || Math.abs(event.deltaY) < 1) return;
+    go(Math.sign(event.deltaY));
+  }, { passive: false });
+
+  window.addEventListener('keydown', (event) => {
+    if (!paging.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || blocked()) return;
+    if (event.target.closest('input, textarea, select, [contenteditable], .lang')) return;
+    let direction = 0;
+    if (event.key === 'ArrowDown' || event.key === 'PageDown') direction = 1;
+    else if (event.key === 'ArrowUp' || event.key === 'PageUp') direction = -1;
+    else if (event.key === ' ' && !event.target.closest('button, a')) direction = event.shiftKey ? -1 : 1;
+    else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      if (!animating) scrollToY(event.key === 'Home' ? 0 : maxScroll());
+      return;
+    }
+    if (!direction) return;
+    event.preventDefault();
+    if (!animating) go(direction);
+  });
+
+  // Girişteki daireler (#planlayici...) ve aşağı ok, ilgili ekrana aynı yumuşaklıkta kaydırır
+  document.addEventListener('click', (event) => {
+    const next = event.target.closest('[data-sn-next]');
+    const link = event.target.closest('a[href^="#"]');
+    if (!next && !(link && paging.matches)) return;
+    const target = next ? screens[1] : document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    if (!target) return;
+    event.preventDefault();
+    if (paging.matches) scrollToY(Math.min(topOf(target), maxScroll()));
+    else target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  });
+
+  // Pencere boyutu değişince en yakın durağa oturur
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (!paging.matches || animating) return;
+      measure();
+      const y = window.scrollY;
+      const best = stops.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), 0);
+      window.scrollTo({ top: best, behavior: 'instant' });
+    }, 200);
+  });
+
+
+  /* ------------------------------------------------------------ 5. gizli sürpriz */
 
   // Uygulamadaki gibi: tıklanan harf zıplar; 7 tıklamada her harf 2-3 parçaya ayrılıp ekrana
   // savrulur ve orada süzülür; parçalara 7 tıklamada yerlerine döner, harfler sırayla zıplar.
