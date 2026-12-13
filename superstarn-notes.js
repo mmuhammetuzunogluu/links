@@ -4,7 +4,7 @@
    1. Temalar: bir tema seçilince yalnızca alttaki ekran görüntüsü o temaya
       geçer; sayfanın kendi renkleri ve arka planı değişmez.
    2. Ekran görüntüsündeki numaralar: üzerine gelince (klavyeyle seçilince,
-      telefonda dokununca) açıklaması küçük bir balonda çıkar.
+      telefonda dokununca) numara ve açıklaması küçük bir kartta açılır.
    3. Bir ekran görüntüsüne tıklanınca büyük hâli açılır.
    4. Ekran ekran kaydırma: geniş ekranda fare tekerleği her seferinde bir
       sonraki ya da önceki ekrana kaydırır.
@@ -69,7 +69,7 @@
   /* ------------------------------------------- 2. ekran görüntüsündeki numaralar */
 
   // Açıklamalar, resimle aynı data-hs-group'u taşıyan gizli listede (.sn-tips; çevirileri
-  // i18n.js yapar). Balon numaranın üstünde çıkar; yer yoksa altında. Resmin dışına taşmaz.
+  // i18n.js yapar). Kart numaranın üstünde açılır; yer yoksa altında. Resmin dışına taşmaz.
   for (const frame of document.querySelectorAll('.sn-frame[data-hs-group]')) {
     const group = frame.dataset.hsGroup;
     const list = document.querySelector(`.sn-tips[data-hs-group="${group}"]`);
@@ -77,6 +77,11 @@
     const tip = document.createElement('div');
     tip.className = 'sn-tip';
     tip.setAttribute('aria-hidden', 'true'); // ekran okuyucu aynı açıklamayı aria-describedby ile okur
+    const tipNumber = document.createElement('span');
+    tipNumber.className = 'sn-tip-num';
+    const tipText = document.createElement('span');
+    tipText.className = 'sn-tip-text';
+    tip.append(tipNumber, tipText);
     frame.append(tip);
     let current = null;
 
@@ -91,7 +96,8 @@
       if (current && current !== marker) current.classList.remove('is-active');
       current = marker;
       marker.classList.add('is-active');
-      tip.textContent = item.textContent.trim();
+      tipNumber.textContent = marker.dataset.hs;
+      tipText.textContent = item.textContent.trim();
       const f = frame.getBoundingClientRect();
       const m = marker.getBoundingClientRect();
       const mx = m.left + m.width / 2 - f.left;
@@ -244,12 +250,15 @@
     if (!animating) go(direction);
   });
 
-  // Girişteki daireler (#planlayici...) ve aşağı ok, ilgili ekrana aynı yumuşaklıkta kaydırır
+  // Girişteki daireler (#planlayici...) ilgili ekrana, her ekranın altındaki ok bir sonrakine
+  // aynı yumuşaklıkta kaydırır
   document.addEventListener('click', (event) => {
     const next = event.target.closest('[data-sn-next]');
     const link = event.target.closest('a[href^="#"]');
     if (!next && !(link && paging.matches)) return;
-    const target = next ? screens[1] : document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    const target = next
+      ? screens[screens.indexOf(next.closest('.sn-screen')) + 1]
+      : document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
     if (!target) return;
     event.preventDefault();
     if (paging.matches) scrollToY(Math.min(topOf(target), maxScroll()));
