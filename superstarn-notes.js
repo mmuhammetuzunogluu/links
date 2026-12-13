@@ -7,7 +7,8 @@
       telefonda dokununca) numara ve açıklaması küçük bir kartta açılır.
    3. Bir ekran görüntüsüne tıklanınca büyük hâli açılır.
    4. Ekran ekran kaydırma: geniş ekranda fare tekerleği her seferinde bir
-      sonraki ya da önceki ekrana kaydırır.
+      sonraki ya da önceki ekrana kaydırır; ekranların altındaki ve üstündeki
+      oklar da aynı işi görür.
    5. Gizli sürpriz (uygulamadaki gibi): "Superstarn Notes" yazısına hızlı
       hızlı 7 kez tıklanınca harfler parçalanıp ekrana saçılır; parçalara
       hızlı hızlı 7 kez tıklanınca yerlerine döner.
@@ -98,16 +99,18 @@
       marker.classList.add('is-active');
       tipNumber.textContent = marker.dataset.hs;
       tipText.textContent = item.textContent.trim();
-      const f = frame.getBoundingClientRect();
-      const m = marker.getBoundingClientRect();
-      const mx = m.left + m.width / 2 - f.left;
+      // yer, numaranın büyüme animasyonundan bağımsız ölçülür (offset değerleri büyümeyi saymaz):
+      // böylece üzerine gelince ya da tıklayınca kart hep aynı yerde durur
+      const half = (marker.offsetHeight / 2) * 1.3; // seçili numaranın büyümüş hâlinin yarısı
+      const mx = marker.offsetLeft + marker.offsetWidth / 2;
+      const my = marker.offsetTop + marker.offsetHeight / 2;
       const w = tip.offsetWidth;
       const h = tip.offsetHeight;
-      const left = Math.min(Math.max(mx - w / 2, 8), f.width - w - 8);
-      const above = m.top - f.top - h - 12;
+      const left = Math.min(Math.max(mx - w / 2, 8), frame.clientWidth - w - 8);
+      const above = my - half - h - 10;
       const below = above < 6;
       tip.style.left = `${left}px`;
-      tip.style.top = `${below ? m.bottom - f.top + 12 : above}px`;
+      tip.style.top = `${below ? my + half + 10 : above}px`;
       tip.style.setProperty('--arrow', `${mx - left}px`);
       tip.classList.toggle('is-below', below);
       tip.classList.add('is-shown');
@@ -250,14 +253,15 @@
     if (!animating) go(direction);
   });
 
-  // Girişteki daireler (#planlayici...) ilgili ekrana, her ekranın altındaki ok bir sonrakine
-  // aynı yumuşaklıkta kaydırır
+  // Girişteki daireler (#planlayici...) ilgili ekrana; her ekranın altındaki ok bir sonrakine,
+  // üstündeki ok bir öncekine aynı yumuşaklıkta kaydırır
   document.addEventListener('click', (event) => {
-    const next = event.target.closest('[data-sn-next]');
+    const arrow = event.target.closest('[data-sn-next], [data-sn-prev]');
     const link = event.target.closest('a[href^="#"]');
-    if (!next && !(link && paging.matches)) return;
-    const target = next
-      ? screens[screens.indexOf(next.closest('.sn-screen')) + 1]
+    if (!arrow && !(link && paging.matches)) return;
+    const step = arrow && arrow.hasAttribute('data-sn-prev') ? -1 : 1;
+    const target = arrow
+      ? screens[screens.indexOf(arrow.closest('.sn-screen')) + step]
       : document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
     if (!target) return;
     event.preventDefault();

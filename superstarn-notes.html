@@ -58,7 +58,8 @@
     <!-- ================================================================
          Sayfa 6 ekrandan oluşur (class="sn-screen"); geniş ekranda fare tekerleği
          her seferinde bir ekran kaydırır (superstarn-notes.js, 4. bölüm). Her ekranın
-         altındaki ok (data-sn-next) bir sonraki ekrana götürür.
+         altındaki ok (data-sn-next) bir sonraki, üstündeki ok (data-sn-prev) bir önceki
+         ekrana götürür. İlk ekranda yukarı, son ekranda aşağı ok yoktur.
          1. GİRİŞ: uygulamanın ana menüsü gibi. Yazıya hızlı hızlı 7 kez tıklanınca
          patlar, parçalarına hızlı hızlı 7 kez tıklanınca geri toplanır.
          ================================================================ -->
@@ -213,6 +214,9 @@
          açıklamalar alttaki gizli listede (class="sn-tips").
          ================================================================ -->
     <section class="sn-section sn-screen" id="planlayici" aria-labelledby="planlayici-title">
+      <button class="sn-prev" type="button" data-sn-prev aria-label="Yukarı kaydır" data-i18n-attr="aria-label:snScrollUp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      </button>
       <h2 class="sn-title" id="planlayici-title" data-i18n="snPlanner">Planlayıcı</h2>
       <p class="sn-text" data-i18n="snPlannerText">Bu haftayı ya da bir sonraki haftaları gün gün planla.</p>
       <figure class="sn-shot">
@@ -249,6 +253,9 @@
          3. İSTER ESTETİK, İSTER SADE (planlayıcının devamı)
          ================================================================ -->
     <section class="sn-section sn-screen" id="deneyim" aria-labelledby="deneyim-title">
+      <button class="sn-prev" type="button" data-sn-prev aria-label="Yukarı kaydır" data-i18n-attr="aria-label:snScrollUp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      </button>
       <h2 class="sn-subtitle" id="deneyim-title" data-i18n="snExpTitle">İster estetik, ister sade kullan.</h2>
       <p class="sn-text" data-i18n="snExpText">Ayarlar kısmından uygulamayı nasıl kullanmak istediğini seçebilirsin.</p>
       <div class="sn-gallery">
@@ -288,6 +295,9 @@
          4. NOTLAR (12 numara: ayarlar çarkı)
          ================================================================ -->
     <section class="sn-section sn-screen" id="notlar" aria-labelledby="notlar-title">
+      <button class="sn-prev" type="button" data-sn-prev aria-label="Yukarı kaydır" data-i18n-attr="aria-label:snScrollUp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      </button>
       <h2 class="sn-title" id="notlar-title" data-i18n="snNotes">Notlar</h2>
       <p class="sn-text" data-i18n="snNotesText">Notlarını kategorilere ayırabilir, istediğin şekilde özelleştirebilirsin.</p>
       <figure class="sn-shot">
@@ -332,6 +342,9 @@
          assets/apps/superstarn-notes/theme-TEMA-GÖRÜNÜM.webp
          ================================================================ -->
     <section class="sn-section sn-screen" id="temalar" aria-labelledby="temalar-title">
+      <button class="sn-prev" type="button" data-sn-prev aria-label="Yukarı kaydır" data-i18n-attr="aria-label:snScrollUp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      </button>
       <h2 class="sn-title" id="temalar-title" data-i18n="snThemes">Temalar</h2>
       <p class="sn-text" data-i18n="snThemesText">9 Farklı uzay teması ya da temasız, düz gri arayüz. İstediğin temayla kullanabilirsin.</p>
       <div class="sn-themes" role="group" aria-label="Tema seç" data-i18n-attr="aria-label:snThemePick">
@@ -366,6 +379,9 @@
          6. AYARLAR ve altında ipucu (gizli sürpriz)
          ================================================================ -->
     <section class="sn-section sn-screen" id="ayarlar" aria-labelledby="ayarlar-title">
+      <button class="sn-prev" type="button" data-sn-prev aria-label="Yukarı kaydır" data-i18n-attr="aria-label:snScrollUp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      </button>
       <h2 class="sn-title" id="ayarlar-title" data-i18n="snSettingsTitle">Ayarlar</h2>
       <p class="sn-text" data-i18n="snSettingsText">Ayarlar bölümünden uygulamayı kişisel deneyimine göre özelleştirebilirsin.</p>
       <div class="sn-cards">

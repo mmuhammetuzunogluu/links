@@ -123,6 +123,12 @@ window.siteExtraTexts = {
     bn: 'নিচে স্ক্রল করুন', ru: 'Прокрутить вниз', pt: 'Rolar para baixo', id: 'Gulir ke bawah', de: 'Nach unten scrollen',
     ur: 'نیچے اسکرول کریں',
   },
+  snScrollUp: {
+    tr: 'Yukarı kaydır', en: 'Scroll up', ar: 'مرّر للأعلى', zh: '向上滚动', ko: '위로 스크롤', ja: '上へスクロール',
+    hi: 'ऊपर स्क्रॉल करें', fr: 'Faire défiler vers le haut', es: 'Desplazarse hacia arriba', it: 'Scorri verso l’alto',
+    bn: 'ওপরে স্ক্রল করুন', ru: 'Прокрутить вверх', pt: 'Rolar para cima', id: 'Gulir ke atas', de: 'Nach oben scrollen',
+    ur: 'اوپر اسکرول کریں',
+  },
 
   // ------------------------------------------------------------ planlayıcı (ekran görüntüsündeki numaralar: snPlan1 ... snPlan10)
   snPlannerText: {

@@ -2014,8 +2014,10 @@ img {
   border-radius: 3px 0 0;
 }
 
-/* her ekranın altındaki "aşağı kaydır" oku (yalnızca ekran ekran düzende) */
-.sn-next {
+/* her ekranın altındaki "aşağı kaydır" ve üstündeki "yukarı kaydır" oku (yalnızca ekran ekran
+   düzende; ilk ekranda yukarı, son ekranda aşağı ok yok) */
+.sn-next,
+.sn-prev {
   display: none;
 }
 
@@ -2089,7 +2091,8 @@ img {
     margin-top: 28px;
   }
 
-  .sn-next {
+  .sn-next,
+  .sn-prev {
     position: absolute;
     bottom: 16px;
     left: 50%;
@@ -2110,12 +2113,20 @@ img {
     animation: sn-next 2.6s ease-in-out infinite;
   }
 
-  .sn-next:hover {
+  .sn-prev {
+    top: 12px;
+    bottom: auto;
+    animation-name: sn-prev;
+  }
+
+  .sn-next:hover,
+  .sn-prev:hover {
     color: #ffffff;
     background-color: rgb(255 255 255 / 0.08);
   }
 
-  .sn-next svg {
+  .sn-next svg,
+  .sn-prev svg {
     width: 30px;
     height: 30px;
     fill: none;
@@ -2130,6 +2141,12 @@ img {
 @keyframes sn-next {
   50% {
     translate: -50% 7px;
+  }
+}
+
+@keyframes sn-prev {
+  50% {
+    translate: -50% -7px;
   }
 }
 
@@ -2175,13 +2192,20 @@ img {
     height: 30px;
   }
 
-  .sn-next {
+  .sn-next,
+  .sn-prev {
     bottom: 8px;
     width: 40px;
     height: 40px;
   }
 
-  .sn-next svg {
+  .sn-prev {
+    top: 10px;
+    bottom: auto;
+  }
+
+  .sn-next svg,
+  .sn-prev svg {
     width: 26px;
     height: 26px;
   }
@@ -2283,6 +2307,7 @@ img {
 .sn-theme:focus-visible,
 .sn-view:focus-visible,
 .sn-next:focus-visible,
+.sn-prev:focus-visible,
 .sn-lightbox-close:focus-visible {
   outline: 2px solid var(--sn-accent);
   outline-offset: 3px;
@@ -2299,7 +2324,8 @@ img {
     animation: none;
   }
 
-  .sn-next {
+  .sn-next,
+  .sn-prev {
     animation: none;
   }
 }
