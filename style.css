@@ -2065,6 +2065,23 @@ img {
     margin-top: 18px;
   }
 
+  /* "İster estetik, ister sade" ekranı yalnızca bu üç resme ayrılmış: sayfanın normal
+     genişliğinden taşarak büyür (pencereye sığacak kadar) */
+  .sn-screen .sn-gallery.sn-gallery--wide {
+    --wide: min(calc(100vw - 80px), 1500px, calc((100vh - 310px) * 4.8 + 36px));
+    width: var(--wide);
+    margin: 6px 0 0 calc((100% - var(--wide)) / 2);
+    gap: 24px;
+  }
+
+  .sn-gallery--wide figure {
+    gap: 12px;
+  }
+
+  .sn-screen .sn-gallery--wide figcaption {
+    font-size: 1rem;
+  }
+
   .sn-screen .sn-theme-dot {
     width: 54px;
     height: 54px;
